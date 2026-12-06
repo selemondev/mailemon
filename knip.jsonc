@@ -9,4 +9,9 @@
 		"duplicates": "off",
 		"files": "off",
 	},
+	"workspaces": {
+		"templates": {
+			"entry": ["emails/*.svelte!", "scripts/*.ts!"],
+		},
+	},
 }
