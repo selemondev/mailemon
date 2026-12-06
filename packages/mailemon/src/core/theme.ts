@@ -41,7 +41,7 @@ const parseRules = (code: string, diagnostics: Diagnostic[] = []): Rule[] => {
 	return rules;
 };
 
-const printRules = (rules: Rule[]): string =>
+export const printRules = (rules: Rule[]): string =>
 	rules.length === 0
 		? ""
 		: decoder.decode(

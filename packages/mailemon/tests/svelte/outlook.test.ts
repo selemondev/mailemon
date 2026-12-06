@@ -20,10 +20,10 @@ describe("Outlook markup", () => {
 	it("inlines CSS inside Outlook-only content and wraps it in a conditional comment", async () => {
 		const { html } = await render(OutlookEmail);
 		expect(html).toMatch(
-			/<!--\[if mso\]><p class="only-outlook"[^>]*style="color: #222; font-size: 16px;">Outlook copy<\/p><!\[endif\]-->/,
+			/<!--\[if mso\]><p style="color: #222; font-size: 16px;">Outlook copy<\/p><!\[endif\]-->/,
 		);
 		expect(html).toMatch(
-			/<!--\[if !mso\]><!--><p class="modern"[^>]*style="color: #333;">Modern copy<\/p><!--<!\[endif\]-->/,
+			/<!--\[if !mso\]><!--><p style="color: #333;">Modern copy<\/p><!--<!\[endif\]-->/,
 		);
 		expect(html).not.toContain("mailemon-outlook");
 		expect(html).not.toContain("mailemon-not-outlook");

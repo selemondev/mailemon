@@ -55,7 +55,7 @@ describe("renderDocument", () => {
 		});
 		const style = styleOf(html);
 		expect(html).toContain("color: rgba(1,2,3,.5)");
-		expect(html).toContain('<p class="d" style="margin: 0;">y</p>');
+		expect(html).toContain('<p style="margin: 0;">y</p>');
 		expect(style).toContain(".b:hover{color:#40b1b7}");
 		expect(style).toContain("@media (min-width:500px){.a{color:purple} }");
 		expect(style).not.toMatch(

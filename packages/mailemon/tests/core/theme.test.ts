@@ -8,7 +8,8 @@ const THEME = `:root{--surface:#fafafa;--ink:#111111;--accent:#0b5cff}
 .card{background-color:var(--surface);color:var(--ink);padding:8px}
 .link{color:var(--accent)}`;
 
-const BODY = '<div class="card"><a class="link" href="#">Open</a></div>';
+const BODY =
+	'<div class="card"><a class="link" href="#">Open</a><p class="note">Note</p></div>';
 
 const renderTheme = (mode?: ColorSchemeMode, css = THEME) =>
 	renderDocument(
@@ -46,7 +47,7 @@ describe("colour scheme modes", () => {
 		expect(html).toContain(
 			'<div class="card" style="color: #111; background-color: #fafafa; padding: 8px;">',
 		);
-		expect(html).toContain('<a class="link" href="#" style="color: #0b5cff;">');
+		expect(html).toContain('<a href="#" style="color: #0b5cff;">');
 		expect(diagnostics).toEqual([]);
 	});
 
@@ -99,7 +100,7 @@ describe("theme tokens", () => {
 			"designed",
 			":root{--a:var(--b);--b:var(--a)}.card{color:var(--nope);background-color:var(--a);padding:8px}",
 		);
-		expect(html).toContain('<div class="card" style="padding: 8px;">');
+		expect(html).toContain('<div style="padding: 8px;">');
 		expect(
 			diagnostics.map((diagnostic) => [diagnostic.rule, diagnostic.severity]),
 		).toEqual([

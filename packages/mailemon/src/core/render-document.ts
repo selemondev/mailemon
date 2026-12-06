@@ -2,14 +2,18 @@ import * as cheerio from "cheerio";
 import type { CheerioAPI } from "cheerio";
 import juice from "juice";
 
-import {
-	isScopeClass,
-	lowerStylesheet,
-	minifyStylesheet,
-	scopeClassesIn,
-} from "./css.js";
+import { lowerStylesheet } from "./css.js";
 import { removeHydrationMarkers } from "./markers.js";
 import { writeConditionalComments } from "./outlook.js";
+import {
+	minifyDocument,
+	normalizeAttributes,
+	plainTextOf,
+	purgeStylesheet,
+	removeUnreferencedClasses,
+	sizeDiagnostics,
+	splitPreservedRules,
+} from "./post.js";
 import { buildShell, DOCTYPE } from "./shell.js";
 import { applyTheme } from "./theme.js";
 import type {
@@ -41,6 +45,9 @@ const SCHEME_BY_MODE: Record<ColorSchemeMode, AppliedScheme> = {
 	auto: "light dark",
 };
 
+const ROOT_SCHEME =
+	":root{color-scheme:light dark;supported-color-schemes:light dark}";
+
 const encoder = new TextEncoder();
 
 const takeStyles = ($: CheerioAPI): string => {
@@ -50,18 +57,6 @@ const takeStyles = ($: CheerioAPI): string => {
 		.join("\n");
 	$("style").remove();
 	return code;
-};
-
-const removeUnusedScopeClasses = ($: CheerioAPI, kept: Set<string>): void => {
-	$("[class]").each((_, element) => {
-		const node = $(element);
-		const names = (node.attr("class") ?? "").split(/\s+/).filter(Boolean);
-		const remaining = names.filter(
-			(name) => !isScopeClass(name) || kept.has(name),
-		);
-		if (remaining.length === 0) node.removeAttr("class");
-		else node.attr("class", remaining.join(" "));
-	});
 };
 
 const uniqueDiagnostics = (diagnostics: Diagnostic[]): Diagnostic[] => {
@@ -88,27 +83,27 @@ export const renderDocument = (
 	const mode = options.colorScheme ?? "designed";
 	const diagnostics: Diagnostic[] = [];
 	const $ = cheerio.load(buildShell(content, options), {
-		xml: { xmlMode: false, decodeEntities: false },
+		xml: { xmlMode: false, decodeEntities: false, emptyAttrs: true },
 	});
 	removeHydrationMarkers($);
 
 	const theme = applyTheme(takeStyles($), mode);
 	diagnostics.push(...theme.diagnostics);
-	const base = lowered(theme.base, diagnostics);
-	if (base !== "") $("head").append(`<style>${base}</style>`);
+	const base = splitPreservedRules(lowered(theme.base, diagnostics));
+	if (base.inlined !== "") $("head").append(`<style>${base.inlined}</style>`);
+	if (base.preserved !== "")
+		$("head").append(`<style data-embed>${base.preserved}</style>`);
 	juice.juiceDocument($, JUICE_OPTIONS);
-	const remainingBase = takeStyles($);
+	normalizeAttributes($, diagnostics);
 
-	const darkRules = lowered(theme.dark, diagnostics);
+	const darkRules = purgeStylesheet($, lowered(theme.dark, diagnostics));
+	const blocks = [
+		purgeStylesheet($, takeStyles($).trim()),
+		darkRules === "" ? "" : `${ROOT_SCHEME}${darkRules}`,
+		purgeStylesheet($, lowered(theme.outlook, diagnostics)),
+	].filter((block) => block !== "");
 	const scheme: AppliedScheme =
 		darkRules === "" ? "light only" : SCHEME_BY_MODE[mode];
-	const blocks = [
-		remainingBase.trim() === "" ? "" : minifyStylesheet(remainingBase),
-		darkRules === ""
-			? ""
-			: `:root{color-scheme:light dark;supported-color-schemes:light dark}${minifyStylesheet(darkRules)}`,
-		minifyStylesheet(lowered(theme.outlook, diagnostics)),
-	].filter((block) => block !== "");
 
 	const head = $("head");
 	head
@@ -118,16 +113,19 @@ export const renderDocument = (
 			`<meta name="color-scheme" content="${scheme}"><meta name="supported-color-schemes" content="${scheme}">`,
 		);
 	for (const block of blocks) head.append(`<style>${block}</style>`);
-	removeUnusedScopeClasses($, scopeClassesIn(blocks.join("")));
+	removeUnreferencedClasses($, blocks.join(""));
 	writeConditionalComments($);
+	if (options.minify === true) minifyDocument($);
 
+	const text = options.plainText === true ? plainTextOf($) : null;
 	const html = `${DOCTYPE}${$.html()}`;
+	const bytes = encoder.encode(html).length;
+	const styleChars = blocks.reduce((total, block) => total + block.length, 0);
+	diagnostics.push(...sizeDiagnostics(bytes, styleChars));
 	return {
 		html,
-		size: {
-			bytes: encoder.encode(html).length,
-			styleChars: blocks.reduce((total, block) => total + block.length, 0),
-		},
+		text,
+		size: { bytes, styleChars },
 		diagnostics: uniqueDiagnostics(diagnostics),
 	};
 };
