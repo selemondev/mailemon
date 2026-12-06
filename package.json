@@ -1,0 +1,50 @@
+{
+  "name": "@mailemon/root",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/selemondev/mailemon.git"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "turbo build --filter=./packages/*",
+    "dev": "turbo dev --filter=./packages/*",
+    "clean": "turbo clean --filter=./packages/* && rm -rf node_modules",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "lint:dependencies": "knip && knip --production",
+    "test": "bun test",
+    "test:lint-rules": "node --test \"tools/oxlint/**/*.test.ts\"",
+    "check": "turbo run check-types",
+    "check-types": "tsc --noEmit --emitDeclarationOnly false --project tsconfig.json",
+    "release:check-manifests": "bun tools/release/check-package-manifests.ts",
+    "release:check-pack": "bun tools/release/check-pack.ts",
+    "release:audit": "bun tools/release/audit-runtime.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@oxlint/plugins": "1.93.0",
+    "@types/bun": "^1.4.4",
+    "@types/node": "^26.6.6",
+    "husky": "^9.1.7",
+    "knip": "^6.44.1",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "turbo": "^2.11.10",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "bun@1.4.5"
+}

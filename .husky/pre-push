@@ -1,0 +1,17 @@
+git fetch --quiet origin dev 2>/dev/null || exit 0
+base=$(git merge-base HEAD origin/dev)
+changed=$(git diff --name-only --diff-filter=ACMR "$base"...HEAD)
+[ -z "$changed" ] && exit 0
+
+lintable=$(printf '%s\n' "$changed" | grep -E '\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|vue|svelte)$' || true)
+if [ -n "$lintable" ]; then
+	printf '%s\n' "$lintable" | xargs bunx oxlint || exit 1
+fi
+
+filters=$(printf '%s\n' "$changed" | bun tools/hooks/changed-workspaces.ts) || exit 1
+printf '%s\n' "$changed" | grep -qE '(^|/)tests?/|^tsconfig' && filters="$filters --filter=//"
+[ -z "$filters" ] && exit 0
+
+exec 9>"$(git rev-parse --git-common-dir)/mailemon-pre-push.lock"
+command -v flock >/dev/null && flock 9
+bunx turbo run check-types --concurrency=2 $filters

@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "useTabs": true,
+  "printWidth": 80,
+  "sortImports": {},
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/coverage/**",
+    "**/build/**",
+    "**/.svelte-kit/**",
+    "**/.turbo/**",
+    "**/.cache/**",
+    "tools/oxlint/anti-slop/**",
+    "**/node_modules/**"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.json"],
+      "options": {
+        "useTabs": false,
+        "tabWidth": 2
+      }
+    }
+  ]
+}
