@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Body, Container, Img, Preview, Section, Spacer, Text } from "mailemon/svelte";
+	import { Body, Container, Img, Preview, Section, Spacer, Text } from "mailemon";
 	import type { Snippet } from "svelte";
 
 	import type { Brand } from "./_shared.ts";
@@ -28,9 +28,9 @@
 <Preview text={preview} />
 <Body label={title}>
 	<Section padding="32px 12px">
-		<Container padding="40px 32px" class="card">
+		<Container padding="48px 44px" class="card">
 			{#if brand.logo === undefined}
-				<Text class="wordmark">{brand.name}</Text>
+				<Text class="mark">{brand.name.slice(0, 1)}</Text>
 			{:else}
 				<Img
 					src={brand.logo.src}
@@ -43,7 +43,7 @@
 			<Spacer height={32} />
 			{@render children()}
 		</Container>
-		<Container padding="24px 32px 0" class="bare">
+		<Container padding="24px 44px 0" class="bare">
 			<Text class="fine muted">{reason}</Text>
 			<Text class="fine muted flush">{brand.address}</Text>
 		</Container>

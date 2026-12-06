@@ -1,0 +1,401 @@
+---
+import ClientLogos from "./ClientLogos.astro";
+import CodeCard from "./CodeCard.astro";
+import Mark from "./Mark.astro";
+import { receiptSource } from "./snippets.ts";
+
+const docsUrl = import.meta.env.PUBLIC_DOCS_URL ?? "http://localhost:4400";
+const githubUrl = "https://github.com/selemondev/mailemon";
+const templates = ["Welcome", "Magic link", "Password reset", "Two-factor code", "Receipt", "Invoice"];
+const tabs = ["Email", "HTML", "Plain text"];
+
+---
+
+<section class="hero" aria-labelledby="hero-title">
+	<div class="intro">
+		<div class="intro-title">
+			<Mark />
+			<h1 id="hero-title">
+				<span>Mailemon.</span>
+				<span class="quiet">Svelte emails for every&nbsp;inbox.</span>
+			</h1>
+		</div>
+		<div class="intro-side">
+			<div class="actions">
+				<a class="button primary" href={docsUrl}>
+					Get started
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+						><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+					>
+				</a>
+				<a class="button secondary" href={githubUrl}>GitHub</a>
+			</div>
+			<ClientLogos />
+		</div>
+	</div>
+
+	<div class="scene scene-desktop" aria-hidden="true">
+		<div class="window">
+			<nav class="sidebar">
+				<span class="workspace"><span class="workspace-mark">A</span>Acme emails</span>
+				<span class="sidebar-label">Templates</span>
+				<ul>
+					{templates.map((name) => <li class:list={{ active: name === "Receipt" }}>{name}</li>)}
+				</ul>
+			</nav>
+			<div class="preview">
+				<div class="preview-bar">
+					<span class="tabs">
+						{tabs.map((tab, index) => <span class:list={["tab", { active: index === 0 }]}>{tab}</span>)}
+					</span>
+					<span class="preview-meta"><i class="ok"></i>0 errors</span>
+				</div>
+				<div class="preview-canvas">
+					<iframe src="/emails/receipt-light.html" title="Receipt email, light" tabindex="-1" loading="eager" scrolling="no"></iframe>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="scene scene-code" aria-hidden="true">
+		<CodeCard class="editor" tabs={["receipt.svelte", "_layout.svelte"]} code={receiptSource} lang="svelte" />
+	</div>
+</section>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(340px, 400px) minmax(0, 1fr) minmax(340px, 400px);
+		gap: 8px;
+		height: 100svh;
+		min-height: 720px;
+		max-height: 1080px;
+		padding: 8px;
+	}
+
+	.intro,
+	.scene {
+		animation: rise 480ms var(--ease) both;
+	}
+
+	.scene-desktop {
+		animation-delay: 60ms;
+	}
+
+	.scene-code {
+		animation-delay: 120ms;
+	}
+
+	.intro {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 32px;
+		padding: 56px;
+		border-radius: var(--radius-panel);
+		background: var(--panel);
+	}
+
+	.intro-title {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+	}
+
+	.intro-side {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+	}
+
+	h1 {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		font-size: 36px;
+		font-weight: 500;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+
+	.quiet {
+		color: var(--ink-2);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.button {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 44px;
+		padding: 0 20px;
+		border-radius: 22px;
+		font-size: 16px;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background-color 160ms var(--ease),
+			transform 120ms var(--ease);
+	}
+
+	.button:active {
+		transform: scale(0.98);
+	}
+
+	.button svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.75;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.primary {
+		background: var(--primary);
+		color: var(--primary-ink);
+	}
+
+	.primary:hover {
+		background: var(--primary-hover);
+	}
+
+	.secondary {
+		background: var(--control);
+		color: var(--ink);
+	}
+
+	.secondary:hover {
+		background: var(--control-hover);
+	}
+
+	.scene-desktop {
+		background: var(--noise) 0 0 / 160px 160px, var(--scene-a);
+	}
+
+	.scene-code {
+		background: var(--noise) 0 0 / 160px 160px, var(--scene-b);
+	}
+
+	.window {
+		position: absolute;
+		top: 50%;
+		left: 40px;
+		display: grid;
+		grid-template-columns: 168px 1fr;
+		width: 760px;
+		height: 600px;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		background: var(--window);
+		box-shadow: var(--shadow);
+		transform: translateY(-50%);
+	}
+
+	.sidebar {
+		display: flex;
+		flex-direction: column;
+		padding: 16px 12px;
+		background: var(--window-bar);
+		font-size: 13px;
+	}
+
+	.workspace {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 32px;
+		padding: 0 8px;
+		font-weight: 500;
+	}
+
+	.workspace-mark {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 6px;
+		background: var(--ink);
+		color: var(--window);
+		font-size: 11px;
+		font-weight: 600;
+	}
+
+	.sidebar-label {
+		margin: 20px 0 4px;
+		padding: 0 8px;
+		color: var(--ink-3);
+		font-size: 12px;
+	}
+
+	.sidebar ul {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.sidebar li {
+		display: flex;
+		align-items: center;
+		height: 30px;
+		padding: 0 8px;
+		border-radius: 8px;
+		color: var(--ink-2);
+	}
+
+	.sidebar li.active {
+		background: var(--control);
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.preview {
+		display: grid;
+		grid-template-rows: 52px 1fr;
+		min-width: 0;
+	}
+
+	.preview-bar {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 0 16px;
+	}
+
+	.tabs {
+		display: inline-flex;
+		gap: 4px;
+	}
+
+	.tab {
+		padding: 4px 12px;
+		border-radius: 14px;
+		color: var(--ink-2);
+		font-size: 13px;
+	}
+
+	.tab.active {
+		background: var(--control);
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.preview-meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--ink-3);
+		font-family: var(--font-mono);
+		font-size: 11px;
+	}
+
+	.ok {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #3f9a52;
+	}
+
+	.preview-canvas {
+		position: relative;
+		overflow: hidden;
+		margin: 0 12px;
+		border-radius: 10px 10px 0 0;
+		background: #f5f5f6;
+	}
+
+	.preview-canvas iframe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 600px;
+		height: 1000px;
+		border: 0;
+		pointer-events: none;
+		transform: scale(0.64);
+		transform-origin: top left;
+	}
+
+	.scene-code :global(.editor) {
+		position: absolute;
+		top: 50%;
+		left: 32px;
+		width: 600px;
+		transform: translateY(-50%);
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.intro,
+		.scene {
+			animation: none;
+		}
+	}
+
+	@media (max-width: 1279px) {
+		.hero {
+			grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+		}
+
+		.scene-code {
+			display: none;
+		}
+	}
+
+	@media (max-width: 899px) {
+		.hero {
+			grid-template-columns: 1fr;
+			height: auto;
+			max-height: none;
+			min-height: 0;
+		}
+
+		.intro {
+			padding: 96px 24px 40px;
+		}
+
+		h1 {
+			font-size: 32px;
+		}
+
+		.scene-desktop {
+			height: 520px;
+		}
+
+		.sidebar {
+			display: none;
+		}
+
+		.window {
+			top: 40px;
+			right: 16px;
+			bottom: -1px;
+			left: 16px;
+			width: auto;
+			height: auto;
+			grid-template-columns: 1fr;
+			transform: none;
+		}
+
+		.preview-canvas iframe {
+			left: 50%;
+			transform: translateX(-50%) scale(0.56);
+			transform-origin: top center;
+		}
+	}
+</style>

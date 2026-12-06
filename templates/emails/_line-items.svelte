@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Column, Heading, Hr, Row, Text } from "mailemon/svelte";
+	import { Column, Heading, Hr, Row, Text } from "mailemon";
 
 	import { formatMoney, subtotalOf } from "./_shared.ts";
 	import type { LineItem, Tax } from "./_shared.ts";

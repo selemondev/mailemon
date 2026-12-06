@@ -6,9 +6,12 @@
     "dev": "astro dev --port 4321",
     "build": "astro build",
     "preview": "astro preview --port 4321",
-    "check-types": "astro check"
+    "check-types": "astro check",
+    "emails": "bun run --cwd ../../templates export && bun scripts/emails.ts"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "astro": "^7.4.14"
   },
   "devDependencies": {

@@ -33,7 +33,7 @@
 </script>
 
 <script lang="ts">
-	import { Heading, Link, Spacer, Text } from "mailemon/svelte";
+	import { Heading, Link, Spacer, Text } from "mailemon";
 
 	import Details from "./_details.svelte";
 	import Layout from "./_layout.svelte";
@@ -65,8 +65,8 @@
 	reason={`Sent to ${email} for a payment to ${brand.name}.`}
 >
 	<Heading class="title">Receipt from {brand.name}</Heading>
+	<Text class="meta">Paid on {paidOn}</Text>
 	<Text class="figure">{total}</Text>
-	<Text class="small muted">Paid on {paidOn}</Text>
 	<Spacer height={8} />
 	<Details
 		details={[

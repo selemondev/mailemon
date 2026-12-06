@@ -1,28 +1,23 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { ColorSchemeMode } from "../../core/types.js";
-import { describeClients, diagnose } from "../check.js";
 import { openTemplateFolder } from "../templates.js";
 import type {
 	ApiError,
 	ChangeEvent,
 	PreviewSettings,
 	RenderedTemplate,
-	SendRequest,
-	SentTest,
+	TemplateSource,
 } from "./api.js";
-import { SendError } from "./send.js";
-import type { Mailer } from "./send.js";
 
 export interface PreviewServerOptions {
 	dir: string;
 	port: number;
 	colorScheme: ColorSchemeMode;
-	mailer: Mailer;
 	appDir?: string;
 }
 
@@ -63,7 +58,7 @@ class RequestError extends Error {
 const sendJson = (
 	response: ServerResponse,
 	status: number,
-	body: PreviewSettings | RenderedTemplate | SentTest | ApiError,
+	body: PreviewSettings | RenderedTemplate | TemplateSource | ApiError,
 ): void => {
 	response.writeHead(status, {
 		"content-type": "application/json; charset=utf-8",
@@ -79,9 +74,7 @@ const errorBody = (error: Error | string): ApiError => ({
 			: { message: error, stack: null },
 });
 
-const readSendRequest = async (
-	request: IncomingMessage,
-): Promise<SendRequest> => {
+const readBody = async (request: IncomingMessage): Promise<string> => {
 	const decoder = new TextDecoder();
 	let text = "";
 	let size = 0;
@@ -93,16 +86,7 @@ const readSendRequest = async (
 		}
 		text += decoder.decode(bytes, { stream: true });
 	}
-	const form = new URLSearchParams(text + decoder.decode());
-	const template = form.get("template");
-	const to = form.get("to");
-	if (template === null || to === null) {
-		throw new RequestError(
-			400,
-			"Send a form body with a template and a to address.",
-		);
-	}
-	return { template, to };
+	return text + decoder.decode();
 };
 
 const listenOnce = (server: Server, port: number): Promise<number | null> => {
@@ -141,6 +125,9 @@ export const startPreviewServer = async (
 	options: PreviewServerOptions,
 ): Promise<PreviewServer> => {
 	const appDir = resolve(options.appDir ?? DEFAULT_APP_DIR);
+	const appVersion = String(
+		(await stat(resolve(appDir, "index.html")).catch(() => null))?.mtimeMs ?? 0,
+	);
 	const listeners = new Set<ServerResponse>();
 	const broadcast = (event: ChangeEvent): void => {
 		const message = `event: change\ndata: ${JSON.stringify(event)}\n\n`;
@@ -181,10 +168,6 @@ export const startPreviewServer = async (
 			text: result.text ?? "",
 			bytes: result.size.bytes,
 			renderMs: Math.round(performance.now() - started),
-			diagnostics: diagnose(result).map((diagnostic) => ({
-				...diagnostic,
-				affects: describeClients(diagnostic.clients),
-			})),
 		};
 	};
 
@@ -231,7 +214,7 @@ export const startPreviewServer = async (
 			const settings: PreviewSettings = {
 				dir: folder.dir,
 				templates: await folder.list(),
-				mail: options.mailer.kind,
+				appVersion,
 			};
 			sendJson(response, 200, settings);
 			return;
@@ -266,20 +249,23 @@ export const startPreviewServer = async (
 			request.on("close", () => listeners.delete(response));
 			return;
 		}
-		if (route === "POST /api/send") {
-			const body = await readSendRequest(request);
-			const template = await findTemplate(body.template);
-			const rendered = await renderTemplate(template);
-			sendJson(
-				response,
-				200,
-				await options.mailer.send({
-					template,
-					to: body.to,
-					html: rendered.html,
-					text: rendered.text === "" ? null : rendered.text,
-				}),
-			);
+		if (route === "GET /api/source") {
+			const template = await findTemplate(url.searchParams.get("template"));
+			const source: TemplateSource = {
+				template,
+				source: await readFile(resolve(folder.dir, template), "utf8"),
+			};
+			sendJson(response, 200, source);
+			return;
+		}
+		if (route === "PUT /api/source") {
+			if (request.headers["x-mailemon-editor"] !== "1") {
+				throw new RequestError(403, "Saving a template needs the preview app.");
+			}
+			const template = await findTemplate(url.searchParams.get("template"));
+			const source = await readBody(request);
+			await writeFile(resolve(folder.dir, template), source);
+			sendJson(response, 200, { template, source });
 			return;
 		}
 		if (url.pathname.startsWith("/api/")) {
@@ -306,15 +292,11 @@ export const startPreviewServer = async (
 				response.end();
 				return;
 			}
-			if (error instanceof RequestError || error instanceof SendError) {
+			if (error instanceof RequestError) {
 				const body: ApiError = {
 					error: { message: error.message, stack: null },
 				};
-				sendJson(
-					response,
-					error instanceof RequestError ? error.status : 400,
-					body,
-				);
+				sendJson(response, error.status, body);
 				return;
 			}
 			sendJson(

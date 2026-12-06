@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { renderDocument } from "../../src/core/index.ts";
+import { renderDocument } from "../../src/index.ts";
 
 const bodyOf = (html: string): string =>
 	/<body[^>]*><span style="display:none">.*?<\/span>([\s\S]*)<\/body>/.exec(

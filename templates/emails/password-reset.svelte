@@ -22,7 +22,7 @@
 </script>
 
 <script lang="ts">
-	import { Button, Heading, Link, Spacer, Text } from "mailemon/svelte";
+	import { Button, Heading, Link, Section, Spacer, Text } from "mailemon";
 
 	import Details from "./_details.svelte";
 	import Layout from "./_layout.svelte";
@@ -46,7 +46,8 @@
 	reason={`Sent to ${email} because a password reset was requested for this address.`}
 >
 	<Heading class="title">Reset the password</Heading>
-	<Text>A password reset was requested for the {brand.name} account {email}.</Text>
+	<Text class="meta">Requested for {email}</Text>
+	<Text class="lede">A password reset was requested for this {brand.name} account.</Text>
 	<Button href={resetUrl} paddingX={24} radius={8} style="font-weight:600">Choose a new password</Button>
 	<Spacer height={16} />
 	<Text class="small muted">
@@ -56,9 +57,12 @@
 	<Spacer height={8} />
 	<Details details={requestDetails(request, locale, timeZone)} />
 	<Spacer height={24} />
-	<Text class="small muted">
-		Ignore this email if the reset was not requested. The password stays the same.
-	</Text>
+	<Section padding="0 0 0 16px" class="quote">
+		<Text class="quiet flush">
+			Ignore this email if the reset was not requested. The password stays the same.
+		</Text>
+	</Section>
+	<Spacer height={24} />
 	<Text class="small muted flush">
 		If the button does not open, paste this address into a browser:
 		<Link href={resetUrl} class="quiet address">{resetUrl}</Link>

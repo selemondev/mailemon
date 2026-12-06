@@ -18,7 +18,7 @@
 </script>
 
 <script lang="ts">
-	import { Button, Column, Heading, Row, Spacer, Text } from "mailemon/svelte";
+	import { Button, Column, Heading, Row, Spacer, Text } from "mailemon";
 
 	import Layout from "./_layout.svelte";
 
@@ -38,7 +38,9 @@
 	reason={`Sent to ${email} after the ${brand.name} account was created.`}
 >
 	<Heading class="title">Welcome to {brand.name}</Heading>
-	<Text>Hi {name}, the {brand.name} account for {email} is ready.</Text>
+	<Text class="meta">Account ready for {email}</Text>
+	<Text class="lede">Hi {name}, the {brand.name} account is ready.</Text>
+	<Text>Three short steps set up the first workspace.</Text>
 	<Button href={startUrl} paddingX={24} radius={8} style="font-weight:600">Open {brand.name}</Button>
 	<Spacer height={40} />
 	<Heading as="h2" class="subtitle">Three first steps</Heading>

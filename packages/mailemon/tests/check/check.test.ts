@@ -8,7 +8,7 @@ import {
 } from "bun:test";
 
 import { check } from "../../src/check/index.ts";
-import { render } from "../../src/svelte/index.ts";
+import { render } from "../../src/index.ts";
 import Welcome from "../fixtures/Welcome.svelte";
 
 const email = (

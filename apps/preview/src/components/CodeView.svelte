@@ -6,12 +6,15 @@
 		shown = code,
 		label,
 		empty,
+		html = false,
 	}: {
 		code: string;
 		shown?: string;
 		label: string;
 		empty: string;
+		html?: boolean;
 	} = $props();
+
 
 	const COPIED_MS = 1600;
 
@@ -49,6 +52,10 @@
 	</header>
 	{#if lines.length === 0}
 		<p class="empty">{empty}</p>
+	{:else if html}
+		{#await import("./HtmlCode.svelte") then { default: HtmlCode }}
+			<HtmlCode code={shown} />
+		{/await}
 	{:else}
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<pre tabindex="0"><code
@@ -87,6 +94,7 @@
 		font-family: var(--font-mono);
 		font-size: 12px;
 		line-height: 20px;
+		font-variant-ligatures: none;
 	}
 
 	code {
@@ -111,6 +119,13 @@
 		padding-right: 24px;
 		white-space: pre;
 	}
+
+
+
+
+
+
+
 
 	.empty {
 		margin: 0;

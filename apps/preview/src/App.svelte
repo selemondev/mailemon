@@ -1,12 +1,22 @@
 <script lang="ts">
-	import { CircleX, Moon, RotateCw, Send, Sun } from "@lucide/svelte";
+	import {
+		CircleX,
+		Code,
+		Laptop,
+		Mail,
+		Maximize2,
+		Monitor,
+		Moon,
+		RotateCw,
+		Smartphone,
+		Sun,
+		Tablet,
+	} from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import Checks from "./components/Checks.svelte";
 	import CodeView from "./components/CodeView.svelte";
 	import EmailFrame from "./components/EmailFrame.svelte";
-	import SendDialog from "./components/SendDialog.svelte";
-	import Segmented from "./components/Segmented.svelte";
+	import Menu from "./components/Menu.svelte";
 	import { loadSettings, renderTemplate, watchChanges } from "./lib/api";
 	import type { Failure, PreviewSettings, RenderedTemplate } from "./lib/api";
 	import { formatHtml } from "./lib/format-html";
@@ -31,9 +41,25 @@
 		{ value: "html", label: "HTML" },
 		{ value: "text", label: "Text" },
 	];
-	const WIDTHS = [390, 600, 1440] as const;
-	const WIDTH_OPTIONS = WIDTHS.map((value) => ({ value, label: String(value) }));
-	const VIEW_OPTIONS = VIEWS.map((view) => ({ value: view.id, label: view.label }));
+	const SIZES = [
+		{ value: 0, label: "Full width", hint: "Fill", icon: Maximize2 },
+		{ value: 600, label: "Email", hint: "600 px", icon: Mail },
+		{ value: 360, label: "Galaxy S24", hint: "360 px", icon: Smartphone },
+		{ value: 375, label: "iPhone SE", hint: "375 px", icon: Smartphone },
+		{ value: 402, label: "iPhone 16 Pro", hint: "402 px", icon: Smartphone },
+		{ value: 412, label: "Pixel 9", hint: "412 px", icon: Smartphone },
+		{ value: 440, label: "iPhone 16 Pro Max", hint: "440 px", icon: Smartphone },
+		{ value: 744, label: "iPad mini", hint: "744 px", icon: Tablet },
+		{ value: 820, label: "iPad Air", hint: "820 px", icon: Tablet },
+		{ value: 1280, label: "Laptop", hint: "1280 px", icon: Laptop },
+		{ value: 1440, label: "Desktop", hint: "1440 px", icon: Monitor },
+	] as const;
+	const VIEW_OPTIONS = VIEWS.map((entry) => ({
+		value: entry.id,
+		label: entry.label,
+		hint: entry.hint,
+		tone: entry.tone,
+	}));
 	const THEME_KEY = "mailemon-theme";
 
 	const params = new URLSearchParams(location.search);
@@ -43,12 +69,13 @@
 	let selected = $state<string | null>(params.get("template"));
 	let view = $state<ViewId>(VIEWS.find((entry) => entry.id === params.get("view"))?.id ?? "light");
 	let width = $state<number>(
-		WIDTHS.find((entry) => String(entry) === params.get("width")) ??
-			(matchMedia("(max-width: 640px)").matches ? 390 : 600),
+		SIZES.find((entry) => String(entry.value) === params.get("width"))?.value ??
+			(matchMedia("(max-width: 640px)").matches ? 0 : 600),
 	);
 	let tab = $state<Tab>(TABS.find((entry) => entry.value === params.get("tab"))?.value ?? "email");
+	let editing = $state(params.get("edit") === "1");
+	let changed = $state(0);
 	let connected = $state(true);
-	let sending = $state(false);
 	let note = $state<string | null>(null);
 	let theme = $state(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 	let sequence = 0;
@@ -64,11 +91,6 @@
 				: null,
 	);
 	const currentView = $derived(VIEWS.find((entry) => entry.id === view) ?? VIEWS[0]);
-	const errorCount = $derived(
-		shown?.diagnostics.filter((diagnostic) => diagnostic.severity === "error").length ?? 0,
-	);
-	const warningCount = $derived((shown?.diagnostics.length ?? 0) - errorCount);
-
 	const splitName = (template: string) => {
 		const slash = template.lastIndexOf("/");
 		return {
@@ -112,6 +134,13 @@
 			}
 			return;
 		}
+		if (
+			settingsState.status === "ready" &&
+			settingsState.settings.appVersion !== result.value.appVersion
+		) {
+			location.reload();
+			return;
+		}
 		settingsState = { status: "ready", settings: result.value };
 		const list = result.value.templates;
 		const next = selected !== null && list.includes(selected) ? selected : (list[0] ?? null);
@@ -138,18 +167,22 @@
 		next.set("tab", tab);
 		next.set("view", view);
 		next.set("width", String(width));
+		if (editing) next.set("edit", "1");
 		history.replaceState(null, "", `?${next}`);
 	});
 
 	$effect(() => {
-		document.title = selected === null ? "mailemon preview" : `${splitName(selected).name} · mailemon`;
+		document.title = selected === null ? "Mailemon preview" : `${splitName(selected).name} · Mailemon`;
 	});
 
 	onMount(() => {
 		void refresh();
 		let wasConnected = true;
 		return watchChanges(
-			() => void refresh(),
+			() => {
+				changed += 1;
+				void refresh();
+			},
 			(status) => {
 				connected = status;
 				if (status && !wasConnected) void refresh();
@@ -159,10 +192,10 @@
 	});
 </script>
 
-<div class="shell">
+<div class="shell" class:editing={editing && selected !== null}>
 	<aside class="sidebar">
 		<div class="brand-row">
-			<span class="brand">mailemon</span>
+			<span class="brand">Mailemon</span>
 			<button
 				class="button quiet icon theme-toggle"
 				type="button"
@@ -176,12 +209,6 @@
 				{/if}
 			</button>
 		</div>
-
-		{#if settingsState.status === "ready"}
-			<p class="folder mono" title={settingsState.settings.dir}>
-				{shortDir(settingsState.settings.dir)}
-			</p>
-		{/if}
 
 		<nav class="templates" aria-label="Templates">
 			{#if settingsState.status === "loading"}
@@ -215,22 +242,33 @@
 		</nav>
 
 		{#if templates.length > 0}
-			<label class="template-select">
-				<span class="visually-hidden">Template</span>
-				<select value={selected} onchange={(event) => select(event.currentTarget.value)}>
-					{#each templates as template (template)}
-						<option value={template}>{template.replace(/\.svelte$/, "")}</option>
-					{/each}
-				</select>
-			</label>
+			<div class="template-select">
+				<Menu
+					label="Template"
+					align="start"
+					options={templates.map((template) => ({
+						value: template,
+						label: template.replace(/\.svelte$/, ""),
+					}))}
+					value={selected ?? ""}
+					onchange={(next) => select(next)}
+				/>
+			</div>
 		{/if}
 
-		<p class="connection" class:offline={!connected} role="status">
-			<span class="dot" aria-hidden="true"></span>
-			{connected ? "Watching for changes" : "Reconnecting to mailemon dev"}
-		</p>
+		{#if !connected}
+			<p class="connection" role="status">
+				<span class="dot" aria-hidden="true"></span>
+				Reconnecting to mailemon dev
+			</p>
+		{/if}
 	</aside>
 
+	{#if editing && selected !== null}
+		{#await import("./components/Editor.svelte") then { default: Editor }}
+			<Editor template={selected} {changed} />
+		{/await}
+	{/if}
 	<main>
 		{#if settingsState.status === "failed"}
 			<section class="state">
@@ -251,44 +289,27 @@
 				<p class="mono">{settingsState.settings.dir}</p>
 			</section>
 		{:else}
-			<header class="topbar">
-				<div class="heading">
+			<header class="bar">
+				<div class="title">
 					{#if selected === null}
 						<span class="skeleton title-placeholder" aria-hidden="true"></span>
 					{:else}
 						{@const parts = splitName(selected)}
 						<h1>
-							{#if parts.folder !== ""}<span class="title-folder">{parts.folder}</span>{/if}{parts.name}
+							{#if parts.folder !== ""}<span class="title-folder">{parts.folder}/</span>{/if}{parts.name}
 						</h1>
 					{/if}
-					<p class="meta mono" aria-live="polite">
+					<span class="meta mono" aria-live="polite">
 						{#if renderState.status === "loading"}
-							<span>Rendering</span>
+							Rendering
 						{:else if renderState.status === "failed"}
-							<span class="meta-error">Render failed at {clock(renderState.at)}</span>
+							<span class="meta-error">Failed</span>
 						{:else if renderState.status === "ready"}
-							<span>{renderState.result.bytes.toLocaleString("en")} bytes</span>
-							<span>Rendered in {renderState.result.renderMs} ms at {clock(renderState.at)}</span>
-							<a href="#checks">
-								{errorCount}
-								{errorCount === 1 ? "error" : "errors"}, {warningCount}
-								{warningCount === 1 ? "warning" : "warnings"}
-							</a>
+							{(renderState.result.bytes / 1000).toFixed(1)} KB
 						{/if}
-					</p>
+					</span>
 				</div>
-				<button
-					class="button primary"
-					type="button"
-					disabled={selected === null || settingsState.status !== "ready"}
-					onclick={() => (sending = true)}
-				>
-					<Send size={16} strokeWidth={1.5} aria-hidden="true" />
-					Send test
-				</button>
-			</header>
 
-			<div class="toolbar">
 				<div class="tabs" role="tablist" aria-label="Output">
 					{#each TABS as entry (entry.value)}
 						<button
@@ -313,30 +334,41 @@
 						</button>
 					{/each}
 				</div>
-				{#if tab === "email"}
-					<div class="controls">
-						<Segmented label="View" options={VIEW_OPTIONS} value={view} onchange={(next) => (view = next)} />
-						<Segmented
-							label="Width in pixels"
-							options={WIDTH_OPTIONS}
+
+				<div class="controls">
+					{#if tab === "email"}
+						<Menu label="View" options={VIEW_OPTIONS} value={view} onchange={(next) => (view = next)} />
+						<Menu
+							label="Size"
+							icon={Monitor}
+							dense
+							options={SIZES}
 							value={width}
 							onchange={(next) => (width = next)}
 						/>
-					</div>
-				{/if}
-			</div>
-
-			{#if tab === "email"}
-				<div class="detail">
-					<p>{currentView.detail}</p>
-					{#if note !== null && renderState.status !== "failed"}
-						<p class="note">{note}</p>
 					{/if}
 				</div>
-			{/if}
+
+				<div class="actions">
+					<button
+						class="button icon"
+						type="button"
+						aria-label={editing ? "Close editor" : "Edit template"}
+						title={editing ? "Close editor" : "Edit template"}
+						aria-pressed={editing}
+						disabled={selected === null}
+						onclick={() => (editing = !editing)}
+					>
+						<Code size={16} strokeWidth={1.5} aria-hidden="true" />
+					</button>
+				</div>
+			</header>
 
 			<div class="content">
 				<div class="primary-pane" id="panel" role="tabpanel" aria-labelledby="tab-{tab}">
+					{#if tab === "email" && note !== null && renderState.status !== "failed"}
+						<p class="note">{note}</p>
+					{/if}
 					{#if renderState.status === "failed"}
 						<section class="failure" role="alert">
 							<h2>
@@ -369,6 +401,7 @@
 							code={shown.html}
 							shown={formatHtml(shown.html)}
 							label="HTML"
+							html
 							empty="The email has no HTML."
 						/>
 					{:else}
@@ -379,26 +412,10 @@
 						/>
 					{/if}
 				</div>
-				<Checks
-					checks={renderState.status === "failed"
-						? { status: "failed" }
-						: renderState.status === "ready"
-							? { status: "ready", diagnostics: renderState.result.diagnostics }
-							: { status: "rendering", diagnostics: shown?.diagnostics ?? null }}
-				/>
 			</div>
 		{/if}
 	</main>
 </div>
-
-{#if settingsState.status === "ready" && selected !== null}
-	<SendDialog
-		open={sending}
-		template={selected}
-		mail={settingsState.settings.mail}
-		onclose={() => (sending = false)}
-	/>
-{/if}
 
 <style>
 	.shell {
@@ -432,14 +449,6 @@
 		letter-spacing: -0.01em;
 	}
 
-	.folder {
-		margin: 0 0 16px;
-		padding-left: 8px;
-		overflow: hidden;
-		color: var(--muted);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
 
 	.templates {
 		flex: 1;
@@ -449,7 +458,7 @@
 
 	.templates ul {
 		display: grid;
-		gap: 2px;
+		gap: 4px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -460,7 +469,7 @@
 		align-items: center;
 		height: 32px;
 		padding: 0 8px;
-		border-radius: 8px;
+		border-radius: 6px;
 		color: var(--ink-2);
 		text-decoration: none;
 		white-space: nowrap;
@@ -478,7 +487,7 @@
 		background: var(--surface);
 		color: var(--ink);
 		font-weight: 500;
-		box-shadow: 0 0 0 1px var(--hairline);
+		box-shadow: inset 0 0 0 1px var(--hairline-strong);
 	}
 
 	.row-folder {
@@ -513,40 +522,44 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		background: var(--positive);
-	}
-
-	.connection.offline .dot {
 		background: var(--warning);
 	}
 
 	main {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-		min-width: 0;
-		padding: 20px 32px 48px;
-	}
-
-	.topbar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-	}
-
-	.heading {
 		display: grid;
-		gap: 4px;
+		grid-template-rows: auto minmax(0, 1fr);
+		min-width: 0;
+		height: 100dvh;
+		container-type: inline-size;
+	}
+
+	.bar {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		grid-template-areas: "title tabs controls actions";
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 8px 12px;
+		min-height: 56px;
+		padding: 10px 16px 10px 20px;
+		border-bottom: 1px solid var(--hairline);
+	}
+
+	.title {
+		grid-area: title;
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
 		min-width: 0;
 	}
 
 	h1 {
 		margin: 0;
 		overflow: hidden;
-		font-size: 20px;
-		line-height: 28px;
-		font-weight: 500;
+		font-size: 14px;
+		line-height: 20px;
+		font-weight: 600;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -558,54 +571,37 @@
 
 	.title-placeholder {
 		display: block;
-		width: 160px;
-		height: 20px;
+		width: 120px;
+		height: 14px;
 	}
 
 	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 16px;
-		min-height: 16px;
-		margin: 0;
+		flex-shrink: 0;
 		color: var(--muted);
-	}
-
-	.meta a {
-		color: inherit;
-		text-underline-offset: 2px;
-	}
-
-	.meta a:hover {
-		color: var(--ink);
+		font-size: 12px;
 	}
 
 	.meta-error {
 		color: var(--error);
 	}
 
-	.toolbar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding-bottom: 12px;
-		border-bottom: 1px solid var(--hairline);
-	}
-
 	.tabs {
+		grid-area: tabs;
 		display: flex;
-		gap: 4px;
+		gap: 2px;
+		padding: 2px;
+		border-radius: 8px;
+		background: var(--raised);
 	}
 
 	.tabs button {
-		height: 32px;
+		height: 26px;
 		padding: 0 12px;
 		border: 0;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
-		color: var(--ink-2);
+		color: var(--muted);
+		font-size: 13px;
 		font-weight: 500;
 		transition:
 			background-color var(--fast) var(--ease),
@@ -613,48 +609,87 @@
 	}
 
 	.tabs button:hover {
-		background: var(--raised);
 		color: var(--ink);
 	}
 
 	.tabs button[aria-selected="true"] {
-		background: var(--raised);
+		background: var(--surface);
 		color: var(--ink);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
 	}
 
 	.controls {
+		grid-area: controls;
 		display: flex;
-		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
 		gap: 8px;
+		min-width: 0;
 	}
 
-	.detail {
-		display: grid;
-		gap: 8px;
-		margin-top: -4px;
+	.actions {
+		grid-area: actions;
+		justify-self: end;
+		display: flex;
+		align-items: center;
+		gap: 4px;
 	}
 
-	.detail p {
-		margin: 0;
-		color: var(--ink-2);
+
+	.button[aria-pressed="true"] {
+		background: var(--raised);
 	}
 
-	.detail .note {
+	.note {
+		margin: 0 0 16px;
 		padding: 8px 12px;
 		border-radius: 8px;
 		background: var(--warning-soft);
 		color: var(--ink);
+		font-size: 13px;
 	}
 
 	.content {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 340px;
-		align-items: start;
-		gap: 16px;
+		min-height: 0;
+	}
+
+	@container (max-width: 940px) {
+		.bar {
+			grid-template-areas:
+				"title actions"
+				"tabs controls";
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.tabs {
+			justify-self: start;
+		}
+	}
+
+	@container (max-width: 520px) {
+		.bar {
+			grid-template-areas:
+				"title actions"
+				"tabs tabs"
+				"controls controls";
+		}
+
+		.controls {
+			justify-content: stretch;
+		}
+
+		.controls > :global(:first-child) {
+			flex: 1;
+		}
 	}
 
 	.primary-pane {
 		min-width: 0;
+		min-height: 0;
+		overflow: auto;
+		padding: 24px;
+		background: var(--desk);
 	}
 
 	.frame-placeholder {
@@ -736,15 +771,44 @@
 		color: var(--ink-2);
 	}
 
+	.shell.editing {
+		grid-template-columns: minmax(360px, 0.8fr) minmax(0, 1fr);
+	}
+
+	.shell.editing .sidebar {
+		display: none;
+	}
+
+	.shell.editing :global(.editor) {
+		position: sticky;
+		top: 0;
+		height: 100dvh;
+	}
+
+
+
 	@media (max-width: 1180px) {
-		.content {
-			grid-template-columns: minmax(0, 1fr);
+		main {
+			height: auto;
+		}
+
+
+		.primary-pane {
+			overflow: visible;
 		}
 	}
 
 	@media (max-width: 860px) {
-		.shell {
+		.shell,
+		.shell.editing {
 			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.shell.editing :global(.editor) {
+			position: relative;
+			height: 60dvh;
+			border-right: 0;
+			border-bottom: 1px solid var(--hairline);
 		}
 
 		.sidebar {
@@ -760,24 +824,17 @@
 		}
 
 		.brand-row {
+			grid-column: 1 / -1;
 			padding-left: 0;
 		}
 
-		.folder,
 		.templates {
 			display: none;
 		}
 
 		.connection {
-			grid-column: 2;
-			grid-row: 1;
-			padding: 0 40px 0 0;
-		}
-
-		.theme-toggle {
-			position: absolute;
-			top: 12px;
-			right: 12px;
+			grid-column: 1 / -1;
+			padding: 0;
 		}
 
 		.template-select {
@@ -785,27 +842,12 @@
 			grid-column: 1 / -1;
 		}
 
-		.template-select select {
-			width: 100%;
-			height: 40px;
-			padding: 0 12px;
-			border: 1px solid var(--hairline-strong);
-			border-radius: 8px;
-			background: var(--surface);
-		}
 
-		main {
-			padding: 16px 16px 40px;
+
+
+		.primary-pane {
+			padding: 16px;
 		}
 	}
 
-	@media (max-width: 640px) {
-		.topbar {
-			align-items: flex-start;
-		}
-
-		.controls {
-			width: 100%;
-		}
-	}
 </style>

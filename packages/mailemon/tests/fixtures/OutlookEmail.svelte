@@ -1,7 +1,7 @@
 <svelte:options css="injected" />
 
 <script lang="ts">
-	import { NotOutlook, Outlook, OutlookBackground } from "../../src/svelte/index.js";
+	import { NotOutlook, Outlook, OutlookBackground } from "../../src/index.js";
 </script>
 
 <Outlook><p class="only-outlook">Outlook copy</p></Outlook>

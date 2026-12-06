@@ -45,9 +45,8 @@
 </script>
 
 <script lang="ts">
-	import { Button, Column, Columns, Heading, Link, Spacer, Text } from "mailemon/svelte";
+	import { Button, Column, Columns, Heading, Link, Spacer, Text } from "mailemon";
 
-	import Details from "./_details.svelte";
 	import Layout from "./_layout.svelte";
 	import LineItems from "./_line-items.svelte";
 	import { formatDate, formatMoney, subtotalOf } from "./_shared.ts";
@@ -71,6 +70,7 @@
 
 	const total = $derived(formatMoney(subtotalOf(items) + tax.amount, currency, locale));
 	const dueOn = $derived(formatDate(dueAt, locale, timeZone));
+	const issuedOn = $derived(formatDate(issuedAt, locale, timeZone));
 	const parties = $derived([
 		{ heading: "Billed to", party: billedTo },
 		{ heading: "From", party: from },
@@ -84,30 +84,26 @@
 	reason={`Sent to ${email} as the billing contact on invoice ${invoiceNumber}.`}
 >
 	<Heading class="title">Invoice from {brand.name}</Heading>
+	<Text class="meta">{invoiceNumber} · Issued on {issuedOn}</Text>
+	<Text class="small muted flush">Amount due</Text>
 	<Text class="figure">{total}</Text>
 	<Text class="small muted">Due on {dueOn}</Text>
+	<Spacer height={8} />
 	<Button href={payUrl} paddingX={24} radius={8} style="font-weight:600">Pay this invoice</Button>
-	<Spacer height={32} />
-	<Details
-		details={[
-			{ term: "Invoice number", description: invoiceNumber },
-			{ term: "Issued on", description: formatDate(issuedAt, locale, timeZone) },
-		]}
-	/>
-	<Spacer height={24} />
-	<Columns width={510} gap={24}>
+	<Spacer height={40} />
+	<Columns width={484} gap={24}>
 		{#each parties as { heading, party } (heading)}
 			<Column>
 				<Text class="small muted flush">{heading}</Text>
-				<Text class="small strong flush">{party.name}</Text>
+				<Text class="strong flush">{party.name}</Text>
 				{#each party.lines as line (line)}
-					<Text class="small flush">{line}</Text>
+					<Text class="small muted flush">{line}</Text>
 				{/each}
 				<Spacer height={16} />
 			</Column>
 		{/each}
 	</Columns>
-	<Spacer height={16} />
+	<Spacer height={24} />
 	<LineItems {items} {tax} totalLabel="Amount due" {currency} {locale} />
 	<Spacer height={32} />
 	<Text class="small">
