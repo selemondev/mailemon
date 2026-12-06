@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["svelte", "vite/client"],
+    "rootDir": "../..",
+    "composite": false,
+    "lib": ["esnext", "dom", "dom.iterable"]
+  },
+  "include": ["./src", "./vite.config.ts"]
+}
