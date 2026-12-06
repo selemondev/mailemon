@@ -24,7 +24,7 @@
 </script>
 
 <script lang="ts">
-	import { Heading, Link, Section, Spacer, Text } from "mailemon/svelte";
+	import { Heading, Link, Section, Spacer, Text } from "mailemon";
 
 	import Details from "./_details.svelte";
 	import Layout from "./_layout.svelte";
@@ -49,7 +49,8 @@
 	reason={`Sent to ${email} because two-step sign-in is on for this account.`}
 >
 	<Heading class="title">Sign-in code</Heading>
-	<Text>Enter this code on the {brand.name} sign-in page to finish signing in as {email}.</Text>
+	<Text class="meta">Signing in as {email}</Text>
+	<Text class="lede">Enter this code on the {brand.name} sign-in page.</Text>
 	<Section padding="20px 16px" class="panel">
 		<Text class="code">{code}</Text>
 	</Section>
