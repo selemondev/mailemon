@@ -26,5 +26,5 @@ export const buildShell = (
 ): string => {
 	const lang = escapeAttribute(options.lang ?? "en");
 	const dir = options.dir ?? "ltr";
-	return `<html lang="${lang}" dir="${dir}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head>${DEFAULT_HEAD}${content.head}</head><body>${OUTLOOK_SETTINGS}${content.body}</body></html>`;
+	return `<html lang="${lang}" dir="${dir}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head>${DEFAULT_HEAD}${content.head}</head><body class="body">${OUTLOOK_SETTINGS}${content.body}</body></html>`;
 };

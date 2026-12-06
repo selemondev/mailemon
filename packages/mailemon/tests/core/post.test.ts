@@ -66,6 +66,7 @@ describe("purge", () => {
 			".used:hover{color:#123456}#hero:hover{color:#111}u+.body .used{color:#333}",
 		]);
 		expect(html).toContain('<p class="used" id="hero">x</p>');
+		expect(html).toContain('<body class="body">');
 	});
 });
 
