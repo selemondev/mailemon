@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { renderDocument } from "../../src/core/index.ts";
+import { renderDocument } from "../../src/index.ts";
 
 const withoutComments = (html: string): string =>
 	html.replace(/<!--[\s\S]*?-->/g, "");

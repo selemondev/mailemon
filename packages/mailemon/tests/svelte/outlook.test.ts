@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { render } from "../../src/svelte/index.ts";
+import { render } from "../../src/index.ts";
 import OutlookEmail from "../fixtures/OutlookEmail.svelte";
 
 describe("Outlook markup", () => {

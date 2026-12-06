@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
+import { render } from "mailemon";
 import { check } from "mailemon/check";
-import { render } from "mailemon/svelte";
 
 import { formatMoney } from "../emails/_shared.ts";
 import Invoice, {

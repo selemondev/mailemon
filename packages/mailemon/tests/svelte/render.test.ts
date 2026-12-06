@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { render } from "../../src/svelte/index.ts";
+import { render } from "../../src/index.ts";
 import Async from "../fixtures/Async.svelte";
 import Empty from "../fixtures/Empty.svelte";
 import Rows from "../fixtures/Rows.svelte";
