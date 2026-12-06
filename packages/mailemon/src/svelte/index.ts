@@ -1,4 +1,5 @@
 export { render } from "./render.js";
+export { default as Button } from "./Button.svelte";
 export type { SvelteRenderOptions } from "./render.js";
 export { default as Body } from "./Body.svelte";
 export { default as Column } from "./Column.svelte";
