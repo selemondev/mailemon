@@ -41,7 +41,7 @@ describe("renderDocument", () => {
 		});
 		expect(html).toContain('<p class="a" style="color: #222;">x</p>');
 		expect(styleOf(html)).toBe(
-			"@media (prefers-color-scheme:dark){.a{color:#eee!important} }",
+			":root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.a{color:#eee!important} }",
 		);
 	});
 
