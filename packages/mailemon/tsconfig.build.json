@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/core/index.ts"],
+  "include": ["src/core/index.ts", "src/svelte/index.ts"],
   "exclude": ["tests"],
   "compilerOptions": {
     "composite": false,
