@@ -1,0 +1,3 @@
+oxlint --quiet
+bun tools/oxlint/anti-slop-gate.ts --staged
+oxfmt --check
