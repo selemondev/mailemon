@@ -30,7 +30,9 @@
     "release:check-pack": "bun tools/release/check-pack.ts",
     "release:audit": "bun tools/release/audit-runtime.ts",
     "prepare": "husky",
-    "update:caniemail": "bun tools/update-caniemail.ts"
+    "update:caniemail": "bun tools/update-caniemail.ts",
+    "docs": "bun --filter @mailemon/docs dev",
+    "site": "bun --filter @mailemon/site dev"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
