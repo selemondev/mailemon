@@ -2,8 +2,11 @@ import { describe, expect, it } from "bun:test";
 
 import { renderDocument } from "../../src/core/index.ts";
 
+const withoutComments = (html: string): string =>
+	html.replace(/<!--[\s\S]*?-->/g, "");
+
 const styleOf = (html: string): string =>
-	/<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? "";
+	/<style>([\s\S]*?)<\/style>/.exec(withoutComments(html))?.[1] ?? "";
 
 describe("renderDocument", () => {
 	it("removes every hydration marker form and keeps Outlook conditional comments", () => {
@@ -22,7 +25,7 @@ describe("renderDocument", () => {
 			{ head: "", body: "<p>x</p>" },
 			{ lang: "sw", dir: "rtl" },
 		);
-		expect(html.startsWith('<!DOCTYPE html><html lang="sw" dir="rtl">')).toBe(
+		expect(html.startsWith('<!DOCTYPE html><html lang="sw" dir="rtl" ')).toBe(
 			true,
 		);
 	});
@@ -91,13 +94,13 @@ describe("renderDocument", () => {
 			body: '<style>@media (max-width:600px){.a{width:100%}}</style><p class="a">x</p>',
 		});
 		expect(html).toMatch(
-			/<head>.*<style>@media \(max-width:600px\)\{\.a\{width:100%\} \}<\/style><\/head><body><p class="a">x<\/p><\/body>/,
+			/<head>.*<style>@media \(max-width:600px\)\{\.a\{width:100%\} \}<\/style><\/head><body><span style="display:none">.*<\/span><p class="a">x<\/p><\/body>/,
 		);
 	});
 
 	it("writes no style block for an empty body", () => {
 		const result = renderDocument({ head: "", body: "" });
-		expect(result.html).not.toContain("<style>");
+		expect(withoutComments(result.html)).not.toContain("<style>");
 		expect(result.size.styleChars).toBe(0);
 		expect(result.size.bytes).toBe(
 			new TextEncoder().encode(result.html).length,

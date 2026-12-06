@@ -1,8 +1,8 @@
 import type { Component, ComponentProps } from "svelte";
 import { render as renderComponent } from "svelte/server";
 
-import { renderDocument } from "../core/render-document.ts";
-import type { RenderOptions, RenderResult } from "../core/types.ts";
+import { renderDocument } from "../core/render-document.js";
+import type { RenderOptions, RenderResult } from "../core/types.js";
 
 type EmailComponent = Component<any>;
 
@@ -24,4 +24,7 @@ export const render = async <Comp extends EmailComponent>(
 	);
 };
 
-export type { RenderOptions, RenderResult } from "../core/types.ts";
+export { default as NotOutlook } from "./NotOutlook.svelte";
+export { default as Outlook } from "./Outlook.svelte";
+export { default as OutlookBackground } from "./OutlookBackground.svelte";
+export type { RenderOptions, RenderResult } from "../core/types.js";
