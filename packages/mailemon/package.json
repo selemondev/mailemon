@@ -83,8 +83,10 @@
   "dependencies": {
     "cheerio": "^1.2.0",
     "domhandler": "^6.0.1",
+    "entities": "^9.0.0",
     "juice": "^12.2.8",
-    "lightningcss": "^1.33.0"
+    "lightningcss": "^1.33.0",
+    "shiki": "^4.6.0"
   },
   "devDependencies": {
     "@sveltejs/package": "^3.0.3",

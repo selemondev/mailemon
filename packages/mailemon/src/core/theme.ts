@@ -83,6 +83,16 @@ const isRootRule = (rule: StyleRule): boolean =>
 const isDarkMedia = (query: MediaList): boolean =>
 	JSON.stringify(query) === DARK_QUERY_KEY;
 
+const OUTLOOK_ATTRIBUTES = ["data-ogsc", "data-ogsb"];
+
+const isOutlookRule = (rule: StyleRule): boolean =>
+	rule.selectors.every((selector) => {
+		const first = selector[0];
+		return (
+			first?.type === "attribute" && OUTLOOK_ATTRIBUTES.includes(first.name)
+		);
+	});
+
 const collectTokens = (rule: StyleRule, tokens: TokenMap): void => {
 	for (const declaration of rule.declarations?.declarations ?? []) {
 		if (declaration.property === "custom") {
@@ -292,10 +302,15 @@ export const applyTheme = (
 	};
 	const rules = parseRules(code, context.diagnostics);
 	const authoredDark: StyleRule[] = [];
+	const authoredOutlook: StyleRule[] = [];
 	const remaining: Rule[] = [];
 	for (const rule of rules) {
 		if (rule.type === "style" && isRootRule(rule.value)) {
 			collectTokens(rule.value, context.light);
+			continue;
+		}
+		if (rule.type === "style" && isOutlookRule(rule.value)) {
+			authoredOutlook.push(rule.value);
 			continue;
 		}
 		if (rule.type === "media" && isDarkMedia(rule.value.query)) {
@@ -339,7 +354,7 @@ export const applyTheme = (
 	}
 	dark.push(...authoredDark.map((rule) => asImportant(rule, context)));
 
-	if (mode === "light-only" || dark.length === 0 || DARK_QUERY === null) {
+	if (mode === "light-only" || DARK_QUERY === null) {
 		return {
 			base: printRules(base),
 			dark: "",
@@ -348,24 +363,30 @@ export const applyTheme = (
 		};
 	}
 
-	const outlook = dark.flatMap((rule) =>
-		[
-			outlookVariant(rule, TEXT_PROPERTIES, TEXT_PREFIX),
-			outlookVariant(rule, BACKGROUND_PROPERTIES, BACKGROUND_PREFIX),
-		].flatMap((variant) => (variant === null ? [] : [styleRule(variant)])),
-	);
+	const outlook = [
+		...dark.flatMap((rule) =>
+			[
+				outlookVariant(rule, TEXT_PROPERTIES, TEXT_PREFIX),
+				outlookVariant(rule, BACKGROUND_PROPERTIES, BACKGROUND_PREFIX),
+			].flatMap((variant) => (variant === null ? [] : [styleRule(variant)])),
+		),
+		...authoredOutlook.map((rule) => styleRule(asImportant(rule, context))),
+	];
 	return {
 		base: printRules(base),
-		dark: printRules([
-			{
-				type: "media",
-				value: {
-					query: DARK_QUERY,
-					rules: dark.map(styleRule),
-					loc: { source_index: 0, line: 0, column: 0 },
-				},
-			},
-		]),
+		dark:
+			dark.length === 0
+				? ""
+				: printRules([
+						{
+							type: "media",
+							value: {
+								query: DARK_QUERY,
+								rules: dark.map(styleRule),
+								loc: { source_index: 0, line: 0, column: 0 },
+							},
+						},
+					]),
 		outlook: printRules(outlook),
 		diagnostics: context.diagnostics,
 	};

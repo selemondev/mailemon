@@ -63,6 +63,25 @@ describe("colour scheme modes", () => {
 		expect(html).not.toMatch(/prefers-color-scheme|data-ogs|#121212|#fc0/);
 	});
 
+	it("moves hand-written Outlook.com rules into the Outlook block with !important and dark tokens", () => {
+		const { html } = renderTheme(
+			undefined,
+			`${THEME}[data-ogsc] .note{display:none;color:var(--ink)}[data-ogsb] .card{border-color:#333333}`,
+		);
+		expect(stylesOf(html).at(-1)).toBe(
+			"[data-ogsc] .card{color:#f2f2f2!important}[data-ogsb] .card{background-color:#121212!important}[data-ogsc] .note{color:#f2f2f2!important;display:none!important}[data-ogsb] .card{border-color:#333!important}",
+		);
+		expect(html).toContain('<p class="note">Note</p>');
+	});
+
+	it("keeps hand-written Outlook.com rules when the email has no dark tokens, and drops them in light-only", () => {
+		const css = "[data-ogsc] .note{display:none}";
+		expect(stylesOf(renderTheme(undefined, css).html)).toEqual([
+			"[data-ogsc] .note{display:none!important}",
+		]);
+		expect(renderTheme("light-only", css).html).not.toContain("data-ogsc");
+	});
+
 	it("auto lets every client darken the email", () => {
 		const { html } = renderTheme("auto");
 		expect(metaOf(html)).toEqual([

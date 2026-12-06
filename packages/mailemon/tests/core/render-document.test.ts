@@ -11,13 +11,13 @@ const styleOf = (html: string): string =>
 describe("renderDocument", () => {
 	it("removes every hydration marker form and keeps Outlook conditional comments", () => {
 		const { html } = renderDocument({
-			head: "",
-			body: "<!--[--><p>a</p><!--[!--><p>b</p><!--]--><!--[0--><!--[-1--><!---->c<!--]--><!--[if mso]><i>x</i><![endif]--><!-- note -->",
+			head: "<!--1mm22br-->",
+			body: "<!--[--><p>a</p><!--[!--><p>b</p><!--]--><!--[0--><!--[-1--><!---->c<!--]--><!--1z141z3-->{{ name }}<!----><!--[if mso]><i>x</i><![endif]--><!-- note -->",
 		});
-		expect(html).not.toMatch(/<!--(\[!?-?\d*|\]|)-->/);
+		expect(html).not.toMatch(/<!--(\[!?-?\d*|\]|[0-9a-z]{1,7})-->/);
 		expect(html).toContain("<!--[if mso]><i>x</i><![endif]-->");
 		expect(html).toContain("<!-- note -->");
-		expect(html).toContain("<p>a</p><p>b</p>c");
+		expect(html).toContain("<p>a</p><p>b</p>c{{ name }}<!--[if mso]>");
 	});
 
 	it("starts with the HTML5 doctype and writes lang and dir", () => {

@@ -84,6 +84,21 @@ describe("minify", () => {
 		);
 	});
 
+	it("keeps no-break spaces and zero-width preview padding", () => {
+		const padding = "\xa0\u200C\u200B\u200D\uFEFF".repeat(3);
+		const { html, text } = renderDocument(
+			{
+				head: "",
+				body: `<div data-skip-in-text>Hi${padding}</div><p>10\xa0kg \n  total</p>`,
+			},
+			{ minify: true, plainText: true },
+		);
+		expect(bodyOf(html)).toBe(
+			`<div data-skip-in-text="">Hi${padding}</div><p>10\xa0kg total</p>`,
+		);
+		expect(text).toBe("10\xa0kg total");
+	});
+
 	it("keeps whitespace as written by default", () => {
 		const { html } = renderDocument({ head: "", body: "<p>a\n  b</p>" });
 		expect(html).toContain("<p>a\n  b</p>");
@@ -110,6 +125,21 @@ describe("plain text", () => {
 		);
 		expect(text).toBe(
 			"Your receipt\n\nThanks,\nAda\n\nItem\n\n$3.00\n\nView order (https://example.com/orders/1) or https://example.com",
+		);
+	});
+});
+
+describe("plain text entities", () => {
+	it("decodes entities in text and link addresses", () => {
+		const { text } = renderDocument(
+			{
+				head: "",
+				body: '<p>Fish &amp; chips &lt;3&nbsp;you</p><p><a href="https://x.dev/?a=1&amp;b=2">Open</a></p>',
+			},
+			{ plainText: true },
+		);
+		expect(text).toBe(
+			"Fish & chips <3\u00a0you\n\nOpen (https://x.dev/?a=1&b=2)",
 		);
 	});
 });

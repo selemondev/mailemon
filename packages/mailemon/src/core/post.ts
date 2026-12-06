@@ -1,5 +1,6 @@
 import type { CheerioAPI } from "cheerio";
 import type { AnyNode, Element } from "domhandler";
+import { decodeHTML } from "entities";
 import { transform, transformStyleAttribute } from "lightningcss";
 import type { Rule, Selector } from "lightningcss";
 
@@ -18,6 +19,8 @@ const SAFELISTED_CLASS_IN_CSS =
 const CLASS_IN_CSS = /\.(-?[_a-zA-Z][\w-]*)/g;
 
 const EMPTY_MEDIA = /@media[^{}]*\{\s*\}/g;
+
+const HTML_WHITESPACE = /[ \t\n\f\r]+/g;
 
 const SHORT_HEX = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i;
 
@@ -243,7 +246,7 @@ export const minifyDocument = ($: CheerioAPI): void => {
 		.contents()
 		.each((_, node) => {
 			if (node.type !== "text" || isPreformatted(node)) return;
-			const collapsed = node.data.replace(/\s+/g, " ");
+			const collapsed = node.data.replace(HTML_WHITESPACE, " ");
 			const parent = node.parent;
 			const betweenTags =
 				collapsed === " " &&
@@ -259,7 +262,7 @@ const SKIPPED_IN_TEXT = new Set(["head", "style", "script", "title"]);
 
 const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 	if (node.type === "text") {
-		parts.push(node.data.replace(/\s+/g, " "));
+		parts.push(node.data.replace(HTML_WHITESPACE, " "));
 		return;
 	}
 	if (node.type !== "tag") return;
@@ -284,8 +287,7 @@ const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 export const plainTextOf = ($: CheerioAPI): string => {
 	const parts: string[] = [];
 	for (const child of $("body").contents().toArray()) textOf(child, $, parts);
-	return parts
-		.join("")
+	return decodeHTML(parts.join(""))
 		.split("\n")
 		.map((line) => line.replace(/ {2,}/g, " ").trim())
 		.join("\n")
