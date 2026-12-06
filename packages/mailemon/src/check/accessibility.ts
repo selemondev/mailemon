@@ -92,9 +92,11 @@ const languageDiagnostics = ($: CheerioAPI): Diagnostic[] => {
 		.filter(
 			(element) =>
 				!DISPLAY_NONE.test(element.attribs.style ?? "") &&
-				hasVisibleText($(element).text()) &&
 				(element.attribs.lang === undefined ||
-					element.attribs.dir === undefined),
+					element.attribs.dir === undefined) &&
+				hasVisibleText(
+					$(element).clone().find("[lang][dir]").remove().end().text(),
+				),
 		).length;
 	if (missing === 0) return [];
 	return [

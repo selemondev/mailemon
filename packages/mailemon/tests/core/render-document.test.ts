@@ -94,7 +94,7 @@ describe("renderDocument", () => {
 			body: '<style>@media (max-width:600px){.a{width:100%}}</style><p class="a">x</p>',
 		});
 		expect(html).toMatch(
-			/<head>.*<style>@media \(max-width:600px\)\{\.a\{width:100%\} \}<\/style><\/head><body><span style="display:none">.*<\/span><p class="a">x<\/p><\/body>/,
+			/<head>.*<style>@media \(max-width:600px\)\{\.a\{width:100%\} \}<\/style><\/head><body style="margin:0;padding:0;"><span style="display:none">.*<\/span><p class="a">x<\/p><\/body>/,
 		);
 	});
 

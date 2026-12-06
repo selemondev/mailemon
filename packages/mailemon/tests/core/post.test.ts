@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { renderDocument } from "../../src/core/index.ts";
 
 const bodyOf = (html: string): string =>
-	/<body><span style="display:none">.*?<\/span>([\s\S]*)<\/body>/.exec(
+	/<body[^>]*><span style="display:none">.*?<\/span>([\s\S]*)<\/body>/.exec(
 		html,
 	)?.[1] ?? "";
 
@@ -66,7 +66,7 @@ describe("purge", () => {
 			".used:hover{color:#123456}#hero:hover{color:#111}u+.body .used{color:#333}",
 		]);
 		expect(html).toContain('<p class="used" id="hero">x</p>');
-		expect(html).toContain('<body class="body">');
+		expect(html).toContain('<body class="body" style="margin:0;padding:0;">');
 	});
 });
 
