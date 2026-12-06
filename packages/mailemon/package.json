@@ -71,6 +71,7 @@
   },
   "dependencies": {
     "cheerio": "^1.2.0",
+    "domhandler": "^6.0.1",
     "juice": "^12.2.8",
     "lightningcss": "^1.33.0"
   },

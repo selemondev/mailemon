@@ -10,7 +10,11 @@ import type {
 import type { Diagnostic } from "./types.js";
 import { CLIENT_IDS } from "./types.js";
 
-const EMAIL_TARGETS = { ie: 11 << 16, safari: 9 << 16, chrome: 50 << 16 };
+export const EMAIL_TARGETS = {
+	ie: 11 << 16,
+	safari: 9 << 16,
+	chrome: 50 << 16,
+};
 
 const MODERN_COLOR =
 	/"type":"(?:lab|lch|oklab|oklch|srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz-d50|xyz-d65|light-dark)"/;
@@ -21,8 +25,6 @@ const MATCHES_ANY = /:(?:is|where)\(/i;
 
 const PURE_COLOR =
 	/#fff\b|#ffffff|\bwhite\b|#000\b|#000000|\bblack\b|rgba?\(\s*(?:255|0)\b/i;
-
-const SCOPE_CLASS = /^svelte-[a-z0-9]+$/;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -172,24 +174,3 @@ export const lowerStylesheet = (code: string): StylesheetResult => {
 	const lowered = removeModernColors(lowerSyntax(code, diagnostics));
 	return { code: lowered, diagnostics };
 };
-
-export const minifyStylesheet = (code: string): string =>
-	decoder
-		.decode(
-			transform({
-				filename: "email.css",
-				code: encoder.encode(code),
-				minify: true,
-				targets: EMAIL_TARGETS,
-			}).code,
-		)
-		.replaceAll("}}", "} }");
-
-const SCOPE_CLASS_IN_CSS = /\.(svelte-[a-z0-9]+)/g;
-
-export const scopeClassesIn = (code: string): Set<string> =>
-	new Set(
-		Array.from(code.matchAll(SCOPE_CLASS_IN_CSS), (match) => match[1] ?? ""),
-	);
-
-export const isScopeClass = (name: string): boolean => SCOPE_CLASS.test(name);

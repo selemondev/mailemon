@@ -16,12 +16,10 @@ describe("render", () => {
 		expect(html).not.toMatch(/<!--[a-z0-9]+-->/);
 		expect(html).not.toMatch(/class="(title|item|wrap)[^"]*svelte-/);
 		expect(html).toContain("<title>Welcome Ada</title>");
-		expect(html).toContain('<p class="title" style="color: #111;">Hi Ada</p>');
+		expect(html).toContain('<p style="color: #111;">Hi Ada</p>');
+		expect(html).toContain('<p style="font-size: 24px;">Your account</p>');
 		expect(html).toContain(
-			'<p class="title" style="font-size: 24px;">Your account</p>',
-		);
-		expect(html).toContain(
-			'<p class="item" style="margin: 0;">one</p><p class="item" style="margin: 0;">two</p>',
+			'<p style="margin: 0;">one</p><p style="margin: 0;">two</p>',
 		);
 		expect(html).toContain('href="https://example.com/start?a=1&amp;b=2"');
 		expect(html).toContain("color: rgba(255,255,255,.9)");
@@ -51,9 +49,7 @@ describe("render", () => {
 		const { html } = await render(Async, {
 			props: { load: async () => "Loaded" },
 		});
-		expect(html).toContain(
-			'<p class="message" style="color: #222;">Loaded</p>',
-		);
+		expect(html).toContain('<p style="color: #222;">Loaded</p>');
 	});
 
 	it("renders an empty template to a valid shell", async () => {
@@ -66,9 +62,7 @@ describe("render", () => {
 	it("renders 2,000 rows with every cell inlined", async () => {
 		const rows = Array.from({ length: 2000 }, (_, index) => index);
 		const { html } = await render(Rows, { props: { rows } });
-		expect(html.match(/<td class="cell" style="padding: 4px;">/g)?.length).toBe(
-			2000,
-		);
+		expect(html.match(/<td style="padding: 4px;">/g)?.length).toBe(2000);
 	});
 
 	it("resolves theme tokens from a component and writes scoped dark rules", async () => {
