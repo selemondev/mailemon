@@ -28,7 +28,8 @@
     "release:check-manifests": "bun tools/release/check-package-manifests.ts",
     "release:check-pack": "bun tools/release/check-pack.ts",
     "release:audit": "bun tools/release/audit-runtime.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "update:caniemail": "bun tools/update-caniemail.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
