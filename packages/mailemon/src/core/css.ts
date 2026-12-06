@@ -1,4 +1,4 @@
-import { transform } from "lightningcss";
+import { composeVisitors, transform } from "lightningcss";
 import type {
 	CustomAtRules,
 	Selector,
@@ -18,6 +18,9 @@ const MODERN_COLOR =
 const MODERN_COLOR_FUNCTION = /\b(?:lab|lch|oklab|oklch|color|light-dark)\(/i;
 
 const MATCHES_ANY = /:(?:is|where)\(/i;
+
+const PURE_COLOR =
+	/#fff\b|#ffffff|\bwhite\b|#000\b|#000000|\bblack\b|rgba?\(\s*(?:255|0)\b/i;
 
 const SCOPE_CLASS = /^svelte-[a-z0-9]+$/;
 
@@ -64,7 +67,7 @@ const cssDiagnostic = (message: string): Diagnostic => ({
 	source: null,
 });
 
-const warningDiagnostic = (warning: Warning): Diagnostic =>
+export const warningDiagnostic = (warning: Warning): Diagnostic =>
 	cssDiagnostic(
 		`${warning.message} at line ${warning.loc.line}, column ${warning.loc.column} of a <style> block. The invalid CSS was removed.`,
 	);
@@ -92,6 +95,43 @@ const matchesAnyVisitor = (
 	},
 });
 
+const pureColorDiagnostic = (from: string, to: string): Diagnostic => ({
+	rule: "apple-mail-pure-color",
+	severity: "warning",
+	message: `Apple Mail recolours pure ${from} in dark mode, so mailemon wrote ${to} instead.`,
+	clients: ["apple-mail-macos", "apple-mail-ios"],
+	testedAt: null,
+	source: null,
+});
+
+const pureColorVisitor = (
+	diagnostics: Diagnostic[],
+): Visitor<CustomAtRules> => {
+	let white = false;
+	let black = false;
+	return {
+		Color(color) {
+			if (
+				!(color instanceof Object) ||
+				color.type !== "rgb" ||
+				color.alpha !== 1
+			)
+				return color;
+			if (color.r === 255 && color.g === 255 && color.b === 255) {
+				if (!white) diagnostics.push(pureColorDiagnostic("#ffffff", "#fffffe"));
+				white = true;
+				return { ...color, b: 254 };
+			}
+			if (color.r === 0 && color.g === 0 && color.b === 0) {
+				if (!black) diagnostics.push(pureColorDiagnostic("#000000", "#010101"));
+				black = true;
+				return { ...color, r: 1, g: 1, b: 1 };
+			}
+			return color;
+		},
+	};
+};
+
 const lowerSyntax = (code: string, diagnostics: Diagnostic[]): string => {
 	const result = transform({
 		filename: "email.css",
@@ -99,7 +139,10 @@ const lowerSyntax = (code: string, diagnostics: Diagnostic[]): string => {
 		minify: true,
 		errorRecovery: true,
 		targets: EMAIL_TARGETS,
-		visitor: MATCHES_ANY.test(code) ? matchesAnyVisitor(diagnostics) : {},
+		visitor: composeVisitors([
+			...(MATCHES_ANY.test(code) ? [matchesAnyVisitor(diagnostics)] : []),
+			...(PURE_COLOR.test(code) ? [pureColorVisitor(diagnostics)] : []),
+		]),
 	});
 	diagnostics.push(...result.warnings.map(warningDiagnostic));
 	return decoder.decode(result.code);

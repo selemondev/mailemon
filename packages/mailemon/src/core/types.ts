@@ -21,6 +21,8 @@ export type ClientId = (typeof CLIENT_IDS)[number];
 
 export type TextDirection = "ltr" | "rtl" | "auto";
 
+export type ColorSchemeMode = "designed" | "light-only" | "auto";
+
 export type DiagnosticSeverity = "error" | "warning";
 
 export interface SourceLocation {
@@ -38,6 +40,8 @@ export interface Diagnostic {
 }
 
 export interface RenderOptions {
+	/** Dark mode behaviour: `designed` (default) blocks Gmail app inversion and keeps the dark tokens, `light-only` stays light, `auto` lets clients darken the email. */
+	colorScheme?: ColorSchemeMode;
 	/** Language of the email, written to `<html lang>`. Defaults to `en`. */
 	lang?: string;
 	/** Text direction of the email, written to `<html dir>`. Defaults to `ltr`. */

@@ -10,7 +10,9 @@ import {
 } from "./css.ts";
 import { removeHydrationMarkers } from "./markers.ts";
 import { buildShell, DOCTYPE } from "./shell.ts";
+import { applyTheme } from "./theme.ts";
 import type {
+	ColorSchemeMode,
 	Diagnostic,
 	EmailContent,
 	RenderOptions,
@@ -30,30 +32,23 @@ const JUICE_OPTIONS = {
 	applyAttributesTableElements: false,
 };
 
-const encoder = new TextEncoder();
+type AppliedScheme = "light only" | "light dark";
 
-const lowerStyles = ($: CheerioAPI, diagnostics: Diagnostic[]): void => {
-	const head = $("head");
-	$("style").each((_, element) => {
-		const style = $(element);
-		const lowered = lowerStylesheet(style.text());
-		diagnostics.push(...lowered.diagnostics);
-		style.removeAttr("id");
-		style.text(lowered.code);
-		head.append(style);
-	});
+const SCHEME_BY_MODE: Record<ColorSchemeMode, AppliedScheme> = {
+	designed: "light only",
+	"light-only": "light only",
+	auto: "light dark",
 };
 
-const collapseStyles = ($: CheerioAPI): string => {
+const encoder = new TextEncoder();
+
+const takeStyles = ($: CheerioAPI): string => {
 	const code = $("style")
 		.map((_, element) => $(element).text())
 		.get()
-		.join("");
+		.join("\n");
 	$("style").remove();
-	if (code.trim() === "") return "";
-	const minified = minifyStylesheet(code);
-	$("head").append(`<style>${minified}</style>`);
-	return minified;
+	return code;
 };
 
 const removeUnusedScopeClasses = ($: CheerioAPI, kept: Set<string>): void => {
@@ -68,23 +63,69 @@ const removeUnusedScopeClasses = ($: CheerioAPI, kept: Set<string>): void => {
 	});
 };
 
+const uniqueDiagnostics = (diagnostics: Diagnostic[]): Diagnostic[] => {
+	const seen = new Set<string>();
+	return diagnostics.filter((diagnostic) => {
+		const key = `${diagnostic.rule}\n${diagnostic.message}`;
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+};
+
+const lowered = (code: string, diagnostics: Diagnostic[]): string => {
+	if (code.trim() === "") return "";
+	const result = lowerStylesheet(code);
+	diagnostics.push(...result.diagnostics);
+	return result.code;
+};
+
 export const renderDocument = (
 	content: EmailContent,
 	options: RenderOptions = {},
 ): RenderResult => {
+	const mode = options.colorScheme ?? "designed";
 	const diagnostics: Diagnostic[] = [];
 	const $ = cheerio.load(buildShell(content, options), {
 		xml: { xmlMode: false, decodeEntities: false },
 	});
 	removeHydrationMarkers($);
-	lowerStyles($, diagnostics);
+
+	const theme = applyTheme(takeStyles($), mode);
+	diagnostics.push(...theme.diagnostics);
+	const base = lowered(theme.base, diagnostics);
+	if (base !== "") $("head").append(`<style>${base}</style>`);
 	juice.juiceDocument($, JUICE_OPTIONS);
-	const style = collapseStyles($);
-	removeUnusedScopeClasses($, scopeClassesIn(style));
+	const remainingBase = takeStyles($);
+
+	const darkRules = lowered(theme.dark, diagnostics);
+	const scheme: AppliedScheme =
+		darkRules === "" ? "light only" : SCHEME_BY_MODE[mode];
+	const blocks = [
+		remainingBase.trim() === "" ? "" : minifyStylesheet(remainingBase),
+		darkRules === ""
+			? ""
+			: `:root{color-scheme:light dark;supported-color-schemes:light dark}${minifyStylesheet(darkRules)}`,
+		minifyStylesheet(lowered(theme.outlook, diagnostics)),
+	].filter((block) => block !== "");
+
+	const head = $("head");
+	head
+		.children("meta")
+		.last()
+		.after(
+			`<meta name="color-scheme" content="${scheme}"><meta name="supported-color-schemes" content="${scheme}">`,
+		);
+	for (const block of blocks) head.append(`<style>${block}</style>`);
+	removeUnusedScopeClasses($, scopeClassesIn(blocks.join("")));
+
 	const html = `${DOCTYPE}${$.html()}`;
 	return {
 		html,
-		size: { bytes: encoder.encode(html).length, styleChars: style.length },
-		diagnostics,
+		size: {
+			bytes: encoder.encode(html).length,
+			styleChars: blocks.reduce((total, block) => total + block.length, 0),
+		},
+		diagnostics: uniqueDiagnostics(diagnostics),
 	};
 };

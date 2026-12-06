@@ -4,6 +4,7 @@ import { render } from "../../src/svelte/index.ts";
 import Async from "../fixtures/Async.svelte";
 import Empty from "../fixtures/Empty.svelte";
 import Rows from "../fixtures/Rows.svelte";
+import Themed from "../fixtures/Themed.svelte";
 import Welcome from "../fixtures/Welcome.svelte";
 
 describe("render", () => {
@@ -30,7 +31,7 @@ describe("render", () => {
 	it("keeps the scope class on elements that a media rule still targets", async () => {
 		const { html } = await render(Welcome, { props: { name: "Ada" } });
 		const scope =
-			/\.button\.(svelte-[a-z0-9]+)\{background-color:#7aa7ff\}/.exec(
+			/\.button\.(svelte-[a-z0-9]+)\{background-color:#7aa7ff!important\}/.exec(
 				html,
 			)?.[1];
 		expect(scope).toBeDefined();
@@ -68,5 +69,24 @@ describe("render", () => {
 		expect(html.match(/<td class="cell" style="padding: 4px;">/g)?.length).toBe(
 			2000,
 		);
+	});
+
+	it("resolves theme tokens from a component and writes scoped dark rules", async () => {
+		const { html, diagnostics } = await render(Themed, {
+			props: { name: "Ada" },
+		});
+		const scope =
+			/\.greeting\.(svelte-[a-z0-9]+)\{color:#ededed!important\}/.exec(
+				html,
+			)?.[1];
+		expect(scope).toBeDefined();
+		expect(html).toContain(
+			`<p class="greeting ${scope}" style="color: #1a1a1a;">Hi Ada</p>`,
+		);
+		expect(html).toContain(
+			`[data-ogsb] .card.${scope}{background-color:#161616!important}`,
+		);
+		expect(html).not.toContain("var(");
+		expect(diagnostics).toEqual([]);
 	});
 });
