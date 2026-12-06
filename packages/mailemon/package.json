@@ -44,6 +44,15 @@
       "import": "./dist/core/index.js",
       "default": "./dist/core/index.js"
     },
+    "./svelte": {
+      "dev-source": {
+        "types": "./src/svelte/index.ts",
+        "default": "./dist/svelte/index.js"
+      },
+      "types": "./dist/svelte/index.d.ts",
+      "import": "./dist/svelte/index.js",
+      "default": "./dist/svelte/index.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -52,18 +61,33 @@
   "scripts": {
     "clean": "rm -rf dist node_modules/.cache/ts/publish.tsbuildinfo",
     "build": "bun run clean && bun run build:js && bun run build:types",
-    "build:js": "bun build ./src/core/index.ts --outdir ./dist/core --target node --format esm --sourcemap=linked --packages external",
+    "build:js": "bun build ./src/core/index.ts ./src/svelte/index.ts --outdir ./dist --root ./src --target node --format esm --splitting --sourcemap=linked --packages external",
     "build:types": "tsc --project tsconfig.build.json",
     "lint": "oxlint .",
     "check-types": "tsc --noEmit --emitDeclarationOnly false --project tsconfig.json",
     "pack:dry-run": "bun pm pack --dry-run",
     "publish:dry-run": "bun publish --dry-run",
     "prepublishOnly": "bun run lint && bun run check-types",
-    "prepack": "bun run build"
+    "prepack": "bun run build",
+    "test": "bun --cwd=../.. test ./packages/mailemon/tests"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "juice": "^12.2.8",
+    "lightningcss": "^1.33.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
+    "svelte": "^5.60.2",
     "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "svelte": "^5.36.0"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=24"
