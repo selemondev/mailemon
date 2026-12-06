@@ -7,17 +7,18 @@ import {
 	lowerStylesheet,
 	minifyStylesheet,
 	scopeClassesIn,
-} from "./css.ts";
-import { removeHydrationMarkers } from "./markers.ts";
-import { buildShell, DOCTYPE } from "./shell.ts";
-import { applyTheme } from "./theme.ts";
+} from "./css.js";
+import { removeHydrationMarkers } from "./markers.js";
+import { writeConditionalComments } from "./outlook.js";
+import { buildShell, DOCTYPE } from "./shell.js";
+import { applyTheme } from "./theme.js";
 import type {
 	ColorSchemeMode,
 	Diagnostic,
 	EmailContent,
 	RenderOptions,
 	RenderResult,
-} from "./types.ts";
+} from "./types.js";
 
 const JUICE_OPTIONS = {
 	removeStyleTags: true,
@@ -118,6 +119,7 @@ export const renderDocument = (
 		);
 	for (const block of blocks) head.append(`<style>${block}</style>`);
 	removeUnusedScopeClasses($, scopeClassesIn(blocks.join("")));
+	writeConditionalComments($);
 
 	const html = `${DOCTYPE}${$.html()}`;
 	return {

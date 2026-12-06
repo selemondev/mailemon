@@ -26,7 +26,9 @@ const metaOf = (html: string): string[] =>
 
 const stylesOf = (html: string): string[] =>
 	Array.from(
-		html.matchAll(/<style>([\s\S]*?)<\/style>/g),
+		html
+			.replace(/<!--[\s\S]*?-->/g, "")
+			.matchAll(/<style>([\s\S]*?)<\/style>/g),
 		(match) => match[1] ?? "",
 	);
 

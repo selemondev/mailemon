@@ -1,5 +1,6 @@
-export { renderDocument } from "./render-document.ts";
-export { CLIENT_IDS } from "./types.ts";
+export { renderDocument } from "./render-document.js";
+export { escapeAttribute } from "./shell.js";
+export { CLIENT_IDS } from "./types.js";
 export type {
 	ClientId,
 	ColorSchemeMode,
@@ -11,4 +12,4 @@ export type {
 	RenderSize,
 	SourceLocation,
 	TextDirection,
-} from "./types.ts";
+} from "./types.js";

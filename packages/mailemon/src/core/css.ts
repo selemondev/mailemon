@@ -7,8 +7,8 @@ import type {
 	Warning,
 } from "lightningcss";
 
-import type { Diagnostic } from "./types.ts";
-import { CLIENT_IDS } from "./types.ts";
+import type { Diagnostic } from "./types.js";
+import { CLIENT_IDS } from "./types.js";
 
 const EMAIL_TARGETS = { ie: 11 << 16, safari: 9 << 16, chrome: 50 << 16 };
 

@@ -3,7 +3,7 @@
 <script lang="ts">
 	let { load }: { load: () => Promise<string> } = $props();
 
-	const message = await load();
+	const message = $derived(await load());
 </script>
 
 <p class="message">{message}</p>

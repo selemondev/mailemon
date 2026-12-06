@@ -9,9 +9,9 @@ import type {
 	TokenOrValue,
 } from "lightningcss";
 
-import { warningDiagnostic } from "./css.ts";
-import type { ColorSchemeMode, Diagnostic } from "./types.ts";
-import { CLIENT_IDS } from "./types.ts";
+import { warningDiagnostic } from "./css.js";
+import type { ColorSchemeMode, Diagnostic } from "./types.js";
+import { CLIENT_IDS } from "./types.js";
 
 type TokenMap = Map<string, TokenOrValue[]>;
 
