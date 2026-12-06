@@ -1,0 +1,71 @@
+---
+import { Code } from "astro:components";
+import type { ComponentProps } from "astro/types";
+
+interface Props {
+	tabs: readonly string[];
+	code: string;
+	lang: ComponentProps<typeof Code>["lang"];
+	class?: string;
+}
+
+const { tabs, code, lang, class: className } = Astro.props;
+---
+
+<div class:list={["card", className]}>
+	<div class="tabs">
+		{tabs.map((tab, index) => <span class:list={["tab", { active: index === 0 }]}>{tab}</span>)}
+	</div>
+	<Code {code} {lang} themes={{ light: "github-light", dark: "github-dark-dimmed" }} />
+</div>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		background: var(--window);
+		box-shadow: var(--shadow);
+	}
+
+	.tabs {
+		display: flex;
+		gap: 4px;
+		padding: 12px 12px 0;
+	}
+
+	.tab {
+		padding: 6px 12px;
+		border-radius: 8px 8px 0 0;
+		color: var(--ink-3);
+		font-size: 12px;
+	}
+
+	.tab.active {
+		background: var(--window-bar);
+		color: var(--ink);
+		font-weight: 500;
+	}
+
+	.card :global(pre.astro-code) {
+		flex: 1;
+		margin: 0;
+		padding: 20px 24px 24px;
+		overflow: hidden;
+		border-top: 1px solid var(--line);
+		background-color: var(--window-bar) !important;
+		font-family: var(--font-mono);
+		font-size: 12.5px;
+		font-variant-ligatures: none;
+		line-height: 22px;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.card :global(pre.astro-code),
+		.card :global(pre.astro-code span) {
+			color: var(--shiki-dark) !important;
+		}
+	}
+</style>
