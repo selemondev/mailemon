@@ -21,6 +21,9 @@
     "packages/mailemon": {
       "name": "mailemon",
       "version": "0.0.0",
+      "bin": {
+        "mailemon": "./dist/cli/index.js",
+      },
       "dependencies": {
         "cheerio": "^1.2.0",
         "domhandler": "^6.0.1",
@@ -37,10 +40,14 @@
         "vite": "^8.4.1",
       },
       "peerDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^7.0.0",
         "svelte": "^5.36.0",
+        "vite": "^8.0.0",
       },
       "optionalPeers": [
+        "@sveltejs/vite-plugin-svelte",
         "svelte",
+        "vite",
       ],
     },
   },
