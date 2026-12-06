@@ -136,6 +136,18 @@ describe("accessibility", () => {
 	});
 });
 
+describe("language wrappers", () => {
+	it("accepts a layout wrapper whose text sits inside an element with lang and dir", () => {
+		const wrapped = email("").replace(
+			"</body>",
+			'<table><tr><td><div lang="en" dir="ltr"><p>Hi</p></div></td></tr></table></body>',
+		);
+		expect(find(wrapped, "body-lang-dir")).toEqual([]);
+		const leaking = wrapped.replace("</td>", "<p>Outside</p></td>");
+		expect(find(leaking, "body-lang-dir")).toHaveLength(1);
+	});
+});
+
 describe("contrast", () => {
 	it("fails light-mode text below 4.5:1 and allows 3:1 for large text", () => {
 		const [diagnostic] = find(

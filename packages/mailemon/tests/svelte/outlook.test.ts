@@ -13,7 +13,7 @@ describe("Outlook markup", () => {
 			'<!--[if mso]><style>td,th,div,p,a,h1,h2,h3,h4,h5,h6{font-family:"Segoe UI",sans-serif;mso-line-height-rule:exactly;}</style><![endif]-->',
 		);
 		expect(html).toContain(
-			'<body><span style="display:none"><!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings>',
+			'<body style="margin:0;padding:0;"><span style="display:none"><!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings>',
 		);
 	});
 
