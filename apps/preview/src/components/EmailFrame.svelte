@@ -7,7 +7,7 @@
 	let {
 		html,
 		view,
-		width,
+		width: requested,
 		title,
 		onnote,
 	}: {
@@ -30,6 +30,7 @@
 	let pending = 0;
 	let observer: ResizeObserver | null = null;
 
+	const width = $derived(requested === 0 ? Math.max(320, Math.floor(available)) : requested);
 	const scale = $derived(available === 0 ? 1 : Math.min(1, available / width));
 	const height = $derived(heights[active] ?? MIN_HEIGHT);
 
@@ -72,9 +73,6 @@
 
 <div class="desk" data-view={view}>
 	<div class="measure" bind:clientWidth={available}></div>
-	<div class="ruler" style:width="{width * scale}px" aria-hidden="true">
-		<span class="mono">{width} px{scale < 1 ? ` at ${Math.round(scale * 100)}%` : ""}</span>
-	</div>
 	<div
 		class="stage"
 		class:ready
@@ -104,11 +102,9 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 12px;
+		gap: 16px;
 		min-width: 0;
-		padding: 20px 24px 32px;
-		border-radius: 12px;
-		background: var(--desk);
+		padding: 24px 24px 48px;
 	}
 
 	.measure {
@@ -116,42 +112,15 @@
 		height: 0;
 	}
 
-	.ruler {
-		display: flex;
-		justify-content: center;
-		position: relative;
-		max-width: 100%;
-		color: var(--muted);
-	}
-
-	.ruler::before {
-		content: "";
-		position: absolute;
-		inset: 7px 0 auto;
-		height: 1px;
-		background: var(--hairline-strong);
-	}
-
-	.ruler::after {
-		content: "";
-		position: absolute;
-		inset: 3px 0 auto;
-		height: 9px;
-		border-inline: 1px solid var(--hairline-strong);
-	}
-
-	.ruler span {
-		position: relative;
-		z-index: 1;
-		padding: 0 8px;
-		background: var(--desk);
-	}
 
 	.stage {
 		position: relative;
 		overflow: hidden;
-		border-radius: 8px;
-		box-shadow: var(--shadow-frame);
+		border-radius: 14px;
+		box-shadow:
+			0 0 0 1px rgb(0 0 0 / 0.05),
+			0 2px 4px rgb(0 0 0 / 0.04),
+			0 24px 56px -20px rgb(0 0 0 / 0.22);
 		opacity: 0;
 		transition: opacity 200ms var(--ease);
 	}
@@ -167,6 +136,13 @@
 		border: 0;
 		background: transparent;
 		transform-origin: 0 0;
+	}
+
+
+	:global([data-theme="dark"]) .stage {
+		box-shadow:
+			0 0 0 1px rgb(255 255 255 / 0.06),
+			0 24px 56px -20px rgb(0 0 0 / 0.7);
 	}
 
 	iframe.hidden {

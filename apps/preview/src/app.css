@@ -170,3 +170,22 @@ button {
 	border-radius: 6px;
 	background: var(--raised);
 }
+
+:root {
+	--code-keyword: #b4452f;
+	--code-tag: #2f5fb4;
+	--code-attribute: #8a6a12;
+	--code-string: #3a7a36;
+	--code-variable: var(--ink);
+	--code-number: #8b4dbf;
+	--code-component: #0f7b6c;
+}
+
+:root[data-theme="dark"] {
+	--code-keyword: #f0937e;
+	--code-tag: #95b3f3;
+	--code-attribute: #e3c46c;
+	--code-string: #9fd192;
+	--code-number: #c9a2f0;
+	--code-component: #5fd0bd;
+}

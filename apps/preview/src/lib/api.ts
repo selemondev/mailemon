@@ -3,16 +3,13 @@ import type {
 	ChangeEvent,
 	PreviewSettings,
 	RenderedTemplate,
-	SendRequest,
-	SentTest,
+	TemplateSource,
 } from "../../../../packages/mailemon/src/cli/dev/api.ts";
 
 export type {
 	ChangeEvent,
-	PreviewDiagnostic,
 	PreviewSettings,
 	RenderedTemplate,
-	SentTest,
 } from "../../../../packages/mailemon/src/cli/dev/api.ts";
 
 export interface Failure {
@@ -59,12 +56,6 @@ export const renderTemplate = (
 ): Promise<Result<RenderedTemplate>> =>
 	request(`/api/render?template=${encodeURIComponent(template)}`);
 
-export const sendTest = (body: SendRequest): Promise<Result<SentTest>> =>
-	request("/api/send", {
-		method: "POST",
-		body: new URLSearchParams({ template: body.template, to: body.to }),
-	});
-
 export const watchChanges = (
 	onChange: (event: ChangeEvent) => void,
 	onStatus: (connected: boolean) => void,
@@ -78,3 +69,19 @@ export const watchChanges = (
 	});
 	return () => source.close();
 };
+
+export const loadSource = (template: string): Promise<Result<TemplateSource>> =>
+	request(`/api/source?template=${encodeURIComponent(template)}`);
+
+export const saveSource = (
+	template: string,
+	source: string,
+): Promise<Result<TemplateSource>> =>
+	request(`/api/source?template=${encodeURIComponent(template)}`, {
+		method: "PUT",
+		headers: {
+			"x-mailemon-editor": "1",
+			"content-type": "text/plain; charset=utf-8",
+		},
+		body: source,
+	});

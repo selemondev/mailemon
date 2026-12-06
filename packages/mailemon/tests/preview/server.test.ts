@@ -2,22 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Mailer, TestMessage } from "../../src/cli/dev/send.ts";
-import { createMailer, transportFromEnv } from "../../src/cli/dev/send.ts";
 import { startPreviewServer } from "../../src/cli/dev/server.ts";
 import type { PreviewServer } from "../../src/cli/dev/server.ts";
 
 const work = await mkdtemp(join(import.meta.dir, ".work-"));
 const dir = join(work, "emails");
 const appDir = join(work, "app");
-const sent: TestMessage[] = [];
-const mailer: Mailer = {
-	kind: "smtp",
-	send: async (message) => {
-		sent.push(message);
-		return { transport: "smtp", to: message.to, previewUrl: null };
-	},
-};
 let server: PreviewServer;
 
 beforeAll(async () => {
@@ -32,7 +22,6 @@ beforeAll(async () => {
 		dir,
 		port: 0,
 		colorScheme: "designed",
-		mailer,
 		appDir,
 	});
 });
@@ -43,16 +32,15 @@ afterAll(async () => {
 });
 
 describe("preview server API", () => {
-	it("lists the templates and the mail transport", async () => {
+	it("lists the templates", async () => {
 		const response = await fetch(`${server.url}/api/settings`);
-		expect(await response.json()).toEqual({
+		expect(await response.json()).toMatchObject({
 			dir,
 			templates: ["broken.svelte", "sign-in.svelte"],
-			mail: "smtp",
 		});
 	});
 
-	it("renders a template with its plain text and diagnostics", async () => {
+	it("renders a template with its plain text", async () => {
 		const response = await fetch(
 			`${server.url}/api/render?template=sign-in.svelte`,
 		);
@@ -61,8 +49,6 @@ describe("preview server API", () => {
 		expect(body.html).toContain("Sign in to Lemonade");
 		expect(body.html).toContain("prefers-color-scheme:dark");
 		expect(body.text).toContain("482 913");
-		expect(body.diagnostics.length).toBeGreaterThan(0);
-		expect(body.diagnostics[0]).toHaveProperty("affects");
 	});
 
 	it("returns the error and stack of a template that throws", async () => {
@@ -82,27 +68,6 @@ describe("preview server API", () => {
 		expect(outside.status).toBe(404);
 		const missing = await fetch(`${server.url}/api/render`);
 		expect(missing.status).toBe(400);
-	});
-
-	it("sends the rendered template through the mailer", async () => {
-		const response = await fetch(`${server.url}/api/send`, {
-			method: "POST",
-			body: new URLSearchParams({
-				template: "sign-in.svelte",
-				to: "ada@example.com",
-			}),
-		});
-		expect(await response.json()).toEqual({
-			transport: "smtp",
-			to: "ada@example.com",
-			previewUrl: null,
-		});
-		expect(sent.at(-1)?.html).toContain("Sign in to Lemonade");
-		const invalid = await fetch(`${server.url}/api/send`, {
-			method: "POST",
-			body: new URLSearchParams({ to: "ada@example.com" }),
-		});
-		expect(invalid.status).toBe(400);
 	});
 
 	it("sends a change event when a template file changes", async () => {
@@ -130,38 +95,31 @@ describe("preview server API", () => {
 		const response = await fetch(`${server.url}/`);
 		expect(await response.text()).toBe("<title>preview app</title>");
 	});
-});
-
-describe("test mail settings", () => {
-	it("uses Ethereal unless MAILEMON_SMTP_URL is set, and needs a sender with SMTP", () => {
-		expect(transportFromEnv({})).toEqual({ kind: "ethereal" });
-		expect(() =>
-			transportFromEnv({ MAILEMON_SMTP_URL: "smtp://localhost:2525" }),
-		).toThrow("MAILEMON_SMTP_FROM");
-		expect(
-			transportFromEnv({
-				MAILEMON_SMTP_URL: "smtp://localhost:2525",
-				MAILEMON_SMTP_FROM: "ada@example.com",
-			}),
-		).toEqual({
-			kind: "smtp",
-			url: "smtp://localhost:2525",
-			from: "ada@example.com",
-		});
-	});
-
-	it("rejects a missing SMTP recipient and an invalid address", async () => {
-		const smtp = createMailer({
-			kind: "smtp",
-			url: "smtp://localhost:2525",
-			from: "ada@example.com",
-		});
-		const message = { template: "a.svelte", html: "<p>Hi</p>", text: null };
-		expect(smtp.send({ ...message, to: "" })).rejects.toThrow(
-			"Enter the address",
+	it("saves edited source only for templates and only from the preview app", async () => {
+		const url = `${server.url}/api/source?template=sign-in.svelte`;
+		const original: { source: string } = await (await fetch(url)).json();
+		const edited = original.source.replace(
+			"Sign in to Lemonade",
+			"Sign in to Lime",
 		);
-		expect(smtp.send({ ...message, to: "not-mail" })).rejects.toThrow(
-			"not an email address",
+		expect((await fetch(url, { method: "PUT", body: edited })).status).toBe(
+			403,
 		);
+		const saved = await fetch(url, {
+			method: "PUT",
+			headers: { "x-mailemon-editor": "1" },
+			body: edited,
+		});
+		expect(saved.status).toBe(200);
+		expect(await Bun.file(join(dir, "sign-in.svelte")).text()).toBe(edited);
+		const outside = await fetch(
+			`${server.url}/api/source?template=../package.json`,
+			{
+				method: "PUT",
+				headers: { "x-mailemon-editor": "1" },
+				body: "{}",
+			},
+		);
+		expect(outside.status).toBe(404);
 	});
 });

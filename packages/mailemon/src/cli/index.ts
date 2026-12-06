@@ -4,7 +4,6 @@ import { relative } from "node:path";
 import { parseCommand, USAGE } from "./args.js";
 import type { Command } from "./args.js";
 import { checkTemplates, formatCheckSummary } from "./check.js";
-import { createMailer, transportFromEnv } from "./dev/send.js";
 import { startPreviewServer } from "./dev/server.js";
 import { exportTemplates } from "./export.js";
 
@@ -23,7 +22,6 @@ const run = async (command: Command): Promise<number> => {
 			dir: command.dir,
 			port: command.port,
 			colorScheme: command.colorScheme,
-			mailer: createMailer(transportFromEnv(process.env)),
 		});
 		console.log(
 			`Previewing ${relative(process.cwd(), command.dir) || "."} at ${server.url}`,

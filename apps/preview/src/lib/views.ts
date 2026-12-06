@@ -16,6 +16,8 @@ export type ViewId =
 export interface View {
 	id: ViewId;
 	label: string;
+	hint: string;
+	tone: string;
 	detail: string;
 }
 
@@ -23,30 +25,40 @@ export const VIEWS: readonly [View, ...View[]] = [
 	{
 		id: "light",
 		label: "Light",
+		hint: "Every client in light mode",
+		tone: "#ffffff",
 		detail:
 			"The email with its light styles, as every client shows it in light mode.",
 	},
 	{
 		id: "dark",
 		label: "Dark",
+		hint: "Apple Mail, Outlook apps, Samsung Email",
+		tone: "#1c1c1e",
 		detail:
 			"The email's own prefers-color-scheme dark styles, as Apple Mail, the Outlook apps and Samsung Email apply them.",
 	},
 	{
 		id: "gmail-ios",
 		label: "Gmail iOS",
+		hint: "Every colour inverted",
+		tone: "#000000",
 		detail:
 			"Gmail for iOS in dark mode, simulated as a luminance inversion of every light colour.",
 	},
 	{
 		id: "gmail-android",
 		label: "Gmail Android",
+		hint: "Chromium darkening",
+		tone: "#121212",
 		detail:
 			"Gmail for Android in dark mode, simulated with Chromium algorithmic darkening.",
 	},
 	{
 		id: "outlook",
 		label: "Outlook.com",
+		hint: "Dark styles, then a partial invert",
+		tone: "#333333",
 		detail:
 			"Outlook.com in dark mode: the email's dark styles, then its partial invert on a #333333 reading pane.",
 	},
