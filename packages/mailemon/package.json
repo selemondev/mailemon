@@ -64,6 +64,14 @@
       "types": "./dist/vite/index.d.ts",
       "default": "./dist/vite/index.js"
     },
+    "./check": {
+      "dev-source": {
+        "types": "./src/check/index.ts",
+        "default": "./src/check/index.ts"
+      },
+      "types": "./dist/check/index.d.ts",
+      "default": "./dist/check/index.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
