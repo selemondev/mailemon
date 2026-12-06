@@ -2,25 +2,30 @@
 	import { Check, ChevronDown } from "@lucide/svelte";
 	import type { Component } from "svelte";
 
+	type Icon = Component<{ size?: number; strokeWidth?: number }>;
+
 	let {
 		label,
 		options,
 		value,
 		onchange,
 		align = "end",
+		icon,
+		dense = false,
 	}: {
 		label: string;
 		options: readonly {
 			value: Value;
 			label: string;
-			short?: string;
 			hint?: string;
 			tone?: string;
-			icon?: Component<{ size?: number; strokeWidth?: number }>;
+			icon?: Icon;
 		}[];
 		value: Value;
 		onchange: (value: Value) => void;
 		align?: "start" | "end";
+		icon?: Icon;
+		dense?: boolean;
 	} = $props();
 
 	let open = $state(false);
@@ -89,6 +94,8 @@
 <div class="menu-root" class:start={align === "start"} bind:this={root}>
 	<button
 		class="trigger"
+		class:icon-only={icon !== undefined}
+		title={icon === undefined ? undefined : `${label}: ${current?.label}`}
 		type="button"
 		aria-haspopup="listbox"
 		aria-expanded={open}
@@ -102,17 +109,20 @@
 			}
 		}}
 	>
-		{#if current?.icon !== undefined}
-			<current.icon size={15} strokeWidth={1.75} />
-		{:else if current?.tone !== undefined}
-			<span class="tone" style:background={current.tone} aria-hidden="true"></span>
+		{#if icon !== undefined}
+			{@const TriggerIcon = icon}
+			<TriggerIcon size={16} strokeWidth={1.5} />
+		{:else}
+			{#if current?.tone !== undefined}
+				<span class="tone" style:background={current.tone} aria-hidden="true"></span>
+			{/if}
+			<span class="label">{current?.label}</span>
+			<span class="chevron" aria-hidden="true"><ChevronDown size={14} strokeWidth={1.75} /></span>
 		{/if}
-		<span class="label">{current?.short ?? current?.label}</span>
-		<span class="chevron" aria-hidden="true"><ChevronDown size={14} strokeWidth={1.75} /></span>
 	</button>
 
 	{#if open}
-		<ul class="menu" role="listbox" aria-label={label}>
+		<ul class="menu" class:dense role="listbox" aria-label={label}>
 			{#each options as option, index (option.value)}
 				<li
 					role="option"
@@ -139,9 +149,9 @@
 							<span class="hint">{option.hint}</span>
 						{/if}
 					</span>
-					{#if option.value === value}
-						<span class="check" aria-hidden="true"><Check size={14} strokeWidth={2} /></span>
-					{/if}
+					<span class="check" class:shown={option.value === value} aria-hidden="true">
+						<Check size={14} strokeWidth={2} />
+					</span>
 				</li>
 			{/each}
 		</ul>
@@ -192,6 +202,16 @@
 		width: 100%;
 	}
 
+	.trigger.icon-only {
+		justify-content: center;
+		width: 32px;
+		padding: 0;
+	}
+
+	.trigger.icon-only :global(svg) {
+		color: var(--ink);
+	}
+
 	.label {
 		flex: 1;
 		min-width: 0;
@@ -215,6 +235,7 @@
 		right: 0;
 		z-index: 20;
 		display: grid;
+		grid-auto-rows: max-content;
 		gap: 2px;
 		width: 280px;
 		max-width: calc(100vw - 32px);
@@ -255,6 +276,11 @@
 		display: flex;
 		margin-left: auto;
 		color: var(--ink);
+		visibility: hidden;
+	}
+
+	.check.shown {
+		visibility: visible;
 	}
 
 	.icon {
@@ -264,8 +290,26 @@
 
 	.text {
 		display: grid;
+		flex: 1;
 		gap: 1px;
 		min-width: 0;
+	}
+
+	.dense li {
+		padding: 6px 8px;
+	}
+
+	.dense .text {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.dense .hint {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.name {

@@ -42,17 +42,17 @@
 		{ value: "text", label: "Text" },
 	];
 	const SIZES = [
-		{ value: 0, label: "Full width", short: "Fill", hint: "Fills the preview", icon: Maximize2 },
-		{ value: 600, label: "Email", short: "600", hint: "600 px, the usual email width", icon: Mail },
-		{ value: 360, label: "Galaxy S24", short: "360", hint: "360 px", icon: Smartphone },
-		{ value: 375, label: "iPhone SE", short: "375", hint: "375 px", icon: Smartphone },
-		{ value: 402, label: "iPhone 16 Pro", short: "402", hint: "402 px", icon: Smartphone },
-		{ value: 412, label: "Pixel 9", short: "412", hint: "412 px", icon: Smartphone },
-		{ value: 440, label: "iPhone 16 Pro Max", short: "440", hint: "440 px", icon: Smartphone },
-		{ value: 744, label: "iPad mini", short: "744", hint: "744 px", icon: Tablet },
-		{ value: 820, label: "iPad Air", short: "820", hint: "820 px", icon: Tablet },
-		{ value: 1280, label: "Laptop", short: "1280", hint: "1280 px", icon: Laptop },
-		{ value: 1440, label: "Desktop", short: "1440", hint: "1440 px", icon: Monitor },
+		{ value: 0, label: "Full width", hint: "Fill", icon: Maximize2 },
+		{ value: 600, label: "Email", hint: "600 px", icon: Mail },
+		{ value: 360, label: "Galaxy S24", hint: "360 px", icon: Smartphone },
+		{ value: 375, label: "iPhone SE", hint: "375 px", icon: Smartphone },
+		{ value: 402, label: "iPhone 16 Pro", hint: "402 px", icon: Smartphone },
+		{ value: 412, label: "Pixel 9", hint: "412 px", icon: Smartphone },
+		{ value: 440, label: "iPhone 16 Pro Max", hint: "440 px", icon: Smartphone },
+		{ value: 744, label: "iPad mini", hint: "744 px", icon: Tablet },
+		{ value: 820, label: "iPad Air", hint: "820 px", icon: Tablet },
+		{ value: 1280, label: "Laptop", hint: "1280 px", icon: Laptop },
+		{ value: 1440, label: "Desktop", hint: "1440 px", icon: Monitor },
 	] as const;
 	const VIEW_OPTIONS = VIEWS.map((entry) => ({
 		value: entry.id,
@@ -338,20 +338,28 @@
 				<div class="controls">
 					{#if tab === "email"}
 						<Menu label="View" options={VIEW_OPTIONS} value={view} onchange={(next) => (view = next)} />
-						<Menu label="Size" options={SIZES} value={width} onchange={(next) => (width = next)} />
+						<Menu
+							label="Size"
+							icon={Monitor}
+							dense
+							options={SIZES}
+							value={width}
+							onchange={(next) => (width = next)}
+						/>
 					{/if}
 				</div>
 
 				<div class="actions">
 					<button
-						class="button"
+						class="button icon"
 						type="button"
+						aria-label={editing ? "Close editor" : "Edit template"}
+						title={editing ? "Close editor" : "Edit template"}
 						aria-pressed={editing}
 						disabled={selected === null}
 						onclick={() => (editing = !editing)}
 					>
 						<Code size={16} strokeWidth={1.5} aria-hidden="true" />
-						<span class="button-text">{editing ? "Done" : "Edit"}</span>
 					</button>
 				</div>
 			</header>
@@ -450,7 +458,7 @@
 
 	.templates ul {
 		display: grid;
-		gap: 2px;
+		gap: 4px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -461,7 +469,7 @@
 		align-items: center;
 		height: 32px;
 		padding: 0 8px;
-		border-radius: 8px;
+		border-radius: 6px;
 		color: var(--ink-2);
 		text-decoration: none;
 		white-space: nowrap;
@@ -479,7 +487,7 @@
 		background: var(--surface);
 		color: var(--ink);
 		font-weight: 500;
-		box-shadow: 0 0 0 1px var(--hairline);
+		box-shadow: inset 0 0 0 1px var(--hairline-strong);
 	}
 
 	.row-folder {
@@ -526,6 +534,8 @@
 	}
 
 	.bar {
+		position: relative;
+		z-index: 2;
 		display: grid;
 		grid-template-areas: "title tabs controls actions";
 		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
@@ -657,17 +667,6 @@
 		}
 	}
 
-	@container (max-width: 460px) {
-		.button-text {
-			display: none;
-		}
-
-		.actions .button {
-			width: 32px;
-			padding: 0;
-		}
-	}
-
 	@container (max-width: 520px) {
 		.bar {
 			grid-template-areas:
@@ -680,7 +679,7 @@
 			justify-content: stretch;
 		}
 
-		.controls > :global(*) {
+		.controls > :global(:first-child) {
 			flex: 1;
 		}
 	}
