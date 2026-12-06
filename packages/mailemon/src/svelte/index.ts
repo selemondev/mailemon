@@ -1,6 +1,13 @@
 export { render } from "./render.js";
 export type { SvelteRenderOptions } from "./render.js";
+export { default as Body } from "./Body.svelte";
+export { default as Column } from "./Column.svelte";
+export { default as Columns } from "./Columns.svelte";
+export { default as Container } from "./Container.svelte";
 export { default as NotOutlook } from "./NotOutlook.svelte";
 export { default as Outlook } from "./Outlook.svelte";
 export { default as OutlookBackground } from "./OutlookBackground.svelte";
+export { default as Row } from "./Row.svelte";
+export { default as Section } from "./Section.svelte";
+export { default as Spacer } from "./Spacer.svelte";
 export type { RenderOptions, RenderResult } from "../core/types.js";
