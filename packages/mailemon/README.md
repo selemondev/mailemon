@@ -203,6 +203,23 @@ Read [Run email checks in CI](https://mailemon.senly.dev/docs/testing/check-in-c
 
 Full documentation lives at [mailemon.senly.dev/docs](https://mailemon.senly.dev/docs/). For monorepo development and contribution guidelines, see the [GitHub repository](https://github.com/selemondev/mailemon).
 
+## Credits
+
+Thanks to the maintainers and contributors of the open source projects Mailemon uses.
+
+| Purpose                          | Projects                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Template compilation and preview | [Svelte](https://github.com/sveltejs/svelte), [Vite](https://github.com/vitejs/vite), [Svelte plugin for Vite](https://github.com/sveltejs/vite-plugin-svelte), [pathe](https://github.com/unjs/pathe) |
+| HTML processing                  | [Cheerio](https://github.com/cheeriojs/cheerio), [domhandler](https://github.com/fb55/domhandler), [entities](https://github.com/fb55/entities)                                                        |
+| CSS inlining and transformation  | [Juice](https://github.com/Automattic/juice), [Lightning CSS](https://github.com/parcel-bundler/lightningcss)                                                                                          |
+| Markdown and syntax highlighting | [Marked](https://github.com/markedjs/marked), [Shiki](https://github.com/shikijs/shiki)                                                                                                                |
+| Email client support data        | [Can I Email](https://www.caniemail.com/)                                                                                                                                                              |
+| Documentation and website        | [Fumadocs](https://fumadocs.dev/), [Astro](https://astro.build/)                                                                                                                                       |
+
+[React Email](https://react.email/) inspired Mailemon’s component model. [Maizzle](https://maizzle.com/) inspired how Mailemon processes CSS for email.
+
+The landing page for [Rex by Superlogical](https://www.superlogical.com/rex) inspired the hero section on [Mailemon’s homepage](https://mailemon.senly.dev/).
+
 ## License
 
 [MIT](https://github.com/selemondev/mailemon/blob/main/LICENSE) © [Selemon Brahanu](https://selemon.dev)
