@@ -10,6 +10,16 @@
 		"files": "off",
 	},
 	"workspaces": {
+		"apps/docs": {
+			"ignoreDependencies": [
+				"@base-ui/react",
+				"@takumi-rs/core",
+				"tailwindcss",
+			],
+		},
+		"apps/site": {
+			"ignoreDependencies": ["astro"],
+		},
 		"templates": {
 			"entry": ["emails/*.svelte!", "scripts/*.ts!"],
 		},
