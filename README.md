@@ -223,6 +223,23 @@ Commit messages follow Conventional Commits. Git hooks install with `bun install
 - `pre-commit`: checks staged files with `oxlint --quiet`, the anti-slop gate, and `oxfmt --check`.
 - `pre-push`: lints changed files and type-checks changed workspaces.
 
+## Credits
+
+Thanks to the maintainers and contributors of the open source projects Mailemon uses.
+
+| Purpose                          | Projects                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Template compilation and preview | [Svelte](https://github.com/sveltejs/svelte), [Vite](https://github.com/vitejs/vite), [Svelte plugin for Vite](https://github.com/sveltejs/vite-plugin-svelte), [pathe](https://github.com/unjs/pathe) |
+| HTML processing                  | [Cheerio](https://github.com/cheeriojs/cheerio), [domhandler](https://github.com/fb55/domhandler), [entities](https://github.com/fb55/entities)                                                        |
+| CSS inlining and transformation  | [Juice](https://github.com/Automattic/juice), [Lightning CSS](https://github.com/parcel-bundler/lightningcss)                                                                                          |
+| Markdown and syntax highlighting | [Marked](https://github.com/markedjs/marked), [Shiki](https://github.com/shikijs/shiki)                                                                                                                |
+| Email client support data        | [Can I Email](https://www.caniemail.com/)                                                                                                                                                              |
+| Documentation and website        | [Fumadocs](https://fumadocs.dev/), [Astro](https://astro.build/)                                                                                                                                       |
+
+[React Email](https://react.email/) inspired Mailemon’s component model. [Maizzle](https://maizzle.com/) inspired how Mailemon processes CSS for email.
+
+The landing page for [Rex by Superlogical](https://www.superlogical.com/rex) inspired the hero section on [Mailemon’s homepage](https://mailemon.senly.dev/).
+
 ## License
 
 [MIT](./LICENSE) © [Selemon Brahanu](https://selemon.dev)
