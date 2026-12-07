@@ -12,9 +12,13 @@
 	"ignore": ["benchmarks/**"],
 	"workspaces": {
 		"apps/docs": {
+			"entry": ["press.config.tsx!", "src/mdx-components.tsx!"],
 			"ignoreDependencies": [
 				"@base-ui/react",
+				"@sveltejs/kit",
 				"@takumi-rs/core",
+				"mailemon",
+				"svelte",
 				"tailwindcss",
 			],
 		},

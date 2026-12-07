@@ -1,12 +1,47 @@
+import { codeTheme } from "@mailemon/theme/code-theme";
+import { rehypeCodeDefaultOptions } from "fumadocs-core/mdx-plugins";
+import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineDocs } from "fumadocs-mdx/macro";
+import { transformerTwoslash } from "fumadocs-twoslash";
+import { createFileSystemTypesCache } from "fumadocs-twoslash/cache-fs";
 import { createPress } from "fumapress";
 import { metaSchema, pageSchema } from "fumapress/schema";
+
+import { codeIcons, remarkCodeBlocks } from "./code-blocks";
+import { renderPage } from "./src/ui/layout";
+
+const svelteModules = `declare module "*.svelte" {
+	import type { Component } from "svelte";
+	const component: Component<any>;
+	export default component;
+}
+`;
 
 const docs = defineDocs({
 	dir: "content",
 	docs: {
 		async: true,
 		schema: pageSchema,
+		mdxOptions: applyMdxPreset({
+			remarkPlugins: (plugins) => [remarkCodeBlocks, ...plugins],
+			rehypeCodeOptions: {
+				themes: { light: codeTheme, dark: codeTheme },
+				icon: codeIcons,
+				transformers: [
+					...(rehypeCodeDefaultOptions.transformers ?? []),
+					transformerTwoslash({
+						langs: ["ts", "tsx", "js"],
+						explicitTrigger: false,
+						typesCache: createFileSystemTypesCache(),
+						twoslashOptions: {
+							extraFiles: {
+								"svelte-modules.d.ts": svelteModules,
+							},
+						},
+					}),
+				],
+			},
+		}),
 		lastModified: true,
 		postprocess: {
 			includeProcessedMarkdown: true,
@@ -17,9 +52,31 @@ const docs = defineDocs({
 	},
 });
 
-export default createPress(docs.toFumadocsSource()).config({
+export const app = createPress(docs.toFumadocsSource());
+
+export default app.config({
 	site: {
-		name: "mailemon",
+		name: "Mailemon",
+	},
+	ui: {
+		renderPage,
+		layoutProps: {
+			githubUrl: "https://github.com/selemondev/mailemon",
+			nav: {
+				title: (
+					<span className="inline-flex items-center gap-2">
+						<img
+							src="/favicon.svg"
+							alt=""
+							width={24}
+							height={24}
+							className="size-6 shrink-0"
+						/>
+						<span>Mailemon</span>
+					</span>
+				),
+			},
+		},
 	},
 	head: [
 		{
@@ -29,25 +86,6 @@ export default createPress(docs.toFumadocsSource()).config({
 		{
 			tag: "link",
 			attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-		},
-		{
-			tag: "link",
-			attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" },
-		},
-		{
-			tag: "link",
-			attrs: {
-				rel: "preconnect",
-				href: "https://fonts.gstatic.com",
-				crossorigin: "",
-			},
-		},
-		{
-			tag: "link",
-			attrs: {
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap",
-			},
 		},
 	],
 });
