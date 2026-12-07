@@ -33,6 +33,8 @@
     "prepare": "husky",
     "update:caniemail": "bun tools/update-caniemail.ts",
     "docs": "bun --filter @mailemon/docs dev",
+    "docs:sync": "bun tools/docs/sync-package-docs.ts",
+    "docs:check": "bun tools/docs/check-docs.ts",
     "site": "bun --filter @mailemon/site dev"
   },
   "devDependencies": {
