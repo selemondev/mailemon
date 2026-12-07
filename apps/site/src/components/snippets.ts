@@ -1,18 +1,3 @@
-export const receiptSource = `<script lang="ts">
-  import { Heading, Text } from "mailemon";
-  import Layout from "./_layout.svelte";
-  import LineItems from "./_line-items.svelte";
-
-  let { brand, items, tax, total, paidOn } = $props();
-</script>
-
-<Layout title="Receipt from {brand.name}" {brand}>
-  <Heading class="title">Receipt from {brand.name}</Heading>
-  <Text class="figure">{total}</Text>
-  <Text class="small muted">Paid on {paidOn}</Text>
-  <LineItems {items} {tax} />
-</Layout>`;
-
 export const welcomeSource = `<script lang="ts">
   import { Body, Button, Heading, Text } from "mailemon";
 
