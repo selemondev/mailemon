@@ -1,0 +1,108 @@
+---
+title: Vite plugin
+description: mailemon/vite compiles email templates with their CSS and serves the Mailemon preview inside vite dev.
+---
+
+`mailemon/vite` does two jobs in a Vite or SvelteKit project. It keeps the CSS of every email template in the rendered HTML, and it serves the Mailemon preview at `/__mailemon/` while `vite dev` runs.
+
+## Install
+
+```bash tab="npm"
+npm install mailemon
+```
+
+```bash tab="pnpm"
+pnpm add mailemon
+```
+
+```bash tab="yarn"
+yarn add mailemon
+```
+
+```bash tab="bun"
+bun add mailemon
+```
+
+## Setup
+
+Add the plugin before the SvelteKit or Svelte plugin.
+
+```ts title="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { mailemon } from "mailemon/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	plugins: [mailemon(), sveltekit()],
+});
+```
+
+Templates with `await` in them, such as `CodeBlock`, need the async compiler option in `svelte.config.js`.
+
+```js title="svelte.config.js"
+export default {
+	compilerOptions: {
+		experimental: { async: true },
+	},
+};
+```
+
+## Preview
+
+`vite dev` prints the preview address under the Vite addresses.
+
+```txt
+  ➜  Local:   http://localhost:5173/
+  ➜  Mailemon: http://localhost:5173/__mailemon/ (src/lib/emails)
+```
+
+The preview lists every template in the emails folder, renders it with its `previewProps` and renders it again after each saved change. Files whose name starts with `_`, such as `_layout.svelte`, are partials and stay out of the list.
+
+The plugin looks for the first of these folders that exists: `src/lib/emails`, `src/emails` and `emails`. The `emails` option sets another folder.
+
+## Render in the app
+
+`render` turns a template into the email HTML and its plain-text version.
+
+```ts title="src/routes/api/welcome/+server.ts"
+import { render } from "mailemon";
+import Welcome from "$lib/emails/welcome.svelte";
+
+export const POST = async () => {
+	const { html, text } = await render(Welcome, {
+		props: { name: "Ada" },
+		plainText: true,
+	});
+	return Response.json({ html, text });
+};
+```
+
+## Options
+
+| Option        | Type                                   | Default                                                  | Effect                                                 |
+| ------------- | -------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| `emails`      | `string`                               | first of `src/lib/emails`, `src/emails`, `emails`        | Folder with the templates, relative to the Vite root   |
+| `include`     | `RegExp`                               | any path with an `emails` folder, or the `emails` folder | Files compiled as email templates                      |
+| `preview`     | `boolean`                              | `true`                                                   | Serves the preview at `/__mailemon/` during `vite dev` |
+| `colorScheme` | `"designed" \| "light-only" \| "auto"` | `"designed"`                                             | Dark mode behaviour of the preview renders             |
+
+## Vite only
+
+`mailemon/vite` needs Vite 8.3 or newer. The preview uses the Vite dev server hooks `configureServer` and `closeServer`, which Rolldown and Rollup do not have. The CSS step runs in `vite dev` and `vite build` alike.
+
+## Preview API
+
+The preview reads JSON routes under `/__mailemon/api/`. Scripts and coding agents read the same routes.
+
+| Route                                    | Returns                                                |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `GET api/settings`                       | The emails folder and the template list                |
+| `GET api/render?template=welcome.svelte` | `html`, `text`, `bytes` and `renderMs` of one template |
+| `GET api/source?template=welcome.svelte` | The template source                                    |
+| `GET api/events`                         | A server-sent event for each changed file              |
+
+```bash
+curl "http://localhost:5173/__mailemon/api/render?template=welcome.svelte"
+```
+
+A route that does not exist answers 404 with the list of routes. A template that fails to render answers 500 with the error message and stack.
