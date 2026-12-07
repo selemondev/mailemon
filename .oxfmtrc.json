@@ -12,6 +12,7 @@
     "**/.cache/**",
     "tools/oxlint/anti-slop/**",
     "apps/site/public/playground/**",
+    "packages/mailemon/docs/**",
     "**/node_modules/**"
   ],
   "overrides": [

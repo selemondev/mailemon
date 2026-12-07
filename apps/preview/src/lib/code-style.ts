@@ -39,10 +39,10 @@ export const highlight = HighlightStyle.define([
 		color: "var(--code-attribute)",
 	},
 	{ tag: [tags.string, tags.attributeValue], color: "var(--code-string)" },
-	{ tag: [tags.comment], color: "var(--muted)", fontStyle: "normal" },
+	{ tag: [tags.comment], color: "var(--code-comment)", fontStyle: "normal" },
 	{
 		tag: [tags.variableName, tags.function(tags.variableName)],
-		color: "var(--code-variable)",
+		color: "var(--code-text)",
 	},
 	{ tag: [tags.number, tags.bool], color: "var(--code-number)" },
 ]);
@@ -81,7 +81,7 @@ export const theme = EditorView.theme({
 	".cm-gutters": {
 		backgroundColor: "transparent",
 		border: "none",
-		color: "color-mix(in srgb, var(--muted) 70%, transparent)",
+		color: "color-mix(in srgb, var(--ink-2) 70%, transparent)",
 		paddingLeft: "8px",
 	},
 	"&.cm-focused": { outline: "none" },
@@ -102,12 +102,12 @@ export const theme = EditorView.theme({
 	".cm-type-hover pre": { margin: "0", whiteSpace: "pre-wrap" },
 	".cm-type-hover p": {
 		margin: "6px 0 0",
-		color: "var(--muted)",
+		color: "var(--ink-2)",
 		fontFamily: "var(--font-sans)",
 	},
 	".cm-tooltip": {
-		border: "1px solid var(--hairline)",
-		backgroundColor: "var(--surface)",
+		border: "1px solid var(--line)",
+		backgroundColor: "var(--raised)",
 		borderRadius: "8px",
 	},
 });

@@ -1,0 +1,6 @@
+{
+  "title": "Testing",
+  "description": "Check emails in CI and in tests",
+  "root": true,
+  "pages": ["check-in-ci", "check-in-tests"]
+}

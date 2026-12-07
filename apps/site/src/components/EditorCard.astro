@@ -8,7 +8,7 @@ interface Props {
 const { file, source, class: className } = Astro.props;
 ---
 
-<section class:list={["editor-card", "code-theme", className]} aria-label={`${file} source`}>
+<section class:list={["editor-card", className]} aria-label={`${file} source`}>
 	<header class="editor-head">
 		<span class="editor-file">{file}</span>
 	</header>

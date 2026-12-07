@@ -232,8 +232,8 @@
 		grid-template-rows: auto auto 1fr;
 		min-width: 0;
 		min-height: 0;
-		border-right: 1px solid var(--hairline);
-		background: var(--surface);
+		border-right: 1px solid var(--line);
+		background: var(--raised);
 	}
 
 	header {
@@ -243,7 +243,7 @@
 		gap: 12px;
 		height: 40px;
 		padding: 0 16px;
-		border-bottom: 1px solid var(--hairline);
+		border-bottom: 1px solid var(--line);
 		font-size: 12px;
 	}
 
@@ -256,7 +256,7 @@
 
 	.status {
 		flex-shrink: 0;
-		color: var(--muted);
+		color: var(--ink-2);
 	}
 
 	.status.failed {
@@ -266,7 +266,7 @@
 	.message {
 		margin: 0;
 		padding: 8px 16px;
-		border-bottom: 1px solid var(--hairline);
+		border-bottom: 1px solid var(--line);
 		color: var(--error);
 		font-size: 12px;
 	}

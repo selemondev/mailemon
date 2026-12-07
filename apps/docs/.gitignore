@@ -6,3 +6,6 @@
 dist
 .source
 src/pages.gen.ts
+.next
+.examples
+public/examples

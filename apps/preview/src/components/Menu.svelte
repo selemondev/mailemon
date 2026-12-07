@@ -170,9 +170,9 @@
 		gap: 8px;
 		height: 32px;
 		padding: 0 10px;
-		border: 1px solid var(--hairline-strong);
+		border: 1px solid var(--line-strong);
 		border-radius: 8px;
-		background: var(--surface);
+		background: var(--raised);
 		color: var(--ink);
 		font-size: 13px;
 		font-weight: 500;
@@ -181,12 +181,12 @@
 
 	.trigger:hover,
 	.trigger[aria-expanded="true"] {
-		border-color: var(--muted);
+		border-color: var(--ink-2);
 	}
 
 	.trigger :global(svg) {
 		flex-shrink: 0;
-		color: var(--muted);
+		color: var(--ink-2);
 	}
 
 	.chevron {
@@ -243,9 +243,9 @@
 		overflow-y: auto;
 		margin: 0;
 		padding: 4px;
-		border: 1px solid var(--hairline-strong);
+		border: 1px solid var(--line-strong);
 		border-radius: 8px;
-		background: var(--surface);
+		background: var(--raised);
 		box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.2);
 		list-style: none;
 		animation: menu-in 120ms var(--ease);
@@ -269,7 +269,7 @@
 
 	li:hover,
 	li:focus {
-		background: var(--raised);
+		background: var(--control);
 	}
 
 	.check {
@@ -285,7 +285,7 @@
 
 	.icon {
 		display: flex;
-		color: var(--muted);
+		color: var(--ink-2);
 	}
 
 	.text {
@@ -318,7 +318,7 @@
 	}
 
 	.hint {
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 12px;
 	}
 

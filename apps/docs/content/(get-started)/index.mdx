@@ -1,0 +1,61 @@
+---
+title: Introduction
+description: Build HTML emails from Svelte components and vanilla CSS with dark mode for Gmail, Outlook and Apple Mail.
+---
+
+Mailemon compiles Svelte 5 components and vanilla CSS into HTML email. It inlines CSS, writes Outlook conditional markup, and preserves light and dark themes across Gmail, Outlook and Apple Mail.
+
+## Install
+
+```bash tab="npm"
+npm install mailemon
+```
+
+```bash tab="pnpm"
+pnpm add mailemon
+```
+
+```bash tab="yarn"
+yarn add mailemon
+```
+
+```bash tab="bun"
+bun add mailemon
+```
+
+## Quick start
+
+```ts
+import { render } from "mailemon";
+import Welcome from "./emails/welcome.svelte";
+
+const { html, text } = await render(Welcome, {
+	props: { name: "Ada" },
+	plainText: true,
+});
+```
+
+Start the local preview server:
+
+```bash tab="npm"
+npx mailemon dev
+```
+
+```bash tab="pnpm"
+pnpm exec mailemon dev
+```
+
+```bash tab="yarn"
+yarn mailemon dev
+```
+
+```bash tab="bun"
+bunx mailemon dev
+```
+
+## Plain markdown and bundled docs
+
+- `/llms.txt` lists every page in this site.
+- `/llms-full.txt` contains every page in one markdown file.
+- Append `.md` to any page URL for its plain markdown source.
+- Installed packages include matching markdown files in `node_modules/mailemon/docs/`.

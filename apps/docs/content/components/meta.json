@@ -1,0 +1,32 @@
+{
+  "title": "Components",
+  "description": "Building blocks for email layouts",
+  "root": true,
+  "pages": [
+    "body",
+    "button",
+    "code-block",
+    "code-inline",
+    "column",
+    "columns",
+    "container",
+    "font",
+    "heading",
+    "hr",
+    "img",
+    "link",
+    "markdown",
+    "not-outlook",
+    "not-plaintext",
+    "outlook",
+    "outlook-background",
+    "plaintext",
+    "preview",
+    "raw",
+    "row",
+    "section",
+    "spacer",
+    "text",
+    "with-url"
+  ]
+}

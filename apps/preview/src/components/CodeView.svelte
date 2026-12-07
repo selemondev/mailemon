@@ -71,9 +71,9 @@
 <style>
 	.code-view {
 		overflow: hidden;
-		border: 1px solid var(--hairline);
+		border: 1px solid var(--line);
 		border-radius: 12px;
-		background: var(--surface);
+		background: var(--raised);
 	}
 
 	header {
@@ -82,8 +82,8 @@
 		justify-content: space-between;
 		gap: 12px;
 		padding: 8px 8px 8px 16px;
-		border-bottom: 1px solid var(--hairline);
-		color: var(--muted);
+		border-bottom: 1px solid var(--line);
+		color: var(--ink-2);
 	}
 
 	pre {
@@ -109,7 +109,7 @@
 
 	.number {
 		padding-right: 16px;
-		color: var(--muted);
+		color: var(--ink-2);
 		text-align: right;
 		user-select: none;
 		font-variant-numeric: tabular-nums;

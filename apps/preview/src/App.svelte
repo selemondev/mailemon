@@ -432,8 +432,8 @@
 		top: 0;
 		height: 100dvh;
 		padding: 16px 12px;
-		border-right: 1px solid var(--hairline);
-		background: var(--sidebar);
+		border-right: 1px solid var(--line);
+		background: var(--panel);
 	}
 
 	.brand-row {
@@ -482,19 +482,19 @@
 	}
 
 	.row:hover {
-		background: var(--raised);
+		background: var(--control);
 		color: var(--ink);
 	}
 
 	.row[aria-current="page"] {
-		background: var(--surface);
+		background: var(--raised);
 		color: var(--ink);
 		font-weight: 500;
-		box-shadow: inset 0 0 0 1px var(--hairline-strong);
+		box-shadow: inset 0 0 0 1px var(--line-strong);
 	}
 
 	.row-folder {
-		color: var(--muted);
+		color: var(--ink-2);
 		font-weight: 400;
 	}
 
@@ -517,7 +517,7 @@
 		gap: 8px;
 		margin: 0;
 		padding: 8px;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 13px;
 	}
 
@@ -546,7 +546,7 @@
 		gap: 8px 12px;
 		min-height: 56px;
 		padding: 10px 16px 10px 20px;
-		border-bottom: 1px solid var(--hairline);
+		border-bottom: 1px solid var(--line);
 	}
 
 	.title {
@@ -568,7 +568,7 @@
 	}
 
 	.title-folder {
-		color: var(--muted);
+		color: var(--ink-2);
 		font-weight: 400;
 	}
 
@@ -580,7 +580,7 @@
 
 	.meta {
 		flex-shrink: 0;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 12px;
 	}
 
@@ -594,7 +594,7 @@
 		gap: 2px;
 		padding: 2px;
 		border-radius: 8px;
-		background: var(--raised);
+		background: var(--control);
 	}
 
 	.tabs button {
@@ -603,7 +603,7 @@
 		border: 0;
 		border-radius: 6px;
 		background: transparent;
-		color: var(--muted);
+		color: var(--ink-2);
 		font-size: 13px;
 		font-weight: 500;
 		transition:
@@ -616,7 +616,7 @@
 	}
 
 	.tabs button[aria-selected="true"] {
-		background: var(--surface);
+		background: var(--raised);
 		color: var(--ink);
 		box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
 	}
@@ -640,7 +640,7 @@
 
 
 	.button[aria-pressed="true"] {
-		background: var(--raised);
+		background: var(--control);
 	}
 
 	.note {
@@ -692,7 +692,7 @@
 		min-height: 0;
 		overflow: auto;
 		padding: 24px;
-		background: var(--desk);
+		background: var(--panel);
 	}
 
 	.frame-placeholder {
@@ -700,27 +700,27 @@
 		gap: 12px;
 		padding: 32px;
 		border-radius: 12px;
-		background: var(--desk);
+		background: var(--panel);
 	}
 
 	.frame-placeholder .skeleton {
 		height: 12px;
-		background: var(--hairline-strong);
+		background: var(--line-strong);
 	}
 
 	.frame-placeholder .block {
 		width: 100%;
 		height: 320px;
-		background: var(--hairline);
+		background: var(--line);
 	}
 
 	.failure {
 		display: grid;
 		gap: 12px;
 		padding: 20px;
-		border: 1px solid var(--hairline);
+		border: 1px solid var(--line);
 		border-radius: 12px;
-		background: var(--surface);
+		background: var(--raised);
 	}
 
 	.failure h2 {
@@ -749,7 +749,7 @@
 		padding: 12px;
 		overflow: auto;
 		border-radius: 8px;
-		background: var(--raised);
+		background: var(--control);
 		color: var(--ink-2);
 		font-family: var(--font-mono);
 		font-size: 12px;
@@ -811,7 +811,7 @@
 			position: relative;
 			height: 60dvh;
 			border-right: 0;
-			border-bottom: 1px solid var(--hairline);
+			border-bottom: 1px solid var(--line);
 		}
 
 		.sidebar {
@@ -823,7 +823,7 @@
 			gap: 12px;
 			padding: 12px 16px;
 			border-right: 0;
-			border-bottom: 1px solid var(--hairline);
+			border-bottom: 1px solid var(--line);
 		}
 
 		.brand-row {
