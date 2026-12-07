@@ -61,7 +61,7 @@ const request = async <Value>(
 };
 
 export const loadSettings = (): Promise<Result<PreviewSettings>> =>
-	request(READ_ONLY ? demo("settings") : "/api/settings");
+	request(READ_ONLY ? demo("settings") : "api/settings");
 
 export const renderTemplate = (
 	template: string,
@@ -69,7 +69,7 @@ export const renderTemplate = (
 	request(
 		READ_ONLY
 			? demo(`render/${template}`)
-			: `/api/render?template=${encodeURIComponent(template)}`,
+			: `api/render?template=${encodeURIComponent(template)}`,
 	);
 
 export const watchChanges = (
@@ -80,7 +80,7 @@ export const watchChanges = (
 		onStatus(true);
 		return () => {};
 	}
-	const source = new EventSource("/api/events");
+	const source = new EventSource("api/events");
 	source.addEventListener("open", () => onStatus(true));
 	source.addEventListener("error", () => onStatus(false));
 	source.addEventListener("change", (message) => {
@@ -94,7 +94,7 @@ export const loadSource = (template: string): Promise<Result<TemplateSource>> =>
 	request(
 		READ_ONLY
 			? demo(`source/${template}`)
-			: `/api/source?template=${encodeURIComponent(template)}`,
+			: `api/source?template=${encodeURIComponent(template)}`,
 	);
 
 export const loadTypeHovers = (
@@ -105,7 +105,7 @@ export const saveSource = (
 	template: string,
 	source: string,
 ): Promise<Result<TemplateSource>> =>
-	request(`/api/source?template=${encodeURIComponent(template)}`, {
+	request(`api/source?template=${encodeURIComponent(template)}`, {
 		method: "PUT",
 		headers: {
 			"x-mailemon-editor": "1",
