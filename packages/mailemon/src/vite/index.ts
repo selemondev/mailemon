@@ -121,7 +121,7 @@ export const mailemon = (options: MailemonPluginOptions = {}): Plugin[] => {
 			include = folderPattern(resolve(config.root, options.emails));
 		},
 	};
-	const compile = compileTemplates(() => include);
+	const compile = compileTemplates();
 	return options.preview === false
 		? [css, compile]
 		: [css, compile, previewPlugin(options)];

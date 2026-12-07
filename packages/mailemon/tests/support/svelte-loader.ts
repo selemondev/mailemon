@@ -1,9 +1,12 @@
 import { plugin } from "bun";
 import { compile } from "svelte/compiler";
 
-import { annotateComponent } from "../../src/compiler/annotate.ts";
+import { instrumentComponent } from "../../src/compiler/annotate.ts";
 
-const LIBRARY = new URL("../../src/index.ts", import.meta.url).pathname;
+const RECORDING_RUNTIME = new URL(
+	"../../src/svelte/recording.ts",
+	import.meta.url,
+).pathname;
 
 plugin({
 	name: "svelte-server",
@@ -16,7 +19,7 @@ plugin({
 				experimental: { async: true },
 			});
 			return {
-				contents: annotateComponent(result.js.code, source, path, LIBRARY).code,
+				contents: instrumentComponent(result.js.code, RECORDING_RUNTIME),
 				loader: "js",
 			};
 		});

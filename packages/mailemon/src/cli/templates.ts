@@ -139,7 +139,7 @@ export const openTemplateFolder = async (
 		ssr: { external: ["svelte"], optimizeDeps: { noDiscovery: true } },
 		plugins: [
 			injectCss(() => folderPattern(dir)),
-			compileTemplates(() => folderPattern(dir)),
+			compileTemplates(),
 			svelte({
 				configFile: false,
 				compilerOptions: { dev: false, experimental: { async: true } },

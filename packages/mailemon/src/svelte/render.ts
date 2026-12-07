@@ -1,14 +1,10 @@
-import type { Component, ComponentProps } from "svelte";
+import type { ComponentProps } from "svelte";
 import { render as renderComponent } from "svelte/server";
 
 import { renderDocument } from "../core/render-document.js";
 import type { RenderOptions, RenderResult } from "../core/types.js";
 import { highlightCodeBlocks } from "./code-blocks.js";
-import {
-	canCompile,
-	registeredTemplateOf,
-	renderCompiled,
-} from "./compiled.js";
+import { canCompile, renderCompiled } from "./compiled.js";
 import type { EmailComponent } from "./compiled.js";
 import { DOCUMENT_KEY } from "./document.js";
 import type { DocumentSettings } from "./document.js";
@@ -42,19 +38,8 @@ export const render = async <Comp extends EmailComponent>(
 ): Promise<RenderResult> => {
 	const { props, ...renderOptions } = options;
 	const componentProps: ComponentProps<EmailComponent> | undefined = props;
-	const template = canCompile(renderOptions)
-		? registeredTemplateOf(component)
+	const compiled = canCompile(renderOptions)
+		? await renderCompiled(component, componentProps, renderOptions)
 		: null;
-	if (template !== null) {
-		const compiledResult = await renderCompiled(
-			component,
-			template,
-			renderOptions,
-			componentProps,
-			(placeholderProps) =>
-				renderRuntime(component, placeholderProps, renderOptions),
-		);
-		if (compiledResult !== null) return compiledResult;
-	}
-	return renderRuntime(component, componentProps, renderOptions);
+	return compiled ?? renderRuntime(component, componentProps, renderOptions);
 };
