@@ -1,9 +1,9 @@
 ---
 const views = [
-	{ label: "Light", file: "receipt-light.png", area: "light" },
-	{ label: "Apple Mail, dark", file: "receipt-dark.png", area: "dark" },
-	{ label: "Gmail iOS", file: "receipt-gmail-ios.png", area: "gmail" },
-	{ label: "Outlook.com", file: "receipt-outlook-com.png", area: "outlook" },
+	{ label: "Light", template: "welcome", file: "welcome-light.png", height: 802, area: "light" },
+	{ label: "Apple Mail, dark", template: "invoice", file: "invoice-dark.png", height: 1105, area: "dark" },
+	{ label: "Gmail iOS", template: "two-factor-code", file: "two-factor-code-gmail-ios.png", height: 718, area: "gmail" },
+	{ label: "Outlook.com", template: "password-reset", file: "password-reset-outlook.png", height: 774, area: "outlook" },
 ] as const;
 ---
 
@@ -16,12 +16,15 @@ const views = [
 		{
 			views.map((view) => (
 				<figure class:list={["tile", view.area]}>
-					<figcaption>{view.label}</figcaption>
+					<figcaption>
+						{view.label}
+						<span class="template">{view.template}</span>
+					</figcaption>
 					<img
 						src={`/dark/${view.file}`}
-						alt={`Receipt email in the ${view.label} view`}
+						alt={`The ${view.template} email in the ${view.label} view`}
 						width="600"
-						height="917"
+						height={view.height}
 						loading="lazy"
 						decoding="async"
 					/>
@@ -78,10 +81,22 @@ const views = [
 	figcaption {
 		position: absolute;
 		top: 20px;
+		right: 24px;
 		left: 24px;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
 		color: var(--ink);
 		font-size: 14px;
 		font-weight: 500;
+	}
+
+	.template {
+		color: var(--ink-2);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 400;
 	}
 
 	img {
