@@ -24,6 +24,14 @@ export default createPress(docs.toFumadocsSource()).config({
 	head: [
 		{
 			tag: "link",
+			attrs: { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+		},
+		{
+			tag: "link",
+			attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+		},
+		{
+			tag: "link",
 			attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" },
 		},
 		{

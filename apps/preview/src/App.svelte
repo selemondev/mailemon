@@ -195,7 +195,7 @@
 <div class="shell" class:editing={editing && selected !== null}>
 	<aside class="sidebar">
 		<div class="brand-row">
-			<span class="brand">Mailemon</span>
+			<span class="brand"><img src="/favicon.svg" alt="" width="22" height="22" />Mailemon</span>
 			<button
 				class="button quiet icon theme-toggle"
 				type="button"
@@ -444,6 +444,9 @@
 	}
 
 	.brand {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 		font-size: 16px;
 		font-weight: 600;
 		letter-spacing: -0.01em;
