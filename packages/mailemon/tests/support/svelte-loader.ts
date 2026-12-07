@@ -16,7 +16,7 @@ plugin({
 				experimental: { async: true },
 			});
 			return {
-				contents: annotateComponent(result.js.code, source, LIBRARY),
+				contents: annotateComponent(result.js.code, source, path, LIBRARY).code,
 				loader: "js",
 			};
 		});

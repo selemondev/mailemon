@@ -1,19 +1,39 @@
-import type { Component } from "svelte";
+import type { Component, ComponentProps } from "svelte";
 
-import type { TemplateSlot } from "../compiler/analyze.js";
+import type {
+	PropPath,
+	TemplatePlan,
+	TemplateSlot,
+} from "../compiler/analyze.js";
 import { sizeDiagnostics } from "../core/post.js";
 import type { RenderOptions, RenderResult } from "../core/types.js";
 
 export type EmailComponent = Component<any>;
 
-type RuntimeRenderer = (props: Record<string, string>) => Promise<RenderResult>;
+export type EmailProps = ComponentProps<EmailComponent>;
+
+export type TemplateDefinition = Pick<TemplatePlan, "slots" | "defaults">;
+
+type ConditionsOf = (props: EmailProps) => (boolean | null)[];
+
+type RuntimeRenderer = (props: EmailProps) => Promise<RenderResult>;
+
+interface RegisteredTemplate extends TemplateDefinition {
+	conditionsOf: ConditionsOf;
+}
 
 interface CompiledTemplate {
 	segments: string[];
 	slotOrder: number[];
 	slotEncodings: Map<string, string>[];
+	renderedSlots: Set<number>;
 	styleChars: number;
 	diagnostics: RenderResult["diagnostics"];
+}
+
+interface PathValue {
+	readable: boolean;
+	value: EmailProps;
 }
 
 const SIZE_RULES = new Set(["gmail-clip", "email-size", "gmail-style-limit"]);
@@ -24,7 +44,7 @@ const ENCODED_PATTERN = /[&"<>']/g;
 
 const encoder = new TextEncoder();
 
-const templateSlots = new WeakMap<EmailComponent, TemplateSlot[]>();
+const registeredTemplates = new WeakMap<EmailComponent, RegisteredTemplate>();
 
 const compiledTemplates = new WeakMap<
 	EmailComponent,
@@ -33,16 +53,59 @@ const compiledTemplates = new WeakMap<
 
 export const registerTemplate = (
 	component: EmailComponent,
-	slots: TemplateSlot[],
+	definition: TemplateDefinition,
+	conditionsOf: ConditionsOf,
 ): void => {
-	templateSlots.set(component, slots);
+	registeredTemplates.set(component, { ...definition, conditionsOf });
 };
 
-export const slotsOf = (component: EmailComponent): TemplateSlot[] | null =>
-	templateSlots.get(component) ?? null;
+export const registeredTemplateOf = (
+	component: EmailComponent,
+): RegisteredTemplate | null => registeredTemplates.get(component) ?? null;
 
 export const canCompile = (options: RenderOptions): boolean =>
 	options.minify !== true && options.plainText !== true;
+
+const withDefaults = (
+	props: EmailProps,
+	defaults: TemplateDefinition["defaults"],
+): EmailProps => {
+	const values: EmailProps = { ...props };
+	for (const [name, value] of Object.entries(defaults))
+		if (values[name] === undefined) values[name] = value;
+	return values;
+};
+
+const readPath = (values: EmailProps, path: PropPath): PathValue => {
+	let value: EmailProps = values;
+	for (const key of path) {
+		if (value === null || value === undefined)
+			return { readable: false, value: undefined };
+		value = value[key];
+	}
+	return { readable: true, value };
+};
+
+const writePath = (values: EmailProps, path: PropPath, text: string): void => {
+	let container: EmailProps = values;
+	for (const key of path.slice(0, -1)) {
+		const child: EmailProps = container[key];
+		container[key] = Array.isArray(child) ? [...child] : { ...child };
+		container = container[key];
+	}
+	container[path.at(-1)!] = text;
+};
+
+const propsWithSlotValues = (
+	values: EmailProps,
+	slots: TemplateSlot[],
+	slotValues: string[],
+): EmailProps => {
+	const props: EmailProps = { ...values };
+	for (const [index, slot] of slots.entries())
+		writePath(props, slot.path, slotValues[index]!);
+	return props;
+};
 
 const placeholderOf = (
 	pass: string,
@@ -62,9 +125,6 @@ const valuesForSlots = (
 	slots: TemplateSlot[],
 	valueFor: (slot: number) => string,
 ): string[] => slots.map((_, index) => valueFor(index));
-
-const propsFromValues = (slots: TemplateSlot[], values: string[]) =>
-	Object.fromEntries(slots.map((slot, index) => [slot.name, values[index]!]));
 
 const splitAtPlaceholders = (html: string, placeholders: string[]) => {
 	const segments: string[] = [];
@@ -126,33 +186,46 @@ const nonSizeDiagnostics = (
 ): RenderResult["diagnostics"] =>
 	result.diagnostics.filter((diagnostic) => !SIZE_RULES.has(diagnostic.rule));
 
+const sameConditions = (
+	template: RegisteredTemplate,
+	props: EmailProps,
+	expected: string,
+): boolean => JSON.stringify(template.conditionsOf(props)) === expected;
+
 const compileTemplate = async (
-	slots: TemplateSlot[],
+	template: RegisteredTemplate,
+	values: EmailProps,
+	conditions: string,
 	renderRuntime: RuntimeRenderer,
 ): Promise<CompiledTemplate | null> => {
+	const { slots } = template;
 	const nonce = Math.random().toString(36).slice(2, 10);
+	const renderWith = async (slotValues: string[]) => {
+		const props = propsWithSlotValues(values, slots, slotValues);
+		return sameConditions(template, props, conditions)
+			? renderRuntime(props)
+			: null;
+	};
 	const placeholders = valuesForSlots(slots, (slot) =>
 		placeholderOf("layout", nonce, slot, 0),
 	);
-	const layoutRender = await renderRuntime(
-		propsFromValues(slots, placeholders),
-	);
+	const layoutRender = await renderWith(placeholders);
+	if (layoutRender === null) return null;
 	const { segments, slotOrder } = splitAtPlaceholders(
 		layoutRender.html,
 		placeholders,
 	);
-	const probeRender = await renderRuntime(
-		propsFromValues(
-			slots,
-			valuesForSlots(slots, (slot) => encodingProbeOf(nonce, slot)),
-		),
+	const probeRender = await renderWith(
+		valuesForSlots(slots, (slot) => encodingProbeOf(nonce, slot)),
 	);
+	if (probeRender === null) return null;
 	const slotEncodings = detectSlotEncodings(probeRender.html, nonce, slotOrder);
 	if (slotEncodings === null) return null;
-	const template = {
+	const compiled = {
 		segments,
 		slotOrder,
 		slotEncodings,
+		renderedSlots: new Set(slotOrder),
 		styleChars: layoutRender.size.styleChars,
 		diagnostics: nonSizeDiagnostics(layoutRender),
 	} satisfies CompiledTemplate;
@@ -161,20 +234,21 @@ const compileTemplate = async (
 		(slot) =>
 			` https://example.test/${placeholderOf("verify", nonce, slot, 0)}?q=1&r="<>' `,
 	);
-	const verificationRender = await renderRuntime(
-		propsFromValues(slots, verificationValues),
-	);
+	const verificationRender = await renderWith(verificationValues);
 	const matchesRuntime =
-		verificationRender.html === assembleHtml(template, verificationValues) &&
-		verificationRender.size.styleChars === template.styleChars &&
+		verificationRender !== null &&
+		verificationRender.html === assembleHtml(compiled, verificationValues) &&
+		verificationRender.size.styleChars === compiled.styleChars &&
 		JSON.stringify(nonSizeDiagnostics(verificationRender)) ===
-			JSON.stringify(template.diagnostics);
-	return matchesRuntime ? template : null;
+			JSON.stringify(compiled.diagnostics);
+	return matchesRuntime ? compiled : null;
 };
 
 const compiledTemplateFor = (
 	component: EmailComponent,
-	slots: TemplateSlot[],
+	template: RegisteredTemplate,
+	values: EmailProps,
+	conditions: string,
 	options: RenderOptions,
 	renderRuntime: RuntimeRenderer,
 ): Promise<CompiledTemplate | null> => {
@@ -182,49 +256,58 @@ const compiledTemplateFor = (
 		options.colorScheme,
 		options.lang,
 		options.dir,
+		conditions,
 	]);
-	const templatesByOptions =
+	const templatesByKey =
 		compiledTemplates.get(component) ??
 		new Map<string, Promise<CompiledTemplate | null>>();
-	compiledTemplates.set(component, templatesByOptions);
-	const cached = templatesByOptions.get(cacheKey);
+	compiledTemplates.set(component, templatesByKey);
+	const cached = templatesByKey.get(cacheKey);
 	if (cached !== undefined) return cached;
-	const pending = compileTemplate(slots, renderRuntime);
-	templatesByOptions.set(cacheKey, pending);
+	const pending = compileTemplate(template, values, conditions, renderRuntime);
+	templatesByKey.set(cacheKey, pending);
 	return pending;
 };
 
 export const renderCompiled = async (
 	component: EmailComponent,
-	slots: TemplateSlot[],
+	template: RegisteredTemplate,
 	options: RenderOptions,
-	readProp: (name: string) => string | null | undefined,
+	props: EmailProps | undefined,
 	renderRuntime: RuntimeRenderer,
 ): Promise<RenderResult | null> => {
-	const template = await compiledTemplateFor(
+	const values = withDefaults(props ?? {}, template.defaults);
+	const conditions = JSON.stringify(template.conditionsOf(props ?? {}));
+	const compiled = await compiledTemplateFor(
 		component,
-		slots,
+		template,
+		values,
+		conditions,
 		options,
 		renderRuntime,
 	);
-	if (template === null) return null;
-	const values: string[] = [];
-	for (const slot of slots) {
-		const propValue = readProp(slot.name);
-		const value = propValue === undefined ? slot.defaultValue : propValue;
-		if ((value === null || value === undefined) && slot.usedInAttribute)
+	if (compiled === null) return null;
+	const slotValues: string[] = [];
+	for (const [index, slot] of template.slots.entries()) {
+		const { readable, value } = readPath(values, slot.path);
+		const rendered = compiled.renderedSlots.has(index);
+		if (
+			rendered &&
+			(!readable ||
+				(slot.usedInAttribute && (value === null || value === undefined)))
+		)
 			return null;
-		values.push(String(value ?? ""));
+		slotValues.push(String(value ?? ""));
 	}
-	const html = assembleHtml(template, values);
+	const html = assembleHtml(compiled, slotValues);
 	const bytes = encoder.encode(html).length;
 	return {
 		html,
 		text: null,
-		size: { bytes, styleChars: template.styleChars },
+		size: { bytes, styleChars: compiled.styleChars },
 		diagnostics: [
-			...template.diagnostics,
-			...sizeDiagnostics(bytes, template.styleChars),
+			...compiled.diagnostics,
+			...sizeDiagnostics(bytes, compiled.styleChars),
 		],
 	};
 };
