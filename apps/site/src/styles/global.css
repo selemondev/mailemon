@@ -165,3 +165,48 @@ main {
 		--code-component: #5fd0bd;
 	}
 }
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 20px;
+	border-radius: 22px;
+	font-size: 16px;
+	font-weight: 500;
+	text-decoration: none;
+	transition:
+		background-color 160ms var(--ease),
+		transform 120ms var(--ease);
+}
+
+.button:active {
+	transform: scale(0.98);
+}
+
+.button svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.75;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.primary {
+	background: var(--primary);
+	color: var(--primary-ink);
+}
+
+.primary:hover {
+	background: var(--primary-hover);
+}
+
+.secondary {
+	background: var(--control);
+	color: var(--ink);
+}
+
+.secondary:hover {
+	background: var(--control-hover);
+}
