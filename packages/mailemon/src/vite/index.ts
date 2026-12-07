@@ -6,6 +6,7 @@ import type { Connect, Plugin, ViteDevServer } from "vite";
 
 import { createPreviewHandler } from "../cli/dev/handler.js";
 import { templateFolderOn } from "../cli/templates.js";
+import { compileTemplates } from "../compiler/annotate.js";
 import type { ColorSchemeMode } from "../core/types.js";
 import { EMAILS_FOLDER, folderPattern, injectCss } from "./inject.js";
 
@@ -120,5 +121,8 @@ export const mailemon = (options: MailemonPluginOptions = {}): Plugin[] => {
 			include = folderPattern(resolve(config.root, options.emails));
 		},
 	};
-	return options.preview === false ? [css] : [css, previewPlugin(options)];
+	const compile = compileTemplates(() => include);
+	return options.preview === false
+		? [css, compile]
+		: [css, compile, previewPlugin(options)];
 };

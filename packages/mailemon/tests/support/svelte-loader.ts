@@ -1,6 +1,10 @@
 import { plugin } from "bun";
 import { compile } from "svelte/compiler";
 
+import { annotateComponent } from "../../src/compiler/annotate.ts";
+
+const LIBRARY = new URL("../../src/index.ts", import.meta.url).pathname;
+
 plugin({
 	name: "svelte-server",
 	setup(build) {
@@ -11,7 +15,10 @@ plugin({
 				generate: "server",
 				experimental: { async: true },
 			});
-			return { contents: result.js.code, loader: "js" };
+			return {
+				contents: annotateComponent(result.js.code, source, LIBRARY),
+				loader: "js",
+			};
 		});
 	},
 });

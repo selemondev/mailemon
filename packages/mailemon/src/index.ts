@@ -1,3 +1,4 @@
+export { registerTemplate } from "./svelte/compiled.js";
 export { render } from "./svelte/render.js";
 export type { SvelteRenderOptions } from "./svelte/render.js";
 export { default as Body } from "./svelte/Body.svelte";
