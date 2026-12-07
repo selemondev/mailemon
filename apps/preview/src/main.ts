@@ -1,5 +1,5 @@
-import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
+import "@mailemon/theme/fonts.css";
+import "@mailemon/theme/tokens.css";
 import "./app.css";
 import { mount } from "svelte";
 
