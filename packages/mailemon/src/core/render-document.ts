@@ -78,32 +78,79 @@ const lowered = (code: string, diagnostics: Diagnostic[]): string => {
 	return result.code;
 };
 
+interface PreparedStyles {
+	inlined: string;
+	keptFromInlined: string;
+	preserved: string;
+	dark: string;
+	outlook: string;
+	baseDiagnostics: Diagnostic[];
+	variantDiagnostics: Diagnostic[];
+}
+
+const STYLE_CACHE_SIZE = 64;
+
+const LOAD_OPTIONS = {
+	xml: { xmlMode: false, decodeEntities: false, emptyAttrs: true },
+};
+
+const keptAfterInlining = (code: string): string => {
+	if (code === "") return "";
+	const $ = cheerio.load(`<style>${code}</style>`, LOAD_OPTIONS);
+	juice.juiceDocument($, JUICE_OPTIONS);
+	return $("style").text();
+};
+
+const styleCache = new Map<string, PreparedStyles>();
+
+const prepareStyles = (code: string, mode: ColorSchemeMode): PreparedStyles => {
+	const key = `${mode}\n${code}`;
+	const cached = styleCache.get(key);
+	if (cached !== undefined) return cached;
+	const theme = applyTheme(code, mode);
+	const baseDiagnostics = [...theme.diagnostics];
+	const base = splitPreservedRules(lowered(theme.base, baseDiagnostics));
+	const variantDiagnostics: Diagnostic[] = [];
+	const prepared: PreparedStyles = {
+		inlined: base.inlined,
+		keptFromInlined: keptAfterInlining(base.inlined),
+		preserved: base.preserved,
+		dark: lowered(theme.dark, variantDiagnostics),
+		outlook: lowered(theme.outlook, variantDiagnostics),
+		baseDiagnostics,
+		variantDiagnostics,
+	};
+	if (styleCache.size >= STYLE_CACHE_SIZE)
+		styleCache.delete(styleCache.keys().next().value!);
+	styleCache.set(key, prepared);
+	return prepared;
+};
+
 export const renderDocument = (
 	content: EmailContent,
 	options: RenderOptions = {},
 ): RenderResult => {
 	const mode = options.colorScheme ?? "designed";
 	const diagnostics: Diagnostic[] = [];
-	const $ = cheerio.load(buildShell(content, options), {
-		xml: { xmlMode: false, decodeEntities: false, emptyAttrs: true },
-	});
+	const $ = cheerio.load(buildShell(content, options), LOAD_OPTIONS);
 	removeHydrationMarkers($);
 	rewriteUrls($);
 
-	const theme = applyTheme(takeStyles($), mode);
-	diagnostics.push(...theme.diagnostics);
-	const base = splitPreservedRules(lowered(theme.base, diagnostics));
-	if (base.inlined !== "") $("head").append(`<style>${base.inlined}</style>`);
-	if (base.preserved !== "")
-		$("head").append(`<style data-embed>${base.preserved}</style>`);
-	juice.juiceDocument($, JUICE_OPTIONS);
+	const styles = prepareStyles(takeStyles($), mode);
+	diagnostics.push(...styles.baseDiagnostics);
+	juice.inlineDocument($, `${styles.inlined}\n`, JUICE_OPTIONS);
+	if (styles.keptFromInlined !== "")
+		$("head").append(`<style>${styles.keptFromInlined}</style>`);
+	if (styles.preserved !== "")
+		$("head").append(`<style>${styles.preserved}</style>`);
 	normalizeAttributes($, diagnostics);
 
-	const darkRules = purgeStylesheet($, lowered(theme.dark, diagnostics));
+	diagnostics.push(...styles.variantDiagnostics);
+	const darkRules = purgeStylesheet($, styles.dark);
 	const blocks = [
 		purgeStylesheet($, takeStyles($).trim()),
 		darkRules === "" ? "" : `${ROOT_SCHEME}${darkRules}`,
-		purgeStylesheet($, lowered(theme.outlook, diagnostics)),
+		purgeStylesheet($, styles.outlook),
 	].filter((block) => block !== "");
 	const scheme: AppliedScheme =
 		darkRules === "" ? "light only" : SCHEME_BY_MODE[mode];
