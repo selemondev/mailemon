@@ -12,6 +12,13 @@ export type {
 	RenderedTemplate,
 } from "../../../../packages/mailemon/src/cli/dev/api.ts";
 
+export interface TypeHover {
+	from: number;
+	to: number;
+	text: string;
+	doc: string;
+}
+
 export interface Failure {
 	message: string;
 	stack: string | null;
@@ -20,6 +27,11 @@ export interface Failure {
 export type Result<Value> =
 	| { ok: true; value: Value }
 	| { ok: false; failure: Failure };
+
+export const READ_ONLY = import.meta.env.MODE === "demo";
+
+const demo = (path: string): string =>
+	`${import.meta.env.BASE_URL}demo/${path}.json`;
 
 export const OFFLINE_MESSAGE =
 	"The preview server stopped responding. Start mailemon dev again, then reload this page.";
@@ -49,17 +61,25 @@ const request = async <Value>(
 };
 
 export const loadSettings = (): Promise<Result<PreviewSettings>> =>
-	request("/api/settings");
+	request(READ_ONLY ? demo("settings") : "/api/settings");
 
 export const renderTemplate = (
 	template: string,
 ): Promise<Result<RenderedTemplate>> =>
-	request(`/api/render?template=${encodeURIComponent(template)}`);
+	request(
+		READ_ONLY
+			? demo(`render/${template}`)
+			: `/api/render?template=${encodeURIComponent(template)}`,
+	);
 
 export const watchChanges = (
 	onChange: (event: ChangeEvent) => void,
 	onStatus: (connected: boolean) => void,
 ): (() => void) => {
+	if (READ_ONLY) {
+		onStatus(true);
+		return () => {};
+	}
 	const source = new EventSource("/api/events");
 	source.addEventListener("open", () => onStatus(true));
 	source.addEventListener("error", () => onStatus(false));
@@ -71,7 +91,15 @@ export const watchChanges = (
 };
 
 export const loadSource = (template: string): Promise<Result<TemplateSource>> =>
-	request(`/api/source?template=${encodeURIComponent(template)}`);
+	request(
+		READ_ONLY
+			? demo(`source/${template}`)
+			: `/api/source?template=${encodeURIComponent(template)}`,
+	);
+
+export const loadTypeHovers = (
+	template: string,
+): Promise<Result<TypeHover[]>> => request(demo(`types/${template}`));
 
 export const saveSource = (
 	template: string,

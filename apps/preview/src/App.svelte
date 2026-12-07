@@ -195,7 +195,7 @@
 <div class="shell" class:editing={editing && selected !== null}>
 	<aside class="sidebar">
 		<div class="brand-row">
-			<span class="brand"><img src="/favicon.svg" alt="" width="22" height="22" />Mailemon</span>
+			<span class="brand"><img src="{import.meta.env.BASE_URL}favicon.svg" alt="" width="22" height="22" />Mailemon</span>
 			<button
 				class="button quiet icon theme-toggle"
 				type="button"
