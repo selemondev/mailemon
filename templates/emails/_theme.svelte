@@ -57,18 +57,13 @@
 		font-weight: 600;
 	}
 
-	:global(p.text.mark) {
-		display: inline-block;
-		width: 28px;
-		height: 28px;
+	:global(p.text.wordmark) {
 		margin: 0;
-		border-radius: 8px;
-		background-color: var(--mailemon-ink);
-		color: var(--mailemon-surface);
-		font-size: 15px;
-		line-height: 28px;
-		font-weight: 600;
-		text-align: center;
+		color: var(--mailemon-ink);
+		font-size: 20px;
+		line-height: 24px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 
 	:global(p.text.figure) {
