@@ -1,0 +1,52 @@
+<section class="section" aria-labelledby="editor-title">
+	<div class="section-head">
+		<h2 id="editor-title">Browser editor</h2>
+		<p>
+			<code>mailemon dev</code> opens each template in an editor beside its preview, saves every change to the file and renders the email
+			again.
+		</p>
+	</div>
+	<div class="scene stage">
+		<iframe
+			class="window"
+			src="/playground/index.html?template=receipt.svelte&edit=1"
+			title="Mailemon editor with the starter templates, read only"
+			loading="lazy"
+		></iframe>
+	</div>
+</section>
+
+<style>
+	code {
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+	}
+
+	.stage {
+		padding: 56px 48px;
+		background: var(--noise) 0 0 / 160px 160px, var(--scene-a);
+	}
+
+	.window {
+		display: block;
+		width: 100%;
+		max-width: 1200px;
+		height: 720px;
+		margin: 0 auto;
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		background: var(--window);
+		box-shadow: var(--shadow);
+	}
+
+	@media (max-width: 899px) {
+		.stage {
+			padding: 24px 16px;
+		}
+
+		.window {
+			height: 760px;
+			border-radius: 10px;
+		}
+	}
+</style>

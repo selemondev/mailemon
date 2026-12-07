@@ -8,7 +8,7 @@ interface Props {
 const { file, source, class: className } = Astro.props;
 ---
 
-<section class:list={["editor-card", className]} aria-label={`${file} source`}>
+<section class:list={["editor-card", "code-theme", className]} aria-label={`${file} source`}>
 	<header class="editor-head">
 		<span class="editor-file">{file}</span>
 	</header>
@@ -45,18 +45,6 @@ const { file, source, class: className } = Astro.props;
 
 <style>
 	.editor-card {
-		--muted: var(--ink-3);
-		--hairline: var(--line);
-		--surface: var(--window);
-		--accent: #1d4fd7;
-		--code-keyword: #b4452f;
-		--code-tag: #2f5fb4;
-		--code-attribute: #8a6a12;
-		--code-string: #3a7a36;
-		--code-variable: var(--ink);
-		--code-number: #8b4dbf;
-		--code-component: #0f7b6c;
-
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
@@ -98,15 +86,4 @@ const { file, source, class: className } = Astro.props;
 		white-space: pre;
 	}
 
-	@media (prefers-color-scheme: dark) {
-		.editor-card {
-			--accent: #85a8ff;
-			--code-keyword: #f0937e;
-			--code-tag: #95b3f3;
-			--code-attribute: #e3c46c;
-			--code-string: #9fd192;
-			--code-number: #c9a2f0;
-			--code-component: #5fd0bd;
-		}
-	}
 </style>

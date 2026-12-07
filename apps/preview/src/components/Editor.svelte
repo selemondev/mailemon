@@ -8,13 +8,15 @@
 		type CompletionResult,
 	} from "@codemirror/autocomplete";
 	import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+	import { typescriptLanguage } from "@codemirror/lang-javascript";
 	import { bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
 	import { EditorState } from "@codemirror/state";
-	import { drawSelection, EditorView, keymap, lineNumbers } from "@codemirror/view";
+	import { drawSelection, EditorView, hoverTooltip, keymap, lineNumbers } from "@codemirror/view";
+	import { highlightCode } from "@lezer/highlight";
 	import { svelte } from "@replit/codemirror-lang-svelte";
 	import { onDestroy } from "svelte";
 
-	import { loadSource, saveSource } from "../lib/api.ts";
+	import { loadSource, loadTypeHovers, READ_ONLY, saveSource, type TypeHover } from "../lib/api.ts";
 	import { highlight, svelteBlocks, theme } from "../lib/code-style.ts";
 
 	let { template, changed }: { template: string; changed: number } = $props();
@@ -61,6 +63,48 @@
 	};
 
 
+	const typeLine = (text: string): HTMLElement => {
+		const code = document.createElement("pre");
+		highlightCode(
+			text,
+			typescriptLanguage.parser.parse(text),
+			highlight,
+			(part, classes) => {
+				const span = document.createElement("span");
+				span.textContent = part;
+				if (classes !== "") span.className = classes;
+				code.append(span);
+			},
+			() => code.append("\n"),
+		);
+		return code;
+	};
+
+	const typeTooltips = (hovers: readonly TypeHover[]) =>
+		hoverTooltip(
+			(_view, pos) => {
+				const hit = hovers.find((hover) => pos >= hover.from && pos <= hover.to);
+				if (hit === undefined) return null;
+				return {
+					pos: hit.from,
+					end: hit.to,
+					above: true,
+					create: () => {
+						const dom = document.createElement("div");
+						dom.className = "cm-type-hover";
+						dom.append(typeLine(hit.text));
+						if (hit.doc !== "") {
+							const doc = document.createElement("p");
+							doc.textContent = hit.doc;
+							dom.append(doc);
+						}
+						return { dom };
+					},
+				};
+			},
+			{ hoverTime: 120 },
+		);
+
 	const save = async (source: string) => {
 		status = "saving";
 		const result = await saveSource(template, source);
@@ -80,7 +124,7 @@
 		timer = setTimeout(() => void save(source), 300);
 	};
 
-	const mount = (source: string) => {
+	const mount = (source: string, hovers: readonly TypeHover[]) => {
 		view?.destroy();
 		lastSaved = source;
 		view = new EditorView({
@@ -107,6 +151,8 @@
 					syntaxHighlighting(highlight),
 					svelteBlocks,
 					theme,
+					EditorState.readOnly.of(READ_ONLY),
+					typeTooltips(hovers),
 					EditorView.updateListener.of((update) => {
 						if (update.docChanged) queueSave(update.state.doc.toString());
 					}),
@@ -117,14 +163,17 @@
 
 	const load = async (name: string) => {
 		status = "loading";
-		const result = await loadSource(name);
+		const [result, hovers] = await Promise.all([
+			loadSource(name),
+			READ_ONLY ? loadTypeHovers(name) : null,
+		]);
 		if (name !== template) return;
 		if (!result.ok) {
 			status = "failed";
 			message = result.failure.message;
 			return;
 		}
-		mount(result.value.source);
+		mount(result.value.source, hovers?.ok === true ? hovers.value : []);
 		status = "saved";
 		message = null;
 	};
@@ -154,7 +203,7 @@
 
 	const LABELS: Record<Status, string> = {
 		loading: "Loading",
-		saved: "Saved",
+		saved: READ_ONLY ? "Read only" : "Saved",
 		editing: "Editing",
 		saving: "Saving",
 		failed: "Not saved",

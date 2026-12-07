@@ -92,6 +92,19 @@ export const theme = EditorView.theme({
 			backgroundColor:
 				"color-mix(in srgb, var(--accent) 22%, transparent) !important",
 		},
+	".cm-type-hover": {
+		maxWidth: "460px",
+		padding: "8px 10px",
+		fontFamily: "var(--font-mono)",
+		fontSize: "12px",
+		lineHeight: "18px",
+	},
+	".cm-type-hover pre": { margin: "0", whiteSpace: "pre-wrap" },
+	".cm-type-hover p": {
+		margin: "6px 0 0",
+		color: "var(--muted)",
+		fontFamily: "var(--font-sans)",
+	},
 	".cm-tooltip": {
 		border: "1px solid var(--hairline)",
 		backgroundColor: "var(--surface)",
