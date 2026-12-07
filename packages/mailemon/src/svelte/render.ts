@@ -3,6 +3,7 @@ import { render as renderComponent } from "svelte/server";
 
 import { renderDocument } from "../core/render-document.js";
 import type { RenderOptions, RenderResult } from "../core/types.js";
+import { highlightCodeBlocks } from "./code-blocks.js";
 import { DOCUMENT_KEY } from "./document.js";
 import type { DocumentSettings } from "./document.js";
 
@@ -26,8 +27,8 @@ export const render = async <Comp extends EmailComponent>(
 		],
 	]);
 	const output = await renderComponent(email, { props, context });
-	return renderDocument(
-		{ head: output.head, body: output.body },
-		renderOptions,
-	);
+	const code = await highlightCodeBlocks(output.body);
+	const head =
+		code.css === "" ? output.head : `${output.head}<style>${code.css}</style>`;
+	return renderDocument({ head, body: code.body }, renderOptions);
 };
