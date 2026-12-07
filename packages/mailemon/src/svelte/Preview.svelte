@@ -3,6 +3,8 @@
 <script lang="ts">
 	import type { HTMLAttributes } from "svelte/elements";
 
+	import { previewContent } from "./preview-text.js";
+
 	let {
 		text,
 		class: className,
@@ -13,11 +15,7 @@
 		text: string;
 	} = $props();
 
-	const LENGTH = 200;
-	const PADDING = "\xa0\u200C\u200B\u200D\uFEFF";
-
-	const shown = $derived(Array.from(text).slice(0, LENGTH));
-	const content = $derived(`${shown.join("")}${PADDING.repeat(LENGTH - shown.length)}`);
+	const content = $derived(previewContent(text));
 </script>
 
 <div

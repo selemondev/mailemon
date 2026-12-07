@@ -22,6 +22,7 @@ interface RecordedRender {
 
 interface CompiledTemplate {
 	segments: string[];
+	segmentBytes: number;
 	valueOrder: number[];
 	valueEncodings: Map<string, string>[];
 	styleChars: number;
@@ -34,16 +35,46 @@ const ENCODED_CHARACTERS = ["&", '"', "<", ">", "'"];
 
 const ENCODED_PATTERN = /[&"<>']/g;
 
+const ENCODED_TEST = /[&"<>']/;
+
 const TEMPLATES_PER_COMPONENT = 64;
 
 const MARKER_NONCE = Math.random().toString(36).slice(2, 10);
 
 const encoder = new TextEncoder();
 
-const compiledTemplates = new WeakMap<
-	EmailComponent,
-	Map<string, Promise<CompiledTemplate | null>>
->();
+const utf8Length = (text: string): number => {
+	let bytes = 0;
+	for (let index = 0; index < text.length; index++) {
+		const code = text.charCodeAt(index);
+		if (code < 0x80) bytes += 1;
+		else if (code < 0x800) bytes += 2;
+		else if (code >= 0xd800 && code <= 0xdbff) {
+			const next = text.charCodeAt(index + 1);
+			if (next >= 0xdc00 && next <= 0xdfff) {
+				bytes += 4;
+				index++;
+			} else bytes += 3;
+		} else bytes += 3;
+	}
+	return bytes;
+};
+
+interface RecentTemplate {
+	optionsKey: string;
+	head: string;
+	body: string;
+	template: Promise<CompiledTemplate | null>;
+}
+
+const recentTemplates = new WeakMap<EmailComponent, RecentTemplate>();
+
+type TemplateCache = Map<
+	string,
+	Map<string, Map<string, Promise<CompiledTemplate | null>>>
+>;
+
+const compiledTemplates = new WeakMap<EmailComponent, TemplateCache>();
 
 const markerOf = (index: number): string =>
 	`mailemonvalue${MARKER_NONCE}n${index}e`;
@@ -161,6 +192,21 @@ const assembleHtml = (template: CompiledTemplate, values: string[]): string => {
 	return html;
 };
 
+const assembleEmail = (template: CompiledTemplate, values: RecordedValue[]) => {
+	let html = template.segments[0]!;
+	let bytes = template.segmentBytes;
+	for (let position = 0; position < template.valueOrder.length; position++) {
+		const encoding = template.valueEncodings[position]!;
+		const value = values[template.valueOrder[position]!]!.text;
+		const encoded = ENCODED_TEST.test(value)
+			? value.replace(ENCODED_PATTERN, (character) => encoding.get(character)!)
+			: value;
+		bytes += utf8Length(encoded);
+		html += encoded + template.segments[position + 1]!;
+	}
+	return { html, bytes };
+};
+
 const nonSizeDiagnostics = (
 	result: RenderResult,
 ): RenderResult["diagnostics"] =>
@@ -183,6 +229,10 @@ const compileTemplate = async (
 	if (valueEncodings === null) return null;
 	const template = {
 		segments,
+		segmentBytes: segments.reduce(
+			(total, segment) => total + encoder.encode(segment).length,
+			0,
+		),
 		valueOrder,
 		valueEncodings,
 		styleChars: layout.size.styleChars,
@@ -209,21 +259,45 @@ const compiledTemplateFor = (
 	recorded: RecordedRender,
 	options: RenderOptions,
 ): Promise<CompiledTemplate | null> => {
-	const cacheKey = `${options.colorScheme}\n${options.lang}\n${options.dir}\n${recorded.head}\n${recorded.body}`;
-	const templates =
-		compiledTemplates.get(component) ??
-		new Map<string, Promise<CompiledTemplate | null>>();
-	compiledTemplates.set(component, templates);
-	const cached = templates.get(cacheKey);
-	if (cached !== undefined) {
-		templates.delete(cacheKey);
-		templates.set(cacheKey, cached);
-		return cached;
-	}
+	const optionsKey = `${options.colorScheme}\n${options.lang}\n${options.dir}`;
+	const recent = recentTemplates.get(component);
+	if (
+		recent !== undefined &&
+		recent.body === recorded.body &&
+		recent.head === recorded.head &&
+		recent.optionsKey === optionsKey
+	)
+		return recent.template;
+	const template = cachedTemplateFor(component, recorded, options, optionsKey);
+	recentTemplates.set(component, {
+		optionsKey,
+		head: recorded.head,
+		body: recorded.body,
+		template,
+	});
+	return template;
+};
+
+const cachedTemplateFor = (
+	component: EmailComponent,
+	recorded: RecordedRender,
+	options: RenderOptions,
+	optionsKey: string,
+): Promise<CompiledTemplate | null> => {
+	const cache: TemplateCache = compiledTemplates.get(component) ?? new Map();
+	compiledTemplates.set(component, cache);
+	const byHead = cache.get(optionsKey) ?? new Map();
+	cache.set(optionsKey, byHead);
+	const byBody: Map<string, Promise<CompiledTemplate | null>> = byHead.get(
+		recorded.head,
+	) ?? new Map();
+	byHead.set(recorded.head, byBody);
+	const cached = byBody.get(recorded.body);
+	if (cached !== undefined) return cached;
+	if (byBody.size >= TEMPLATES_PER_COMPONENT)
+		byBody.delete(byBody.keys().next().value!);
 	const pending = compileTemplate(recorded, options).catch(() => null);
-	templates.set(cacheKey, pending);
-	if (templates.size > TEMPLATES_PER_COMPONENT)
-		templates.delete(templates.keys().next().value!);
+	byBody.set(recorded.body, pending);
 	return pending;
 };
 
@@ -237,11 +311,7 @@ export const renderCompiled = async (
 	if (recorded === null) return null;
 	const template = await compiledTemplateFor(component, recorded, options);
 	if (template === null) return null;
-	const html = assembleHtml(
-		template,
-		recorded.values.map((value) => value.text),
-	);
-	const bytes = encoder.encode(html).length;
+	const { html, bytes } = assembleEmail(template, recorded.values);
 	return {
 		html,
 		text: null,

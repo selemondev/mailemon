@@ -125,15 +125,14 @@ export const attributes = (
 ): string => {
 	if (active === null)
 		return svelteAttributes(values, cssHash, classes, styles, flags);
-	const recording = active;
-	const marked = Object.fromEntries(
-		Object.entries(values).map(([name, value]) =>
-			isMarkable(value) && acceptsMarker(name)
-				? [name, record(recording, String(value), "attribute")]
-				: [name, value],
-		),
-	);
-	return svelteAttributes(marked, cssHash, classes, styles, flags);
+	let marked: AttributeValues | null = null;
+	for (const name in values) {
+		const value = values[name];
+		if (!isMarkable(value) || !acceptsMarker(name)) continue;
+		marked ??= { ...values };
+		marked[name] = record(active, String(value), "attribute");
+	}
+	return svelteAttributes(marked ?? values, cssHash, classes, styles, flags);
 };
 
 export { svelteEscape as escapeForSvelte };
