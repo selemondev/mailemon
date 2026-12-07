@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import { injectCssOption, isEmailTemplate } from "../../src/vite/index.ts";
+import { folderPattern } from "../../src/vite/inject.ts";
 
 describe("injectCssOption", () => {
 	it("adds svelte:options at the end so line numbers stay the same", () => {
@@ -31,5 +32,19 @@ describe("isEmailTemplate", () => {
 
 	it("uses a custom pattern when one is given", () => {
 		expect(isEmailTemplate("/app/mail/welcome.svelte", /\/mail\//)).toBe(true);
+	});
+});
+
+describe("folderPattern", () => {
+	it("matches files inside the folder and not in folders that share its name", () => {
+		expect(
+			folderPattern("C:\\app\\mail\\").test("C:/app/mail/welcome.svelte"),
+		).toBe(true);
+		expect(folderPattern("/app/mail").test("/app/mail/welcome.svelte")).toBe(
+			true,
+		);
+		expect(folderPattern("/app/mail").test("/app/mailbox/welcome.svelte")).toBe(
+			false,
+		);
 	});
 });
