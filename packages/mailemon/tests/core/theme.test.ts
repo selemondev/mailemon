@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import { renderDocument } from "../../src/core/index.ts";
-import type { ColorSchemeMode } from "../../src/core/index.ts";
+import { renderDocument } from "../../src/index.ts";
+import type { ColorSchemeMode } from "../../src/index.ts";
 
 const THEME = `:root{--surface:#fafafa;--ink:#111111;--accent:#0b5cff}
 @media (prefers-color-scheme: dark){:root{--surface:#121212;--ink:#f2f2f2}}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<title>Mailemon preview</title>
+		<link rel="icon" href="/playground/favicon.svg" type="image/svg+xml" />
+		<script>
+			const stored = localStorage.getItem("mailemon-theme");
+			document.documentElement.dataset.theme =
+				stored === "light" || stored === "dark"
+					? stored
+					: matchMedia("(prefers-color-scheme: dark)").matches
+						? "dark"
+						: "light";
+		</script>
+		<script type="module" crossorigin src="/playground/assets/index-Cg5yH9qX.js"></script>
+		<link rel="stylesheet" crossorigin href="/playground/assets/index-C1amhG1N.css">
+	</head>
+	<body>
+		<div id="app"></div>
+	</body>
+</html>

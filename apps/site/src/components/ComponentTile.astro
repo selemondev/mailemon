@@ -1,0 +1,585 @@
+---
+interface Props {
+	name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<figure class="tile" data-tile>
+	<div class="art">
+		<svg viewBox="0 0 280 200" role="img" aria-label={`${name} component`}>
+			<rect class="window" x="12" y="12" width="256" height="200" rx="6"></rect>
+			<circle class="mute" cx="24" cy="24" r="2"></circle>
+			<circle class="mute" cx="32" cy="24" r="2"></circle>
+			<circle class="mute" cx="40" cy="24" r="2"></circle>
+			{
+				name === "Preview" ? (
+					<rect class="accent-box slide" x="76" y="36" width="128" height="12" rx="3" />
+				) : null
+			}
+			<rect class="column" x="80" y="52" width="120" height="160" rx="4"></rect>
+			<rect class="bar" x="80" y="52" width="120" height="18" rx="4"></rect>
+			<circle class="mute" cx="90" cy="61" r="2"></circle>
+			<line class="mute-line" x1="172" y1="61" x2="180" y2="61"></line>
+			<line class="mute-line" x1="184" y1="61" x2="192" y2="61"></line>
+			{
+				name === "Body" && <rect class="dash" x="76" y="48" width="128" height="164" rx="5" />
+			}
+			{
+				name === "Container" && (
+					<>
+						<rect class="dash" x="90" y="82" width="100" height="52" rx="3" />
+						<line class="gray" x1="98" y1="96" x2="150" y2="96" />
+						<line class="gray" x1="98" y1="106" x2="180" y2="106" />
+						<line class="gray" x1="98" y1="116" x2="166" y2="116" />
+					</>
+				)
+			}
+			{
+				name === "Section" && (
+					<>
+						<rect class="dash" x="84" y="82" width="112" height="64" rx="3" />
+						<line class="gray" x1="94" y1="96" x2="170" y2="96" />
+						<line class="gray" x1="94" y1="106" x2="150" y2="106" />
+						<rect class="gray-fill" x="118" y="120" width="44" height="12" rx="3" />
+					</>
+				)
+			}
+			{
+				name === "Row" && (
+					<>
+						<rect class="dash" x="88" y="86" width="104" height="40" rx="3" />
+						<line class="accent-line split" x1="122" y1="86" x2="122" y2="126" />
+						<line class="accent-line split" x1="158" y1="86" x2="158" y2="126" />
+					</>
+				)
+			}
+			{
+				name === "Column" && (
+					<>
+						<rect class="dash" x="88" y="84" width="30" height="72" rx="3" />
+						<rect class="dash" x="125" y="84" width="30" height="72" rx="3" />
+						<rect class="dash" x="162" y="84" width="30" height="72" rx="3" />
+					</>
+				)
+			}
+			{
+				name === "Columns" && (
+					<>
+						<rect class="dash" x="88" y="84" width="48" height="56" rx="3" />
+						<rect class="dash" x="144" y="84" width="48" height="56" rx="3" />
+						<line class="gray" x1="96" y1="98" x2="126" y2="98" />
+						<line class="gray" x1="96" y1="108" x2="120" y2="108" />
+						<line class="gray" x1="152" y1="98" x2="182" y2="98" />
+						<line class="gray" x1="152" y1="108" x2="176" y2="108" />
+					</>
+				)
+			}
+			{
+				name === "Spacer" && (
+					<>
+						<rect class="gray-box" x="90" y="80" width="100" height="26" rx="3" />
+						<rect class="gray-box" x="90" y="142" width="100" height="26" rx="3" />
+						<line class="accent-dash" x1="90" y1="124" x2="190" y2="124" />
+						<line class="accent-line stretch" x1="140" y1="110" x2="140" y2="138" />
+						<path class="accent-line stretch" d="M136 114l4-4 4 4M136 134l4 4 4-4" />
+					</>
+				)
+			}
+			{
+				name === "Hr" && (
+					<>
+						<rect class="gray-box" x="90" y="80" width="100" height="30" rx="3" />
+						<line class="accent-line thick grow" x1="90" y1="124" x2="190" y2="124" />
+						<rect class="gray-box" x="90" y="138" width="100" height="30" rx="3" />
+					</>
+				)
+			}
+			{
+				name === "Heading" && (
+					<>
+						<text class="accent-text reveal" x="90" y="98">Heading</text>
+						<line class="gray" x1="90" y1="112" x2="182" y2="112" />
+						<line class="gray" x1="90" y1="122" x2="170" y2="122" />
+						<line class="gray" x1="90" y1="132" x2="176" y2="132" />
+					</>
+				)
+			}
+			{
+				name === "Text" && (
+					<>
+						<line class="accent-line thick grow" x1="92" y1="88" x2="188" y2="88" />
+						<line class="accent-line thick grow" x1="92" y1="98" x2="182" y2="98" />
+						<line class="accent-line thick grow" x1="92" y1="108" x2="188" y2="108" />
+						<line class="accent-line thick grow" x1="92" y1="118" x2="170" y2="118" />
+						<line class="accent-line thick grow" x1="92" y1="128" x2="152" y2="128" />
+					</>
+				)
+			}
+			{
+				name === "Link" && (
+					<>
+						<line class="gray" x1="92" y1="90" x2="188" y2="90" />
+						<line class="gray" x1="92" y1="100" x2="112" y2="100" />
+						<line class="accent-line thick grow" x1="118" y1="100" x2="152" y2="100" />
+						<line class="accent-line grow" x1="118" y1="104" x2="152" y2="104" />
+						<line class="gray" x1="158" y1="100" x2="188" y2="100" />
+						<line class="gray" x1="92" y1="112" x2="176" y2="112" />
+						<line class="gray" x1="92" y1="122" x2="160" y2="122" />
+					</>
+				)
+			}
+			{
+				name === "Button" && (
+					<>
+						<line class="gray" x1="96" y1="90" x2="184" y2="90" />
+						<line class="gray" x1="96" y1="100" x2="176" y2="100" />
+						<line class="gray" x1="96" y1="110" x2="180" y2="110" />
+						<rect class="accent-fill press" x="118" y="124" width="44" height="14" rx="4" />
+						<line class="on-accent press" x1="130" y1="131" x2="150" y2="131" />
+					</>
+				)
+			}
+			{
+				name === "Img" && (
+					<>
+						<rect class="accent-box" x="92" y="82" width="96" height="58" rx="3" />
+						<circle class="accent-line pop" cx="106" cy="96" r="5" />
+						<path class="accent-line draw" pathLength="1" d="M94 138l28-28 18 18 14-12 32 22" />
+					</>
+				)
+			}
+			{
+				name === "CodeBlock" && (
+					<>
+						<rect class="accent-box" x="90" y="82" width="100" height="62" rx="4" />
+						<circle class="mute" cx="98" cy="94" r="1.5" />
+						<circle class="mute" cx="98" cy="104" r="1.5" />
+						<circle class="mute" cx="98" cy="114" r="1.5" />
+						<circle class="mute" cx="98" cy="124" r="1.5" />
+						<line class="accent-line thick grow" x1="106" y1="94" x2="150" y2="94" />
+						<line class="gray" x1="106" y1="104" x2="170" y2="104" />
+						<line class="accent-line thick grow" x1="112" y1="114" x2="140" y2="114" />
+						<line class="gray" x1="106" y1="124" x2="160" y2="124" />
+					</>
+				)
+			}
+			{
+				name === "CodeInline" && (
+					<>
+						<line class="gray" x1="92" y1="90" x2="188" y2="90" />
+						<line class="gray" x1="92" y1="104" x2="112" y2="104" />
+						<rect class="accent-box" x="117" y="97" width="42" height="14" rx="3" />
+						<line class="accent-line thick grow" x1="124" y1="104" x2="152" y2="104" />
+						<line class="gray" x1="164" y1="104" x2="188" y2="104" />
+						<line class="gray" x1="92" y1="118" x2="172" y2="118" />
+					</>
+				)
+			}
+			{
+				name === "Markdown" && (
+					<>
+						<text class="accent-code reveal" x="92" y="94"># Changelog</text>
+						<circle class="accent-fill pop" cx="96" cy="110" r="2.5" />
+						<line class="gray" x1="104" y1="110" x2="176" y2="110" />
+						<circle class="accent-fill pop" cx="96" cy="122" r="2.5" />
+						<line class="gray" x1="104" y1="122" x2="160" y2="122" />
+						<text class="accent-code reveal" x="92" y="142">**bold** [link]</text>
+					</>
+				)
+			}
+			{
+				name === "Font" && (
+					<text class="accent-serif fillin" x="140" y="122" text-anchor="middle">
+						Aa
+					</text>
+				)
+			}
+			{
+				name === "Preview" && (
+					<>
+						<line class="accent-line thick grow" x1="84" y1="42" x2="150" y2="42" />
+						<line class="gray" x1="94" y1="90" x2="186" y2="90" />
+						<line class="gray" x1="94" y1="100" x2="176" y2="100" />
+						<line class="gray" x1="94" y1="110" x2="182" y2="110" />
+					</>
+				)
+			}
+			{
+				name === "Outlook" && (
+					<>
+						<text class="accent-code reveal" x="88" y="96">&lt;!--[if mso]&gt;</text>
+						<rect class="dash" x="88" y="104" width="104" height="30" rx="3" />
+						<text class="accent-code reveal" x="88" y="148">&lt;![endif]--&gt;</text>
+					</>
+				)
+			}
+			{
+				name === "NotOutlook" && (
+					<>
+						<text class="accent-code reveal" x="88" y="96">&lt;!--[if !mso]&gt;</text>
+						<rect class="dash" x="88" y="104" width="104" height="30" rx="3" />
+						<text class="accent-code reveal" x="88" y="148">&lt;![endif]--&gt;</text>
+					</>
+				)
+			}
+			{
+				name === "OutlookBackground" && (
+					<>
+						<rect class="accent-box" x="84" y="80" width="112" height="68" rx="3" />
+						<path class="accent-line draw" pathLength="1" d="M86 146l30-30 20 20 16-14 42 26" />
+						<line class="ink-line" x1="98" y1="96" x2="150" y2="96" />
+						<line class="ink-line" x1="98" y1="106" x2="136" y2="106" />
+					</>
+				)
+			}
+			{
+				name === "Raw" && (
+					<>
+						<line class="gray" x1="94" y1="90" x2="186" y2="90" />
+						<text class="accent-code reveal" x="94" y="110">Hi {"{{ name }}"},</text>
+						<line class="gray" x1="94" y1="124" x2="176" y2="124" />
+						<line class="gray" x1="94" y1="134" x2="160" y2="134" />
+					</>
+				)
+			}
+			{
+				name === "Plaintext" && (
+					<>
+						<text class="accent-code reveal" x="92" y="94">email.txt</text>
+						<line class="accent-line thick grow" x1="92" y1="108" x2="180" y2="108" />
+						<line class="accent-line thick grow" x1="92" y1="118" x2="164" y2="118" />
+						<line class="accent-line thick grow" x1="92" y1="128" x2="172" y2="128" />
+					</>
+				)
+			}
+			{
+				name === "NotPlaintext" && (
+					<>
+						<line class="gray" x1="94" y1="90" x2="186" y2="90" />
+						<rect class="dash" x="88" y="98" width="104" height="34" rx="3" />
+						<text class="accent-code reveal" x="96" y="119">HTML only</text>
+						<line class="gray" x1="94" y1="142" x2="170" y2="142" />
+					</>
+				)
+			}
+			{
+				name === "WithUrl" && (
+					<>
+						<line class="gray" x1="92" y1="90" x2="188" y2="90" />
+						<line class="accent-line thick grow" x1="92" y1="104" x2="140" y2="104" />
+						<line class="accent-line grow" x1="92" y1="108" x2="140" y2="108" />
+						<text class="accent-code reveal" x="92" y="126">?utm_source=email</text>
+						<line class="gray" x1="92" y1="140" x2="168" y2="140" />
+					</>
+				)
+			}
+		</svg>
+	</div>
+	<figcaption>{name}</figcaption>
+</figure>
+
+<style>
+	.tile {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		margin: 0;
+		min-width: 0;
+	}
+
+	.art {
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--panel);
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	figcaption {
+		font-size: 15px;
+		font-weight: 500;
+		text-align: center;
+	}
+
+	.window {
+		fill: var(--window);
+		stroke: var(--line);
+	}
+
+	.column {
+		fill: var(--window);
+		stroke: var(--line);
+	}
+
+	.bar {
+		fill: var(--panel);
+		stroke: var(--line);
+	}
+
+	.mute {
+		fill: var(--ink-3);
+	}
+
+	.mute-line {
+		stroke: var(--ink-3);
+		stroke-width: 2;
+	}
+
+	.gray {
+		stroke: var(--control-hover);
+		stroke-width: 4;
+	}
+
+	.gray-fill {
+		fill: var(--control-hover);
+	}
+
+	.gray-box {
+		fill: var(--window);
+		stroke: var(--control-hover);
+		stroke-width: 1.5;
+	}
+
+	.dash {
+		stroke: var(--sketch);
+		stroke-width: 1.5;
+		stroke-dasharray: 4 3;
+	}
+
+	.accent-dash {
+		stroke: var(--sketch);
+		stroke-width: 1.5;
+		stroke-dasharray: 4 3;
+	}
+
+	.accent-line {
+		stroke: var(--sketch);
+		stroke-width: 1.5;
+	}
+
+	.accent-line.thick {
+		stroke-width: 3.5;
+	}
+
+	.accent-box {
+		stroke: var(--sketch);
+		stroke-width: 1.5;
+	}
+
+	.accent-fill {
+		fill: var(--sketch);
+	}
+
+	.on-accent {
+		stroke: var(--window);
+		stroke-width: 2.5;
+	}
+
+	.ink-line {
+		stroke: var(--ink-2);
+		stroke-width: 3;
+	}
+
+	.accent-text {
+		fill: var(--sketch);
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	.accent-serif {
+		fill: none;
+		stroke: var(--sketch);
+		stroke-width: 1.2;
+		font-family: Georgia, "Times New Roman", serif;
+		font-size: 44px;
+	}
+
+	.accent-code {
+		fill: var(--sketch);
+		font-family: var(--font-mono);
+		font-size: 10px;
+	}
+	.art {
+		transition:
+			border-color 200ms var(--ease),
+			transform 200ms var(--ease);
+	}
+
+	.tile:hover .art {
+		border-color: color-mix(in srgb, var(--sketch) 40%, var(--line));
+		transform: translateY(-2px);
+	}
+
+	.grow,
+	.press,
+	.stretch,
+	.pop,
+	.split {
+		transform-box: fill-box;
+	}
+
+	.grow {
+		transform-origin: left center;
+	}
+
+	.press,
+	.stretch,
+	.pop,
+	.split {
+		transform-origin: center;
+	}
+
+	.draw {
+		stroke-dasharray: 1;
+	}
+
+	.tile:hover .dash,
+	.tile:hover .accent-dash {
+		animation: march 800ms linear infinite;
+	}
+
+	.tile.play .dash,
+	.tile.play .accent-dash {
+		animation: march 800ms linear 2;
+	}
+
+	.tile:is(:hover, .play) .grow {
+		animation: grow 900ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .grow:nth-of-type(2n) {
+		animation-delay: 80ms;
+	}
+
+	.tile:is(:hover, .play) .press {
+		animation: press 700ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .stretch {
+		animation: stretch 900ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .draw {
+		animation: draw 1000ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .pop {
+		animation: pop 600ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .split {
+		animation: split 700ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .fillin {
+		animation: fillin 1200ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .slide {
+		animation: slide 700ms var(--ease) both;
+	}
+
+	.tile:is(:hover, .play) .reveal {
+		animation: reveal 700ms var(--ease) both;
+	}
+
+	@keyframes march {
+		to {
+			stroke-dashoffset: -14;
+		}
+	}
+
+	@keyframes grow {
+		from {
+			transform: scaleX(0.15);
+		}
+	}
+
+	@keyframes press {
+		40% {
+			transform: scale(0.88);
+		}
+	}
+
+	@keyframes stretch {
+		50% {
+			transform: scaleY(1.3);
+		}
+	}
+
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+	}
+
+	@keyframes pop {
+		from {
+			transform: scale(0);
+		}
+	}
+
+	@keyframes split {
+		from {
+			transform: scaleY(0);
+		}
+	}
+
+	@keyframes fillin {
+		50% {
+			fill: var(--sketch);
+		}
+	}
+
+	@keyframes slide {
+		from {
+			opacity: 0;
+			transform: translateY(-6px);
+		}
+	}
+
+	@keyframes reveal {
+		from {
+			opacity: 0;
+			transform: translateX(-6px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tile *,
+		.tile *::before {
+			animation: none !important;
+			transition: none !important;
+		}
+	}
+</style>
+
+<script>
+	const tiles = document.querySelectorAll<HTMLElement>("[data-tile]");
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				const tile = entry.target;
+				observer.unobserve(tile);
+				const index = [...tiles].findIndex((item) => item === tile) % 4;
+				window.setTimeout(() => {
+					tile.classList.add("play");
+					window.setTimeout(() => tile.classList.remove("play"), 1800);
+				}, index * 120);
+			}
+		},
+		{ threshold: 0.5 },
+	);
+	for (const tile of tiles) observer.observe(tile);
+</script>

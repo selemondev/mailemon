@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { render } from "../../src/svelte/index.ts";
+import { render } from "../../src/index.ts";
 import ContentCode from "../fixtures/ContentCode.svelte";
 import ContentFont from "../fixtures/ContentFont.svelte";
 import ContentImg from "../fixtures/ContentImg.svelte";

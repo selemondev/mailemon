@@ -1,0 +1,1 @@
+{"dir":"emails","templates":["invoice.svelte","magic-link.svelte","password-reset.svelte","receipt.svelte","two-factor-code.svelte","welcome.svelte"],"appVersion":"demo"}

@@ -8,7 +8,7 @@ import {
 } from "bun:test";
 
 import { check } from "../../src/check/index.ts";
-import { render } from "../../src/svelte/index.ts";
+import { render } from "../../src/index.ts";
 import Welcome from "../fixtures/Welcome.svelte";
 
 const email = (
@@ -133,6 +133,18 @@ describe("accessibility", () => {
 		expect(find(html, "body-lang-dir")[0]?.message).toContain(
 			"1 child of <body>",
 		);
+	});
+});
+
+describe("language wrappers", () => {
+	it("accepts a layout wrapper whose text sits inside an element with lang and dir", () => {
+		const wrapped = email("").replace(
+			"</body>",
+			'<table><tr><td><div lang="en" dir="ltr"><p>Hi</p></div></td></tr></table></body>',
+		);
+		expect(find(wrapped, "body-lang-dir")).toEqual([]);
+		const leaking = wrapped.replace("</td>", "<p>Outside</p></td>");
+		expect(find(leaking, "body-lang-dir")).toHaveLength(1);
 	});
 });
 

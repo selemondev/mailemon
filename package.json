@@ -9,7 +9,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "templates"
   ],
   "type": "module",
   "scripts": {
@@ -21,7 +22,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "lint:dependencies": "knip && knip --production",
-    "test": "bun test",
+    "test": "bun test --conditions=dev-source",
     "test:lint-rules": "node --test \"tools/oxlint/**/*.test.ts\"",
     "check": "turbo run check-types",
     "check-types": "tsc --noEmit --emitDeclarationOnly false --project tsconfig.json",
@@ -29,7 +30,9 @@
     "release:check-pack": "bun tools/release/check-pack.ts",
     "release:audit": "bun tools/release/audit-runtime.ts",
     "prepare": "husky",
-    "update:caniemail": "bun tools/update-caniemail.ts"
+    "update:caniemail": "bun tools/update-caniemail.ts",
+    "docs": "bun --filter @mailemon/docs dev",
+    "site": "bun --filter @mailemon/site dev"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

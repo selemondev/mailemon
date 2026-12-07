@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/apps/preview/src/**",
+        "$TURBO_ROOT$/apps/preview/public/**",
+        "$TURBO_ROOT$/apps/preview/index.html",
+        "$TURBO_ROOT$/apps/preview/vite.config.ts",
+        "$TURBO_ROOT$/apps/preview/package.json"
+      ]
+    }
+  }
+}

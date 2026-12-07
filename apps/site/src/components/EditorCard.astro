@@ -1,0 +1,89 @@
+---
+interface Props {
+	file: string;
+	source: string;
+	class?: string;
+}
+
+const { file, source, class: className } = Astro.props;
+---
+
+<section class:list={["editor-card", "code-theme", className]} aria-label={`${file} source`}>
+	<header class="editor-head">
+		<span class="editor-file">{file}</span>
+	</header>
+	<div class="editor-body" data-source={source}>
+		<pre class="editor-fallback">{source}</pre>
+	</div>
+</section>
+
+<script>
+	import { syntaxHighlighting } from "@codemirror/language";
+	import { EditorState } from "@codemirror/state";
+	import { EditorView, lineNumbers } from "@codemirror/view";
+	import { highlight, svelteBlocks, theme } from "@mailemon/preview/code-style";
+	import { svelte } from "@replit/codemirror-lang-svelte";
+
+	for (const body of document.querySelectorAll<HTMLElement>(".editor-body")) {
+		const view = new EditorView({
+			state: EditorState.create({
+				doc: body.dataset.source ?? "",
+				extensions: [
+					lineNumbers(),
+					EditorState.readOnly.of(true),
+					EditorView.editable.of(false),
+					svelte(),
+					syntaxHighlighting(highlight),
+					svelteBlocks,
+					theme,
+				],
+			}),
+		});
+		body.replaceChildren(view.dom);
+	}
+</script>
+
+<style>
+	.editor-card {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		background: var(--window);
+		box-shadow: var(--shadow);
+	}
+
+	.editor-head {
+		display: flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 16px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.editor-file {
+		font-family: var(--font-mono);
+		font-size: 12px;
+	}
+
+	.editor-body {
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.editor-body :global(.cm-scroller) {
+		overflow: hidden;
+	}
+
+	.editor-fallback {
+		margin: 0;
+		padding: 12px 16px 12px 44px;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		line-height: 21px;
+		white-space: pre;
+	}
+
+</style>

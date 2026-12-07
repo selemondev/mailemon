@@ -1,0 +1,25 @@
+{
+  "name": "@mailemon/templates",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Starter emails built with mailemon: welcome, magic link, password reset, two-factor code, receipt and invoice.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "export": "mailemon export --dir emails --out out --plain-text",
+    "check": "bun scripts/check.ts",
+    "check-types": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "bun --cwd=.. test --conditions=dev-source ./templates/tests"
+  },
+  "dependencies": {
+    "mailemon": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/bun": "^1.4.4",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
+  }
+}

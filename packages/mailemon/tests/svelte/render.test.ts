@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { render } from "../../src/svelte/index.ts";
+import { render } from "../../src/index.ts";
 import Async from "../fixtures/Async.svelte";
 import Empty from "../fixtures/Empty.svelte";
 import Rows from "../fixtures/Rows.svelte";
@@ -55,7 +55,7 @@ describe("render", () => {
 	it("renders an empty template to a valid shell", async () => {
 		const { html } = await render(Empty);
 		expect(html).toMatch(
-			/^<!DOCTYPE html><html lang="en" dir="ltr" [^>]*><head>.*<\/head><body><span style="display:none"><!--\[if mso\]>.*<!\[endif\]--><\/span><\/body><\/html>$/,
+			/^<!DOCTYPE html><html lang="en" dir="ltr" [^>]*><head>.*<\/head><body style="margin:0;padding:0;"><span style="display:none"><!--\[if mso\]>.*<!\[endif\]--><\/span><\/body><\/html>$/,
 		);
 	});
 

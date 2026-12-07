@@ -1,0 +1,122 @@
+---
+import CodeCard from "./CodeCard.astro";
+import ComponentTile from "./ComponentTile.astro";
+import { welcomeHtml, welcomeSource } from "./snippets.ts";
+
+const components = [
+	"Body",
+	"Container",
+	"Section",
+	"Row",
+	"Column",
+	"Columns",
+	"Heading",
+	"Text",
+	"Font",
+	"Link",
+	"Button",
+	"Img",
+	"Spacer",
+	"Hr",
+	"Preview",
+	"CodeBlock",
+	"CodeInline",
+	"Markdown",
+	"Outlook",
+	"NotOutlook",
+	"OutlookBackground",
+	"Raw",
+	"Plaintext",
+	"NotPlaintext",
+	"WithUrl",
+] as const;
+---
+
+<section class="section" aria-labelledby="components-title">
+	<div class="section-head">
+		<h2 id="components-title">Components</h2>
+		<p>Mailemon renders Svelte components to email HTML with tables, inlined CSS and Outlook markup.</p>
+	</div>
+	<div class="scene showcase" aria-hidden="true">
+		<CodeCard class="source" tabs={["welcome.svelte"]} code={welcomeSource} lang="svelte" />
+		<CodeCard class="output" tabs={["welcome.html"]} code={welcomeHtml} lang="html" />
+	</div>
+	<div class="library">
+		{components.map((name) => <ComponentTile {name} />)}
+	</div>
+</section>
+
+<style>
+	.showcase {
+		height: 560px;
+		background: var(--noise) 0 0 / 160px 160px, var(--scene-a);
+	}
+
+	.showcase :global(.source) {
+		position: absolute;
+		top: 64px;
+		left: 56px;
+		z-index: 1;
+		width: min(520px, 42%);
+	}
+
+	.showcase :global(.output) {
+		position: absolute;
+		top: 136px;
+		bottom: -1px;
+		left: calc(42% + 24px);
+		width: 760px;
+		border-radius: 14px 14px 0 0;
+	}
+
+	.library {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 40px 24px;
+		margin-top: 32px;
+		padding: 0 56px;
+	}
+
+	@media (max-width: 1279px) {
+		.library {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 1099px) {
+		.library {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.showcase :global(.source) {
+			width: 480px;
+		}
+
+		.showcase :global(.output) {
+			left: 320px;
+		}
+	}
+
+	@media (max-width: 899px) {
+		.showcase {
+			height: 388px;
+		}
+
+		.showcase :global(.source) {
+			top: 32px;
+			right: 16px;
+			left: 16px;
+			width: auto;
+		}
+
+		.showcase :global(.output) {
+			display: none;
+		}
+
+		.library {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 24px 12px;
+			padding: 0 16px;
+		}
+	}
+</style>

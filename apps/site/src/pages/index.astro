@@ -1,0 +1,31 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "../styles/global.css";
+import ComponentsSection from "../components/ComponentsSection.astro";
+import DarkModeSection from "../components/DarkModeSection.astro";
+import EditorSection from "../components/EditorSection.astro";
+import Hero from "../components/Hero.astro";
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="mailemon builds HTML emails from Svelte components and vanilla CSS." />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0e0e0c" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Mailemon: Svelte emails for every inbox</title>
+	</head>
+	<body>
+		<main>
+			<Hero />
+			<ComponentsSection />
+			<DarkModeSection />
+			<EditorSection />
+		</main>
+	</body>
+</html>

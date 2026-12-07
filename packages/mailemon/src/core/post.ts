@@ -5,6 +5,7 @@ import { transform, transformStyleAttribute } from "lightningcss";
 import type { Rule, Selector } from "lightningcss";
 
 import { EMAIL_TARGETS } from "./css.js";
+import { HTML_ONLY } from "./outputs.js";
 import { printRules } from "./theme.js";
 import type { ClientId, Diagnostic } from "./types.js";
 
@@ -260,6 +261,15 @@ export const minifyDocument = ($: CheerioAPI): void => {
 
 const SKIPPED_IN_TEXT = new Set(["head", "style", "script", "title"]);
 
+const listMarkerOf = (item: Element): string => {
+	const list = item.parent;
+	if (list?.type !== "tag" || list.name !== "ol") return "- ";
+	const items = list.children.filter(
+		(child): child is Element => child.type === "tag" && child.name === "li",
+	);
+	return `${items.indexOf(item) + 1}. `;
+};
+
 const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 	if (node.type === "text") {
 		parts.push(node.data.replace(HTML_WHITESPACE, " "));
@@ -269,12 +279,14 @@ const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 	const element: Element = node;
 	if (SKIPPED_IN_TEXT.has(element.name)) return;
 	if (element.attribs["data-skip-in-text"] !== undefined) return;
+	if (element.attribs[HTML_ONLY] !== undefined) return;
 	if (element.name === "br") {
 		parts.push("\n");
 		return;
 	}
 	const block = BLOCK_TAGS.has(element.name) || element.name === "td";
 	if (block) parts.push("\n");
+	if (element.name === "li") parts.push(listMarkerOf(element));
 	for (const child of element.children) textOf(child, $, parts);
 	if (element.name === "a") {
 		const href = element.attribs.href ?? "";
