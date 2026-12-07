@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig(({ mode }) => ({
 	plugins: [svelte()],
-	base: mode === "demo" ? "/playground/" : "/",
+	base: mode === "demo" ? "/playground/" : "./",
 	build: {
 		outDir: fileURLToPath(
 			new URL(
