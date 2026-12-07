@@ -52,15 +52,47 @@ export const sampleRequest: SignInRequest = {
 export const subtotalOf = (items: readonly LineItem[]): number =>
 	items.reduce((sum, item) => sum + item.quantity * item.unitAmount, 0);
 
+interface MoneyFormat {
+	format: Intl.NumberFormat;
+	minorUnits: number;
+}
+
+const moneyFormats = new Map<string, MoneyFormat>();
+
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+const moneyFormatOf = (currency: string, locale: string): MoneyFormat => {
+	const key = `${locale}\n${currency}`;
+	const cached = moneyFormats.get(key);
+	if (cached !== undefined) return cached;
+	const format = new Intl.NumberFormat(locale, { style: "currency", currency });
+	const money = {
+		format,
+		minorUnits: 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2),
+	};
+	moneyFormats.set(key, money);
+	return money;
+};
+
+const dateFormatOf = (
+	locale: string,
+	options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat => {
+	const key = `${locale}\n${JSON.stringify(options)}`;
+	const cached = dateFormats.get(key);
+	if (cached !== undefined) return cached;
+	const format = new Intl.DateTimeFormat(locale, options);
+	dateFormats.set(key, format);
+	return format;
+};
+
 export const formatMoney = (
 	amount: number,
 	currency: string,
 	locale: string,
 ): string => {
-	const format = new Intl.NumberFormat(locale, { style: "currency", currency });
-	return format.format(
-		amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2),
-	);
+	const { format, minorUnits } = moneyFormatOf(currency, locale);
+	return format.format(amount / minorUnits);
 };
 
 export const formatDate = (
@@ -68,16 +100,14 @@ export const formatDate = (
 	locale: string,
 	timeZone: string,
 ): string =>
-	new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone }).format(
-		new Date(iso),
-	);
+	dateFormatOf(locale, { dateStyle: "long", timeZone }).format(new Date(iso));
 
 export const formatDateTime = (
 	iso: string,
 	locale: string,
 	timeZone: string,
 ): string =>
-	new Intl.DateTimeFormat(locale, {
+	dateFormatOf(locale, {
 		year: "numeric",
 		month: "long",
 		day: "numeric",
