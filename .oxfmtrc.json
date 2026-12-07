@@ -11,6 +11,7 @@
     "**/.turbo/**",
     "**/.cache/**",
     "tools/oxlint/anti-slop/**",
+    "apps/site/public/playground/**",
     "**/node_modules/**"
   ],
   "overrides": [

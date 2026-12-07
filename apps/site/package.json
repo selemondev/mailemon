@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview --port 4321",
     "check-types": "astro check",
-    "emails": "bun run --cwd ../../templates export && bun scripts/emails.ts"
+    "emails": "bun run --cwd ../../templates export && bun scripts/emails.ts",
+    "playground": "bun run --cwd ../preview build:demo && bun --conditions=dev-source scripts/playground.ts"
   },
   "dependencies": {
     "@codemirror/language": "^6.13.1",
@@ -22,6 +23,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@jridgewell/trace-mapping": "^0.3.31",
+    "svelte": "^5.60.2",
+    "svelte2tsx": "^0.7.64",
     "typescript": "^6.0.3"
   }
 }

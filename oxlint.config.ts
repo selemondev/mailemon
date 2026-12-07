@@ -9,6 +9,7 @@ export default defineConfig({
 		"**/.turbo/**",
 		"**/.cache/**",
 		"tools/oxlint/anti-slop/**",
+		"apps/site/public/playground/**",
 	],
 	jsPlugins: [
 		{ name: "anti-slop", specifier: "./tools/oxlint/anti-slop/index.ts" },
