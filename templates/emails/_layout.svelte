@@ -30,7 +30,7 @@
 	<Section padding="32px 12px">
 		<Container padding="48px 44px" class="card">
 			{#if brand.logo === undefined}
-				<Text class="mark">{brand.name.slice(0, 1)}</Text>
+				<Text class="wordmark">{brand.name}</Text>
 			{:else}
 				<Img
 					src={brand.logo.src}

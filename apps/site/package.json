@@ -10,8 +10,14 @@
     "emails": "bun run --cwd ../../templates export && bun scripts/emails.ts"
   },
   "dependencies": {
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
+    "@mailemon/preview": "workspace:*",
+    "@replit/codemirror-lang-svelte": "^6.0.0",
     "astro": "^7.4.14"
   },
   "devDependencies": {
