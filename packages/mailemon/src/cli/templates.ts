@@ -7,6 +7,7 @@ import type { Component, ComponentProps } from "svelte";
 import { createServer } from "vite";
 import type { ViteDevServer } from "vite";
 
+import { compileTemplates } from "../compiler/annotate.js";
 import type { RenderOptions, RenderResult } from "../core/types.js";
 import type { render } from "../svelte/render.js";
 import { folderPattern, injectCss } from "../vite/inject.js";
@@ -138,6 +139,7 @@ export const openTemplateFolder = async (
 		ssr: { external: ["svelte"], optimizeDeps: { noDiscovery: true } },
 		plugins: [
 			injectCss(() => folderPattern(dir)),
+			compileTemplates(),
 			svelte({
 				configFile: false,
 				compilerOptions: { dev: false, experimental: { async: true } },

@@ -9,6 +9,7 @@
 		"duplicates": "off",
 		"files": "off",
 	},
+	"ignore": ["benchmarks/**"],
 	"workspaces": {
 		"apps/docs": {
 			"ignoreDependencies": [

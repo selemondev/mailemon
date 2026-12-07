@@ -65,6 +65,14 @@
       "types": "./dist/check/index.d.ts",
       "default": "./dist/check/index.js"
     },
+    "./internal/server": {
+      "dev-source": {
+        "types": "./src/svelte/recording.ts",
+        "default": "./src/svelte/recording.ts"
+      },
+      "types": "./dist/svelte/recording.d.ts",
+      "default": "./dist/svelte/recording.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

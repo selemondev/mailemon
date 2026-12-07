@@ -1,25 +1,24 @@
-import type { Component, ComponentProps } from "svelte";
+import type { ComponentProps } from "svelte";
 import { render as renderComponent } from "svelte/server";
 
 import { renderDocument } from "../core/render-document.js";
 import type { RenderOptions, RenderResult } from "../core/types.js";
 import { highlightCodeBlocks } from "./code-blocks.js";
+import { canCompile, renderCompiled } from "./compiled.js";
+import type { EmailComponent } from "./compiled.js";
 import { DOCUMENT_KEY } from "./document.js";
 import type { DocumentSettings } from "./document.js";
-
-type EmailComponent = Component<any>;
 
 export interface SvelteRenderOptions<Props> extends RenderOptions {
 	/** Props passed to the email component. */
 	props?: Props;
 }
 
-export const render = async <Comp extends EmailComponent>(
-	component: Comp,
-	options: SvelteRenderOptions<ComponentProps<Comp>> = {},
+const renderRuntime = async (
+	email: EmailComponent,
+	props: ComponentProps<EmailComponent> | undefined,
+	renderOptions: RenderOptions,
 ): Promise<RenderResult> => {
-	const { props, ...renderOptions } = options;
-	const email: EmailComponent = component;
 	const context = new Map<symbol, DocumentSettings>([
 		[
 			DOCUMENT_KEY,
@@ -31,4 +30,16 @@ export const render = async <Comp extends EmailComponent>(
 	const head =
 		code.css === "" ? output.head : `${output.head}<style>${code.css}</style>`;
 	return renderDocument({ head, body: code.body }, renderOptions);
+};
+
+export const render = async <Comp extends EmailComponent>(
+	component: Comp,
+	options: SvelteRenderOptions<ComponentProps<Comp>> = {},
+): Promise<RenderResult> => {
+	const { props, ...renderOptions } = options;
+	const componentProps: ComponentProps<EmailComponent> | undefined = props;
+	const compiled = canCompile(renderOptions)
+		? await renderCompiled(component, componentProps, renderOptions)
+		: null;
+	return compiled ?? renderRuntime(component, componentProps, renderOptions);
 };
