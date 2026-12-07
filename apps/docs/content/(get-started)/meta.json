@@ -1,0 +1,6 @@
+{
+  "title": "Get started",
+  "description": "Install Mailemon and build a first email",
+  "root": true,
+  "pages": ["index", "tutorials", "guides"]
+}

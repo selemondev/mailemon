@@ -1,0 +1,93 @@
+:root {
+	color-scheme: light dark;
+
+	--leaf-deep: #0b6e5c;
+	--leaf: #2ebe4e;
+	--leaf-light: #6ee04a;
+	--leaf-pale: #b2f05a;
+	--lemon: #ffe443;
+	--lemon-deep: #ffc21c;
+	--citrus: #e8780e;
+	--pip: #2b1b04;
+	--envelope: #f6f8fb;
+	--envelope-line: #e3e6ec;
+
+	--page: light-dark(#ffffff, #0d100e);
+	--panel: light-dark(var(--envelope), #141917);
+	--raised: light-dark(#ffffff, #1b211e);
+	--line: light-dark(rgb(27 36 52 / 0.09), rgb(220 240 228 / 0.09));
+	--line-strong: light-dark(rgb(27 36 52 / 0.16), rgb(220 240 228 / 0.16));
+	--control: light-dark(#eef1f5, #1f2622);
+	--control-hover: light-dark(var(--envelope-line), #28302c);
+
+	--ink: light-dark(var(--pip), #eef1ec);
+	--ink-2: light-dark(#6b6458, #a3aca6);
+	--ink-3: light-dark(#9a9387, #78817b);
+
+	--accent: light-dark(var(--leaf-deep), var(--leaf));
+	--accent-hover: light-dark(#095c4d, var(--leaf-light));
+	--accent-ink: light-dark(#ffffff, #06240f);
+	--accent-soft: light-dark(rgb(46 190 78 / 0.12), rgb(46 190 78 / 0.16));
+	--focus: var(--accent);
+
+	--primary: var(--accent);
+	--primary-ink: var(--accent-ink);
+	--primary-hover: var(--accent-hover);
+
+	--highlight: var(--lemon);
+	--highlight-deep: var(--lemon-deep);
+	--highlight-ink: var(--pip);
+
+	--positive: var(--accent);
+	--warning: light-dark(#a85a0a, var(--citrus));
+	--warning-soft: light-dark(rgb(232 120 14 / 0.1), rgb(232 120 14 / 0.14));
+	--error: light-dark(#c0292b, #f07a7c);
+	--error-soft: light-dark(rgb(192 41 43 / 0.08), rgb(240 122 124 / 0.1));
+
+	--code-surface: light-dark(#fbfcfd, #111512);
+	--code-text: var(--ink);
+	--code-comment: var(--ink-3);
+	--code-punctuation: var(--ink-2);
+	--code-keyword: light-dark(#b4452f, #f0937e);
+	--code-tag: light-dark(#2f5fb4, #95b3f3);
+	--code-attribute: light-dark(#8a6a12, #e3c46c);
+	--code-string: light-dark(#3a7a36, #9fd192);
+	--code-number: light-dark(#8b4dbf, #c9a2f0);
+	--code-component: light-dark(var(--leaf-deep), #5fd0bd);
+
+	--scene-a: linear-gradient(
+		160deg,
+		light-dark(#f6eda4, #4a4420) 0%,
+		light-dark(#dfe8b4, #2c3d2c) 40%,
+		light-dark(#b8d6d2, #1b3338) 100%
+	);
+	--scene-b: linear-gradient(
+		200deg,
+		light-dark(#f5dfa6, #4a3a1e) 0%,
+		light-dark(#f1c6a4, #45291f) 50%,
+		light-dark(#d9b4c8, #3a2238) 100%
+	);
+
+	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+	--ease: cubic-bezier(0.2, 0, 0, 1);
+	--radius-panel: 20px;
+	--shadow:
+		0 1px 2px light-dark(rgb(20 24 22 / 0.04), rgb(0 0 0 / 0.3)),
+		0 24px 56px -16px light-dark(rgb(20 24 22 / 0.16), rgb(0 0 0 / 0.6));
+}
+
+:root.light,
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root.dark,
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+::selection {
+	background: var(--highlight);
+	color: var(--highlight-ink);
+}

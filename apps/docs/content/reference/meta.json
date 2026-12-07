@@ -1,0 +1,6 @@
+{
+  "title": "Reference",
+  "description": "APIs, the CLI and CSS tokens",
+  "root": true,
+  "pages": ["render-api", "vite-plugin", "cli", "check-api", "css-tokens"]
+}

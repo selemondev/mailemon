@@ -7,5 +7,9 @@ export default defineConfig({
 	environments: {
 		rsc: { resolve: { external: ["@takumi-rs/core"] } },
 	},
-	plugins: [press(), fumadocsMdx(), tailwindcss()],
+	plugins: [
+		press({ components: "./src/mdx-components.tsx" }),
+		fumadocsMdx(),
+		tailwindcss(),
+	],
 });

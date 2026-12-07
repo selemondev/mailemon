@@ -1,5 +1,6 @@
 ---
 import { Code } from "astro:components";
+import { codeTheme } from "@mailemon/theme/code-theme";
 import type { ComponentProps } from "astro/types";
 
 interface Props {
@@ -16,7 +17,7 @@ const { tabs, code, lang, class: className } = Astro.props;
 	<div class="tabs">
 		{tabs.map((tab, index) => <span class:list={["tab", { active: index === 0 }]}>{tab}</span>)}
 	</div>
-	<Code {code} {lang} themes={{ light: "github-light", dark: "github-dark-dimmed" }} />
+	<Code {code} {lang} theme={codeTheme} />
 </div>
 
 <style>
@@ -60,12 +61,5 @@ const { tabs, code, lang, class: className } = Astro.props;
 		font-size: 12.5px;
 		font-variant-ligatures: none;
 		line-height: 22px;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.card :global(pre.astro-code),
-		.card :global(pre.astro-code span) {
-			color: var(--shiki-dark) !important;
-		}
 	}
 </style>
