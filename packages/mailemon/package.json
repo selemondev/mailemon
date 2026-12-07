@@ -85,6 +85,7 @@
     "entities": "^9.0.0",
     "juice": "^12.2.8",
     "lightningcss": "^1.33.0",
+    "marked": "^18.4.0",
     "shiki": "^4.6.0"
   },
   "devDependencies": {

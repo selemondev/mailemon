@@ -5,6 +5,7 @@ import juice from "juice";
 import { lowerStylesheet } from "./css.js";
 import { removeHydrationMarkers } from "./markers.js";
 import { writeConditionalComments } from "./outlook.js";
+import { separateOutputs } from "./outputs.js";
 import {
 	minifyDocument,
 	normalizeAttributes,
@@ -23,6 +24,7 @@ import type {
 	RenderOptions,
 	RenderResult,
 } from "./types.js";
+import { rewriteUrls } from "./urls.js";
 
 const JUICE_OPTIONS = {
 	removeStyleTags: true,
@@ -86,6 +88,7 @@ export const renderDocument = (
 		xml: { xmlMode: false, decodeEntities: false, emptyAttrs: true },
 	});
 	removeHydrationMarkers($);
+	rewriteUrls($);
 
 	const theme = applyTheme(takeStyles($), mode);
 	diagnostics.push(...theme.diagnostics);
@@ -118,6 +121,7 @@ export const renderDocument = (
 	if (options.minify === true) minifyDocument($);
 
 	const text = options.plainText === true ? plainTextOf($) : null;
+	separateOutputs($);
 	const html = `${DOCTYPE}${$.html()}`;
 	const bytes = encoder.encode(html).length;
 	const styleChars = blocks.reduce((total, block) => total + block.length, 0);
