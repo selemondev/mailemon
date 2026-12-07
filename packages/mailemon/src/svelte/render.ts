@@ -4,7 +4,7 @@ import { render as renderComponent } from "svelte/server";
 import { renderDocument } from "../core/render-document.js";
 import type { RenderOptions, RenderResult } from "../core/types.js";
 import { highlightCodeBlocks } from "./code-blocks.js";
-import { canCompile, holesOf, renderCompiled } from "./compiled.js";
+import { canCompile, slotsOf, renderCompiled } from "./compiled.js";
 import type { EmailComponent } from "./compiled.js";
 import { DOCUMENT_KEY } from "./document.js";
 import type { DocumentSettings } from "./document.js";
@@ -37,20 +37,21 @@ export const render = async <Comp extends EmailComponent>(
 	options: SvelteRenderOptions<ComponentProps<Comp>> = {},
 ): Promise<RenderResult> => {
 	const { props, ...renderOptions } = options;
-	const values: ComponentProps<EmailComponent> | undefined = props;
-	const holes = canCompile(renderOptions) ? holesOf(component) : null;
-	if (holes !== null) {
-		const compiled = await renderCompiled(
+	const componentProps: ComponentProps<EmailComponent> | undefined = props;
+	const slots = canCompile(renderOptions) ? slotsOf(component) : null;
+	if (slots !== null) {
+		const compiledResult = await renderCompiled(
 			component,
-			holes,
+			slots,
 			renderOptions,
 			(name) => {
-				const value = values?.[name];
-				return value === undefined ? undefined : String(value ?? "");
+				const value = componentProps?.[name];
+				return value === undefined || value === null ? value : String(value);
 			},
-			(sample) => renderRuntime(component, sample, renderOptions),
+			(placeholderProps) =>
+				renderRuntime(component, placeholderProps, renderOptions),
 		);
-		if (compiled !== null) return compiled;
+		if (compiledResult !== null) return compiledResult;
 	}
-	return renderRuntime(component, values, renderOptions);
+	return renderRuntime(component, componentProps, renderOptions);
 };

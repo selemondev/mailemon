@@ -1,20 +1,37 @@
 import { parse } from "svelte/compiler";
 import type { AST } from "svelte/compiler";
 
-type HoleFallback = string | number | boolean | null | undefined;
+type PropDefault = string | number | boolean | null | undefined;
 
-export interface TemplateHole {
+export interface TemplateSlot {
 	name: string;
-	fallback: HoleFallback;
+	defaultValue: PropDefault;
+	usedInAttribute: boolean;
 }
 
 type Program = AST.Script["content"];
 type Expression = AST.ExpressionTag["expression"];
 type FragmentNode = AST.Fragment["nodes"][number];
 
-const LIBRARY = "mailemon";
+const LIBRARY_PACKAGE = "mailemon";
 
-const TEXT_CHANGING_COMPONENTS = new Set([
+const ELEMENT_ATTRIBUTES = new Set([
+	"href",
+	"src",
+	"alt",
+	"title",
+	"target",
+	"rel",
+	"name",
+]);
+
+const COMPONENT_ATTRIBUTES = new Map([
+	["Button", new Set(["href"])],
+	["Link", new Set(["href"])],
+	["Img", new Set(["src", "alt"])],
+]);
+
+const TEXT_TRANSFORMING_COMPONENTS = new Set([
 	"Markdown",
 	"Raw",
 	"CodeBlock",
@@ -26,7 +43,7 @@ const TYPE_ONLY_STATEMENTS = new Set([
 	"TSTypeAliasDeclaration",
 ]);
 
-class Ineligible extends Error {}
+class NotCompilable extends Error {}
 
 const isStaticValue = (value: AST.Attribute["value"]): boolean => {
 	if (value === true) return true;
@@ -34,12 +51,12 @@ const isStaticValue = (value: AST.Attribute["value"]): boolean => {
 	return value.expression.type === "Literal";
 };
 
-const literalOf = (node: Expression): HoleFallback => {
+const literalValueOf = (node: Expression): PropDefault => {
 	if (node.type === "Literal" && !("regex" in node) && !("bigint" in node))
 		return node.value;
 	if (node.type === "TemplateLiteral" && node.expressions.length === 0)
 		return node.quasis[0]?.value.cooked ?? "";
-	throw new Ineligible();
+	throw new NotCompilable();
 };
 
 const isPropsCall = (node: Expression | null | undefined): boolean =>
@@ -48,15 +65,15 @@ const isPropsCall = (node: Expression | null | undefined): boolean =>
 	node.callee.name === "$props" &&
 	node.arguments.length === 0;
 
-const propsOf = (
+const declaredProps = (
 	program: Program | undefined,
 	components: Set<string>,
-): Map<string, TemplateHole> => {
-	const holes = new Map<string, TemplateHole>();
+): Map<string, TemplateSlot> => {
+	const props = new Map<string, TemplateSlot>();
 	let declared = false;
 	for (const statement of program?.body ?? []) {
 		if (statement.type === "ImportDeclaration") {
-			if (statement.source.value !== LIBRARY) continue;
+			if (statement.source.value !== LIBRARY_PACKAGE) continue;
 			for (const specifier of statement.specifiers) {
 				if (specifier.type === "ImportSpecifier")
 					components.add(specifier.local.name);
@@ -65,7 +82,7 @@ const propsOf = (
 		}
 		if (TYPE_ONLY_STATEMENTS.has(statement.type)) continue;
 		if (statement.type !== "VariableDeclaration" || declared)
-			throw new Ineligible();
+			throw new NotCompilable();
 		const [declaration] = statement.declarations;
 		if (
 			statement.declarations.length !== 1 ||
@@ -73,7 +90,7 @@ const propsOf = (
 			!isPropsCall(declaration.init) ||
 			declaration.id.type !== "ObjectPattern"
 		)
-			throw new Ineligible();
+			throw new NotCompilable();
 		declared = true;
 		for (const property of declaration.id.properties) {
 			if (
@@ -81,11 +98,15 @@ const propsOf = (
 				property.computed ||
 				property.key.type !== "Identifier"
 			)
-				throw new Ineligible();
+				throw new NotCompilable();
 			const name = property.key.name;
 			const { value } = property;
 			if (value.type === "Identifier" && value.name === name) {
-				holes.set(name, { name, fallback: undefined });
+				props.set(name, {
+					name,
+					defaultValue: undefined,
+					usedInAttribute: false,
+				});
 				continue;
 			}
 			if (
@@ -93,23 +114,68 @@ const propsOf = (
 				value.left.type !== "Identifier" ||
 				value.left.name !== name
 			)
-				throw new Ineligible();
-			holes.set(name, { name, fallback: literalOf(value.right) });
+				throw new NotCompilable();
+			props.set(name, {
+				name,
+				defaultValue: literalValueOf(value.right),
+				usedInAttribute: false,
+			});
 		}
 	}
-	return holes;
+	return props;
 };
 
-interface Scope {
-	props: Map<string, TemplateHole>;
+interface AnalysisState {
+	props: Map<string, TemplateSlot>;
 	components: Set<string>;
-	used: Set<string>;
+	referencedProps: Set<string>;
+	attributeProps: Set<string>;
 }
 
-const walk = (
+type AttributeOwner =
+	| AST.RegularElement
+	| AST.TitleElement
+	| AST.SvelteHead
+	| AST.Component;
+
+const acceptsDynamicValue = (
+	attributeOwner: AttributeOwner,
+	name: string,
+): boolean =>
+	attributeOwner.type === "Component"
+		? (COMPONENT_ATTRIBUTES.get(attributeOwner.name)?.has(name) ?? false)
+		: attributeOwner.type === "RegularElement" &&
+			(ELEMENT_ATTRIBUTES.has(name) || name.startsWith("aria-"));
+
+const analyzeAttribute = (
+	attributeOwner: AttributeOwner,
+	attribute: AST.Attribute,
+	state: AnalysisState,
+): void => {
+	if (isStaticValue(attribute.value)) return;
+	if (
+		attribute.value === true ||
+		!acceptsDynamicValue(attributeOwner, attribute.name)
+	)
+		throw new NotCompilable();
+	const valueParts = Array.isArray(attribute.value)
+		? attribute.value
+		: [attribute.value];
+	for (const valuePart of valueParts) {
+		if (valuePart.type === "Text") continue;
+		const { expression } = valuePart;
+		if (expression.type === "Literal") continue;
+		if (expression.type !== "Identifier" || !state.props.has(expression.name))
+			throw new NotCompilable();
+		state.referencedProps.add(expression.name);
+		state.attributeProps.add(expression.name);
+	}
+};
+
+const analyzeNodes = (
 	nodes: FragmentNode[],
-	scope: Scope,
-	changesText: boolean,
+	state: AnalysisState,
+	insideTextTransform: boolean,
 ): void => {
 	for (const node of nodes) {
 		switch (node.type) {
@@ -120,49 +186,57 @@ const walk = (
 				const { expression } = node;
 				if (expression.type === "Literal") continue;
 				if (
-					changesText ||
+					insideTextTransform ||
 					expression.type !== "Identifier" ||
-					!scope.props.has(expression.name)
+					!state.props.has(expression.name)
 				)
-					throw new Ineligible();
-				scope.used.add(expression.name);
+					throw new NotCompilable();
+				state.referencedProps.add(expression.name);
 				continue;
 			}
 			case "RegularElement":
 			case "TitleElement":
 			case "SvelteHead":
 			case "Component": {
-				if (node.type === "Component" && !scope.components.has(node.name))
-					throw new Ineligible();
+				if (node.type === "Component" && !state.components.has(node.name))
+					throw new NotCompilable();
 				for (const attribute of node.attributes) {
-					if (attribute.type !== "Attribute" || !isStaticValue(attribute.value))
-						throw new Ineligible();
+					if (attribute.type !== "Attribute") throw new NotCompilable();
+					analyzeAttribute(node, attribute, state);
 				}
-				walk(
+				analyzeNodes(
 					node.fragment.nodes,
-					scope,
-					changesText ||
+					state,
+					insideTextTransform ||
 						(node.type === "Component" &&
-							TEXT_CHANGING_COMPONENTS.has(node.name)),
+							TEXT_TRANSFORMING_COMPONENTS.has(node.name)),
 				);
 				continue;
 			}
 			default:
-				throw new Ineligible();
+				throw new NotCompilable();
 		}
 	}
 };
 
-export const analyzeTemplate = (source: string): TemplateHole[] | null => {
+export const analyzeTemplate = (source: string): TemplateSlot[] | null => {
 	try {
 		const ast = parse(source, { modern: true });
 		const components = new Set<string>();
-		const props = propsOf(ast.instance?.content, components);
-		const scope: Scope = { props, components, used: new Set() };
-		walk(ast.fragment.nodes, scope, false);
-		return [...scope.used].map((name) => props.get(name)!);
+		const props = declaredProps(ast.instance?.content, components);
+		const state: AnalysisState = {
+			props,
+			components,
+			referencedProps: new Set(),
+			attributeProps: new Set(),
+		};
+		analyzeNodes(ast.fragment.nodes, state, false);
+		return [...state.referencedProps].map((name) => ({
+			...props.get(name)!,
+			usedInAttribute: state.attributeProps.has(name),
+		}));
 	} catch (error) {
-		if (error instanceof Ineligible) return null;
+		if (error instanceof NotCompilable) return null;
 		throw error;
 	}
 };

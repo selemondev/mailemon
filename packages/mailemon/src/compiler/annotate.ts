@@ -15,9 +15,9 @@ export const annotateComponent = (
 ): string => {
 	const name = DEFAULT_EXPORT.exec(code)?.[1];
 	if (name === undefined) return code;
-	const holes = analyzeTemplate(source);
-	if (holes === null) return code;
-	return `${code}\nimport { registerTemplate as $$registerTemplate } from ${JSON.stringify(library)};\n$$registerTemplate(${name}, ${JSON.stringify(holes)});\n`;
+	const slots = analyzeTemplate(source);
+	if (slots === null) return code;
+	return `${code}\nimport { registerTemplate as $$registerTemplate } from ${JSON.stringify(library)};\n$$registerTemplate(${name}, ${JSON.stringify(slots)});\n`;
 };
 
 export const compileTemplates = (include: () => RegExp): Plugin => ({
