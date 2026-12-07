@@ -27,6 +27,7 @@
 		"Body",
 		"Button",
 		"CodeBlock",
+		"CodeInline",
 		"Column",
 		"Columns",
 		"Container",
@@ -35,15 +36,19 @@
 		"Hr",
 		"Img",
 		"Link",
+		"Markdown",
 		"NotOutlook",
+		"NotPlaintext",
 		"Outlook",
 		"OutlookBackground",
+		"Plaintext",
 		"Preview",
 		"Raw",
 		"Row",
 		"Section",
 		"Spacer",
 		"Text",
+		"WithUrl",
 	];
 
 	let host: HTMLDivElement;

@@ -166,6 +166,30 @@ const { name } = Astro.props;
 				)
 			}
 			{
+				name === "CodeInline" && (
+					<>
+						<line class="gray" x1="92" y1="90" x2="188" y2="90" />
+						<line class="gray" x1="92" y1="104" x2="112" y2="104" />
+						<rect class="accent-box" x="117" y="97" width="42" height="14" rx="3" />
+						<line class="accent-line thick grow" x1="124" y1="104" x2="152" y2="104" />
+						<line class="gray" x1="164" y1="104" x2="188" y2="104" />
+						<line class="gray" x1="92" y1="118" x2="172" y2="118" />
+					</>
+				)
+			}
+			{
+				name === "Markdown" && (
+					<>
+						<text class="accent-code reveal" x="92" y="94"># Changelog</text>
+						<circle class="accent-fill pop" cx="96" cy="110" r="2.5" />
+						<line class="gray" x1="104" y1="110" x2="176" y2="110" />
+						<circle class="accent-fill pop" cx="96" cy="122" r="2.5" />
+						<line class="gray" x1="104" y1="122" x2="160" y2="122" />
+						<text class="accent-code reveal" x="92" y="142">**bold** [link]</text>
+					</>
+				)
+			}
+			{
 				name === "Font" && (
 					<text class="accent-serif fillin" x="140" y="122" text-anchor="middle">
 						Aa
@@ -217,6 +241,37 @@ const { name } = Astro.props;
 						<text class="accent-code reveal" x="94" y="110">Hi {"{{ name }}"},</text>
 						<line class="gray" x1="94" y1="124" x2="176" y2="124" />
 						<line class="gray" x1="94" y1="134" x2="160" y2="134" />
+					</>
+				)
+			}
+			{
+				name === "Plaintext" && (
+					<>
+						<text class="accent-code reveal" x="92" y="94">email.txt</text>
+						<line class="accent-line thick grow" x1="92" y1="108" x2="180" y2="108" />
+						<line class="accent-line thick grow" x1="92" y1="118" x2="164" y2="118" />
+						<line class="accent-line thick grow" x1="92" y1="128" x2="172" y2="128" />
+					</>
+				)
+			}
+			{
+				name === "NotPlaintext" && (
+					<>
+						<line class="gray" x1="94" y1="90" x2="186" y2="90" />
+						<rect class="dash" x="88" y="98" width="104" height="34" rx="3" />
+						<text class="accent-code reveal" x="96" y="119">HTML only</text>
+						<line class="gray" x1="94" y1="142" x2="170" y2="142" />
+					</>
+				)
+			}
+			{
+				name === "WithUrl" && (
+					<>
+						<line class="gray" x1="92" y1="90" x2="188" y2="90" />
+						<line class="accent-line thick grow" x1="92" y1="104" x2="140" y2="104" />
+						<line class="accent-line grow" x1="92" y1="108" x2="140" y2="108" />
+						<text class="accent-code reveal" x="92" y="126">?utm_source=email</text>
+						<line class="gray" x1="92" y1="140" x2="168" y2="140" />
 					</>
 				)
 			}
