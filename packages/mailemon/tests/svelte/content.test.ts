@@ -1,4 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { readdir } from "node:fs/promises";
+
+import { compile } from "svelte/compiler";
 
 import { render } from "../../src/index.ts";
 import ContentCode from "../fixtures/ContentCode.svelte";
@@ -209,6 +212,19 @@ describe("Raw", () => {
 });
 
 describe("CodeBlock", () => {
+	it("compiles every library component without the experimental async option", async () => {
+		const folder = new URL("../../src/svelte/", import.meta.url);
+		const files = (await readdir(folder)).filter((file) =>
+			file.endsWith(".svelte"),
+		);
+		for (const file of files) {
+			const source = await Bun.file(new URL(file, folder)).text();
+			expect(() =>
+				compile(source, { filename: file, generate: "server" }),
+			).not.toThrow();
+		}
+	});
+
 	it("inlines light token colours, writes dark and Outlook.com rules, and keeps whitespace", async () => {
 		const { html, diagnostics } = await render(ContentCode, {
 			props: { code: "const a = 'x';\n\tif (a) {}" },

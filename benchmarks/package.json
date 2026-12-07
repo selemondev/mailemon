@@ -1,0 +1,11 @@
+{
+  "name": "@mailemon/benchmarks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@maizzle/framework": "6.4.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-email": "6.11.19"
+  }
+}

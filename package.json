@@ -24,6 +24,7 @@
     "lint:dependencies": "knip && knip --production",
     "test": "bun test --conditions=dev-source",
     "test:lint-rules": "node --test \"tools/oxlint/**/*.test.ts\"",
+    "bench": "bun benchmarks/run.ts",
     "check": "turbo run check-types",
     "check-types": "tsc --noEmit --emitDeclarationOnly false --project tsconfig.json",
     "release:check-manifests": "bun tools/release/check-package-manifests.ts",

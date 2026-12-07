@@ -1,0 +1,264 @@
+---
+import { providers } from "./providers.ts";
+
+const half = Math.ceil(providers.length / 2);
+const sides = [
+	{ side: "left", items: providers.slice(0, half) },
+	{ side: "right", items: providers.slice(half) },
+] as const;
+---
+
+<section class="section" aria-labelledby="deploy-title">
+	<div class="section-head">
+		<h2 id="deploy-title">Send with any platform</h2>
+		<p>Mailemon compiles your emails to pure HTML, so you can use any email service provider.</p>
+	</div>
+	<div class="scene hub" data-hub>
+		<svg class="wires" aria-hidden="true" data-wires></svg>
+		{
+			sides.map(({ side, items }) => (
+				<ul class:list={["providers", side]} aria-label="Email service providers">
+					{items.map((provider) => (
+						<li data-node={side}>
+							{provider.icon !== null && (
+								<svg viewBox={provider.icon.viewBox} width="20" height="20" aria-hidden="true">
+									{provider.icon.paths.map((path) => (
+										<path d={path} />
+									))}
+								</svg>
+							)}
+							<span>{provider.name}</span>
+						</li>
+					))}
+				</ul>
+			))
+		}
+		<figure class="email" data-email>
+			<div class="frame">
+				<img
+					src="/dark/welcome-light.png"
+					alt="The welcome email rendered by Mailemon"
+					width="600"
+					height="802"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+			<figcaption>
+				<span>welcome.html</span>
+				<span>welcome.txt</span>
+			</figcaption>
+		</figure>
+	</div>
+</section>
+
+<script>
+	const SVG = "http://www.w3.org/2000/svg";
+
+	for (const hub of document.querySelectorAll<HTMLElement>("[data-hub]")) {
+		const wires = hub.querySelector<SVGSVGElement>("[data-wires]")!;
+		const email = hub.querySelector<HTMLElement>("[data-email] .frame")!;
+		const nodes = [...hub.querySelectorAll<HTMLElement>("[data-node]")];
+
+		const draw = () => {
+			const box = hub.getBoundingClientRect();
+			const card = email.getBoundingClientRect();
+			wires.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+			wires.replaceChildren(
+				...nodes.map((node) => {
+					const rect = node.getBoundingClientRect();
+					const left = node.dataset.node === "left";
+					const startX = (left ? rect.right : rect.left) - box.left;
+					const startY = rect.top + rect.height / 2 - box.top;
+					const endX = (left ? card.left : card.right) - box.left;
+					const endY = card.top + card.height / 2 - box.top;
+					const bend = (endX - startX) / 2;
+					const path = document.createElementNS(SVG, "path");
+					path.setAttribute("d", `M${startX} ${startY}C${startX + bend} ${startY} ${endX - bend} ${endY} ${endX} ${endY}`);
+					path.setAttribute("pathLength", "1");
+					return path;
+				}),
+			);
+		};
+
+		new ResizeObserver(draw).observe(hub);
+		new IntersectionObserver(
+			(entries, observer) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				hub.classList.add("drawn");
+				observer.disconnect();
+			},
+			{ threshold: 0.4 },
+		).observe(hub);
+	}
+</script>
+
+<style>
+	.hub {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr);
+		align-items: center;
+		gap: 0 96px;
+		padding: 64px 48px;
+		background: var(--noise) 0 0 / 160px 160px, var(--scene-a);
+	}
+
+	.wires {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	.wires :global(path) {
+		fill: none;
+		stroke: var(--ink);
+		stroke-opacity: 0.22;
+		stroke-width: 1;
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		transition: stroke-dashoffset 900ms var(--ease);
+	}
+
+	.hub:global(.drawn) .wires :global(path) {
+		stroke-dashoffset: 0;
+	}
+
+	.providers {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.left {
+		grid-column: 1;
+		grid-row: 1;
+		align-items: flex-end;
+	}
+
+	.right {
+		grid-column: 3;
+		grid-row: 1;
+		align-items: flex-start;
+	}
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 40px;
+		padding: 0 16px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: var(--window);
+		box-shadow: 0 1px 2px rgb(20 20 24 / 0.04);
+		color: var(--ink-2);
+		font-size: 14px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	li svg {
+		flex-shrink: 0;
+		fill: currentColor;
+	}
+
+	.email {
+		position: relative;
+		grid-column: 2;
+		grid-row: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		margin: 0;
+	}
+
+	.frame {
+		height: 400px;
+		overflow: hidden;
+		border-radius: 14px;
+		box-shadow: var(--shadow);
+	}
+
+	.frame img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	figcaption {
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	figcaption span {
+		padding: 4px 8px;
+		border-radius: 6px;
+		background: var(--window);
+		color: var(--ink-2);
+		font-family: var(--font-mono);
+		font-size: 12px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.wires :global(path) {
+			transition: none;
+		}
+	}
+
+	@media (max-width: 1099px) {
+		.hub {
+			grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr);
+			gap: 0 48px;
+			padding: 48px 32px;
+		}
+	}
+
+	@media (max-width: 799px) {
+		.hub {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+			padding: 24px 16px;
+		}
+
+		.wires {
+			display: none;
+		}
+
+		.email {
+			grid-column: 1 / -1;
+			grid-row: 1;
+			width: min(320px, 100%);
+			margin: 0 auto 12px;
+		}
+
+		.frame {
+			height: 320px;
+		}
+
+		.left,
+		.right {
+			grid-row: 2;
+			align-items: stretch;
+		}
+
+		.left {
+			grid-column: 1;
+		}
+
+		.right {
+			grid-column: 2;
+		}
+
+		li {
+			padding: 0 12px;
+		}
+	}
+</style>

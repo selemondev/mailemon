@@ -1,0 +1,253 @@
+---
+import { docsUrl, githubUrl } from "../links.ts";
+import Mark from "./Mark.astro";
+
+const managers = [
+	{ name: "npm", command: "npm install mailemon" },
+	{ name: "pnpm", command: "pnpm add mailemon" },
+	{ name: "yarn", command: "yarn add mailemon" },
+	{ name: "bun", command: "bun add mailemon" },
+];
+---
+
+<section class="section" aria-labelledby="cta-title">
+	<div class="scene cta" data-install>
+		<Mark />
+		<div class="copy">
+			<h2 id="cta-title">Write your next email in Svelte</h2>
+			<p>Install Mailemon and preview every template with <code>mailemon dev</code>.</p>
+		</div>
+		<div class="install">
+			<div class="managers" role="tablist" aria-label="Package manager">
+				{
+					managers.map((manager, index) => (
+						<button
+							type="button"
+							role="tab"
+							aria-selected={index === 0 ? "true" : "false"}
+							data-command={manager.command}
+						>
+							{manager.name}
+						</button>
+					))
+				}
+			</div>
+			<div class="command">
+				<code><span aria-hidden="true">$</span> <span data-command-text>{managers[0]!.command}</span></code>
+				<button type="button" class="copy-button" aria-label="Copy command" data-copy>
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-icon="copy"
+						><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg
+					>
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-icon="done"
+						><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg
+					>
+				</button>
+			</div>
+		</div>
+		<div class="actions">
+			<a class="button primary" href={docsUrl}>
+				Read the docs
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+					><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+				>
+			</a>
+			<a class="button secondary" href={githubUrl}>GitHub</a>
+		</div>
+	</div>
+</section>
+
+<script>
+	for (const install of document.querySelectorAll<HTMLElement>("[data-install]")) {
+		const tabs = [...install.querySelectorAll<HTMLButtonElement>("[data-command]")];
+		const text = install.querySelector<HTMLElement>("[data-command-text]")!;
+		const copy = install.querySelector<HTMLButtonElement>("[data-copy]")!;
+		let reset = 0;
+
+		for (const tab of tabs) {
+			tab.addEventListener("click", () => {
+				for (const other of tabs) other.setAttribute("aria-selected", String(other === tab));
+				text.textContent = tab.dataset.command!;
+			});
+		}
+
+		copy.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(text.textContent!);
+			copy.dataset.copied = "";
+			copy.setAttribute("aria-label", "Copied");
+			clearTimeout(reset);
+			reset = window.setTimeout(() => {
+				delete copy.dataset.copied;
+				copy.setAttribute("aria-label", "Copy command");
+			}, 1600);
+		});
+	}
+</script>
+
+<style>
+	.cta {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 32px;
+		padding: 96px 24px;
+		background: var(--panel);
+		text-align: center;
+	}
+
+	.copy {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		max-width: 560px;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 44px;
+		font-weight: 500;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+
+	p {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: 18px;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	p code {
+		font-family: var(--font-mono);
+		font-size: 0.9em;
+	}
+
+	.install {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		width: min(400px, 100%);
+		padding: 8px;
+		border: 1px solid var(--line);
+		border-radius: 16px;
+		background: var(--window);
+		box-shadow: var(--shadow);
+		text-align: left;
+	}
+
+	.managers {
+		display: flex;
+		gap: 4px;
+	}
+
+	.managers button {
+		height: 28px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--ink-3);
+		font: 500 13px/1 var(--font-mono);
+		cursor: pointer;
+		transition:
+			background-color 160ms var(--ease),
+			color 160ms var(--ease);
+	}
+
+	.managers button:hover {
+		color: var(--ink);
+	}
+
+	.managers button[aria-selected="true"] {
+		background: var(--control-hover);
+		color: var(--ink);
+	}
+
+	.command {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		height: 44px;
+		padding: 0 4px 0 12px;
+		border-radius: 8px;
+		background: var(--control);
+	}
+
+	.command code {
+		overflow: hidden;
+		font-family: var(--font-mono);
+		font-size: 14px;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.command code span:first-child {
+		color: var(--ink-3);
+	}
+
+	.copy-button {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 36px;
+		height: 36px;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--ink-2);
+		cursor: pointer;
+		transition: background-color 160ms var(--ease);
+	}
+
+	.copy-button:hover {
+		background: var(--control-hover);
+	}
+
+	.copy-button svg {
+		grid-area: 1 / 1;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: opacity 160ms var(--ease);
+	}
+
+	.copy-button [data-icon="done"],
+	.copy-button[data-copied] [data-icon="copy"] {
+		opacity: 0;
+	}
+
+	.copy-button[data-copied] [data-icon="done"] {
+		opacity: 1;
+	}
+
+	.managers button:focus-visible,
+	.copy-button:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	@media (max-width: 599px) {
+		.cta {
+			padding: 64px 16px;
+		}
+
+		h2 {
+			font-size: 32px;
+		}
+
+		p {
+			font-size: 16px;
+		}
+	}
+</style>
