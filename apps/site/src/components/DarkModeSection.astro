@@ -1,9 +1,9 @@
 ---
 const views = [
-	{ label: "Light", file: "receipt-light.png", edge: "#f1f1f3" },
-	{ label: "Apple Mail, dark", file: "receipt-dark.png", edge: "#0e0e10" },
-	{ label: "Gmail iOS", file: "receipt-gmail-ios.png", edge: "#101012" },
-	{ label: "Outlook.com", file: "receipt-outlook-com.png", edge: "#0e0e10" },
+	{ label: "Light", file: "receipt-light.png", area: "light" },
+	{ label: "Apple Mail, dark", file: "receipt-dark.png", area: "dark" },
+	{ label: "Gmail iOS", file: "receipt-gmail-ios.png", area: "gmail" },
+	{ label: "Outlook.com", file: "receipt-outlook-com.png", area: "outlook" },
 ] as const;
 ---
 
@@ -12,14 +12,19 @@ const views = [
 		<h2 id="dark-title">Dark mode</h2>
 		<p>Mailemon writes a dark theme for clients that support one and checks that text stays readable in clients that invert colours.</p>
 	</div>
-	<div class="scene views">
+	<div class="bento">
 		{
 			views.map((view) => (
-				<figure>
-					<div class="frame" style={`background-color: ${view.edge}`}>
-						<img src={`/dark/${view.file}`} alt={`Receipt email in the ${view.label} view`} width="600" height="917" loading="lazy" decoding="async" />
-					</div>
+				<figure class:list={["tile", view.area]}>
 					<figcaption>{view.label}</figcaption>
+					<img
+						src={`/dark/${view.file}`}
+						alt={`Receipt email in the ${view.label} view`}
+						width="600"
+						height="917"
+						loading="lazy"
+						decoding="async"
+					/>
 				</figure>
 			))
 		}
@@ -27,97 +32,123 @@ const views = [
 </section>
 
 <style>
-	.views {
+	.bento {
+		--tile-light: linear-gradient(150deg, #f8efb0 0%, #d7ecc0 55%, #b9dcd6 100%);
+		--tile-dark: linear-gradient(160deg, #c9c3f2 0%, #a9b4ea 50%, #93a9d8 100%);
+		--tile-gmail: linear-gradient(200deg, #f8cdb4 0%, #f1b2a6 50%, #dca3c4 100%);
+		--tile-outlook: linear-gradient(140deg, #b6e0f0 0%, #9fd0e2 45%, #a6d9c4 100%);
+
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 16px;
-		padding: 56px 48px 40px;
-		background: var(--noise) 0 0 / 160px 160px, var(--scene-b);
-	}
-
-	figure {
-		display: flex;
-		flex-direction: column;
+		grid-template-areas:
+			"light light gmail"
+			"dark outlook outlook";
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-rows: 380px 380px;
 		gap: 12px;
-		margin: 0;
+	}
+
+	.tile {
+		position: relative;
 		min-width: 0;
-	}
-
-	.frame {
-		height: 420px;
+		margin: 0;
 		overflow: hidden;
-		border-radius: 12px;
-		box-shadow: var(--shadow);
+		border-radius: var(--radius-panel);
 	}
 
-	img {
-		display: block;
-		width: calc(100% + 2px);
-		height: auto;
-		margin: -1px;
+	.light {
+		grid-area: light;
+		background: var(--noise) 0 0 / 160px 160px, var(--tile-light);
+	}
+
+	.dark {
+		grid-area: dark;
+		background: var(--noise) 0 0 / 160px 160px, var(--tile-dark);
+	}
+
+	.gmail {
+		grid-area: gmail;
+		background: var(--noise) 0 0 / 160px 160px, var(--tile-gmail);
+	}
+
+	.outlook {
+		grid-area: outlook;
+		background: var(--noise) 0 0 / 160px 160px, var(--tile-outlook);
 	}
 
 	figcaption {
-		display: flex;
-		align-items: center;
-		gap: 8px;
+		position: absolute;
+		top: 20px;
+		left: 24px;
 		color: var(--ink);
 		font-size: 14px;
 		font-weight: 500;
 	}
 
+	img {
+		position: absolute;
+		top: 64px;
+		left: 50%;
+		display: block;
+		width: min(400px, 84%);
+		height: auto;
+		border-radius: 12px;
+		box-shadow: var(--shadow);
+		transform: translateX(-50%);
+	}
 
 	@supports (animation-timeline: view()) {
-		figure {
+		img {
 			animation: rise linear both;
 			animation-timeline: view();
-			animation-range: entry 0% entry 60%;
-		}
-
-		figure:nth-child(2) {
-			animation-range: entry 10% entry 70%;
-		}
-
-		figure:nth-child(3) {
-			animation-range: entry 20% entry 80%;
-		}
-
-		figure:nth-child(4) {
-			animation-range: entry 30% entry 90%;
+			animation-range: entry 0% entry 70%;
 		}
 	}
 
 	@keyframes rise {
 		from {
-			transform: translateY(24px);
+			transform: translateX(-50%) translateY(32px);
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		figure {
+		img {
 			animation: none;
 		}
 	}
 
-	@media (max-width: 1099px) {
-		.views {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			padding: 40px 32px;
+	@media (prefers-color-scheme: dark) {
+		.bento {
+			--tile-light: linear-gradient(150deg, #4a4420 0%, #2f4029 55%, #1c3436 100%);
+			--tile-dark: linear-gradient(160deg, #2e2a52 0%, #262f55 50%, #1f2c45 100%);
+			--tile-gmail: linear-gradient(200deg, #4d2f24 0%, #47262a 50%, #3b2338 100%);
+			--tile-outlook: linear-gradient(140deg, #1d3a4a 0%, #1b3640 45%, #1d3a30 100%);
 		}
 	}
 
 	@media (max-width: 899px) {
-		.views {
-			gap: 12px;
-			padding: 24px 16px;
+		.bento {
+			grid-template-areas:
+				"light light"
+				"dark gmail"
+				"outlook outlook";
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: 360px 300px 300px;
+		}
+	}
+
+	@media (max-width: 599px) {
+		.bento {
+			grid-template-areas:
+				"light"
+				"dark"
+				"gmail"
+				"outlook";
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: repeat(4, 320px);
 		}
 
-		.frame {
-			height: 240px;
-		}
-
-		figcaption {
-			font-size: 13px;
+		img {
+			width: min(320px, 84%);
 		}
 	}
 </style>
