@@ -9,6 +9,7 @@ import { metaSchema, pageSchema } from "fumapress/schema";
 
 import { codeIcons, remarkCodeBlocks } from "./code-blocks";
 import { renderPage } from "./src/ui/layout";
+import { SearchDialog } from "./src/ui/search";
 
 const svelteModules = `declare module "*.svelte" {
 	import type { Component } from "svelte";
@@ -34,6 +35,7 @@ const docs = defineDocs({
 						explicitTrigger: false,
 						typesCache: createFileSystemTypesCache(),
 						twoslashOptions: {
+							compilerOptions: { types: ["node"] },
 							extraFiles: {
 								"svelte-modules.d.ts": svelteModules,
 							},
@@ -60,6 +62,7 @@ export default app.config({
 	},
 	ui: {
 		renderPage,
+		providerProps: { search: { SearchDialog } },
 		layoutProps: {
 			githubUrl: "https://github.com/selemondev/mailemon",
 			nav: {
