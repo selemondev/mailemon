@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/selemondev/mailemon/main/apps/site/public/logo.svg" alt="Mailemon" width="72" height="72" />
+  <img src="https://raw.githubusercontent.com/selemondev/mailemon/main/apps/site/public/apple-touch-icon.png" alt="Mailemon" width="96" height="96" />
 </p>
 
 <h1 align="center">Mailemon</h1>
