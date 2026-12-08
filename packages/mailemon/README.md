@@ -1,41 +1,96 @@
-<img src="https://raw.githubusercontent.com/selemondev/mailemon/main/apps/site/public/logo.svg" alt="Mailemon" width="72" height="72" />
+<p align="center">
+  <img src="https://raw.githubusercontent.com/selemondev/mailemon/main/apps/site/public/logo.svg" alt="Mailemon" width="72" height="72" />
+</p>
 
-# Mailemon
+<h1 align="center">Mailemon</h1>
 
-Mailemon builds HTML emails from Svelte 5 components and vanilla CSS. It is for developers who build and send emails from SvelteKit, Vite or Node.js.
+<p align="center">
+  Mailemon builds HTML emails from Svelte 5 components and vanilla CSS.
+</p>
 
-`render()` from `mailemon` returns HTML and plain text. It inlines CSS, writes Outlook conditional markup and keeps designed light and dark themes in Gmail, Outlook and Apple Mail.
+<p align="center">
+  <a href="https://github.com/selemondev/mailemon/tree/main/apps/docs/content"><strong>Documentation</strong></a>
+  ·
+  <a href="https://github.com/selemondev/mailemon/tree/main/apps/docs/content/components">Components</a>
+  ·
+  <a href="https://github.com/selemondev/mailemon/tree/main/apps/docs/content/integrations">Integrations</a>
+  ·
+  <a href="https://github.com/selemondev/mailemon/issues">Report a bug</a>
+</p>
 
-## Install
+Use Mailemon to build, preview and check HTML emails in SvelteKit, Vite or Node.js.
 
-Mailemon requires Node.js 24 or later and Svelte 5 (`svelte` `>= 5.36.0`). The Vite plugin (`mailemon/vite`) also requires Vite 8 (`vite` `>= 8.3.0`) and `@sveltejs/vite-plugin-svelte` (`>= 7.0.0`).
+## Component examples
 
-```sh
-# npm
-npm install mailemon
+Mailemon includes 25 Svelte 5 components for email layout, content, code and client targeting. Here are a few examples:
 
-# pnpm
-pnpm add mailemon
+<p align="center">
+  <a href="https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/button.mdx"><strong>Button</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/columns.mdx"><strong>Columns</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/heading.mdx"><strong>Heading</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/code-block.mdx"><strong>CodeBlock</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/markdown.mdx"><strong>Markdown</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/preview.mdx"><strong>Preview</strong></a>
+</p>
 
-# yarn
-yarn add mailemon
+| Component                                                                                                                 | What it does                                             | Docs                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [Button](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/button.mdx)                        | Email link button with MSO padding or VML mode           | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/button.mdx)             |
+| [Columns](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/columns.mdx)                      | Multi-column layout that stacks on narrow screens        | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/columns.mdx)            |
+| [Heading](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/heading.mdx)                      | Heading element styled with email theme tokens           | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/heading.mdx)            |
+| [CodeBlock](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/code-block.mdx)                 | Syntax-highlighted code block with light and dark styles | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/code-block.mdx)         |
+| [Markdown](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/markdown.mdx)                    | GitHub-flavored Markdown rendered as email HTML          | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/markdown.mdx)           |
+| [Preview](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/preview.mdx)                      | Hidden inbox preview text padded to 200 characters       | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/preview.mdx)            |
+| [Img](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/img.mdx)                              | Block-level image with sizing and dark mode swap         | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/img.mdx)                |
+| [OutlookBackground](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/outlook-background.mdx) | Background image container with MSO VML fallback         | [Open →](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/outlook-background.mdx) |
 
-# bun
-bun add mailemon
-```
+See the All components section below for all 25 components, or browse [the component docs on GitHub](https://github.com/selemondev/mailemon/tree/main/apps/docs/content/components).
+
+## Features
+
+- **HTML and plain-text rendering**: `render()` turns Svelte 5 email templates into HTML, optional plain text, byte size and diagnostics.
+- **Gmail-safe CSS inlining**: Juice inlines CSS rules and LightningCSS lowers syntax so Gmail keeps every `<style>` block.
+- **Light and dark themes**: Mailemon compiles `:root` and `--mailemon-*` tokens into light inline styles, dark media queries and Outlook.com rules.
+- **Classic Outlook markup**: Layout and button components emit MSO conditional comments and VML fallbacks for Windows Outlook.
+- **CLI and local preview**: `mailemon dev`, `mailemon export` and `mailemon check` preview templates in a browser, export files and run checks.
+- **Vite plugin**: `mailemon/vite` mounts the live preview at `/__mailemon/` during `vite dev` and injects component styles during builds.
+- **Email checks in CI and tests**: `check()` and `mailemon check` test Gmail clipping, Gmail CSS limits, accessibility, WCAG AA contrast and Can I Email support across 16 clients.
+- **Bundled documentation**: Markdown docs and `llms.txt` ship inside `node_modules/mailemon/docs/` for local lookup and AI tools.
 
 ## Quick start
 
-Create an email template at `emails/welcome.svelte`:
+Mailemon requires Node.js 24 or later and Svelte 5 (`svelte` `>= 5.36.0`). The Vite plugin (`mailemon/vite`) also requires Vite 8 (`vite` `>= 8.3.0`) and `@sveltejs/vite-plugin-svelte` (`>= 7.0.0`).
+
+1. Install `mailemon` with npm, pnpm, yarn or bun:
+
+   ```sh
+   npm install mailemon   # npm
+   pnpm add mailemon      # pnpm
+   yarn add mailemon      # yarn
+   bun add mailemon       # bun
+   ```
+
+2. Create an email template at `emails/welcome.svelte`.
+3. Render the template on the server with `render()` from `mailemon`.
+4. Start the local preview server at `http://localhost:3000`:
+
+   ```sh
+   npx mailemon dev       # npm
+   pnpm exec mailemon dev # pnpm
+   yarn mailemon dev      # yarn
+   bunx mailemon dev      # bun
+   ```
+
+Minimal template (`emails/welcome.svelte`):
 
 ```svelte
 <script module lang="ts">
-	interface Props {
-		name: string;
-		startUrl: string;
-	}
-
-	export const previewProps: Props = {
+	export const previewProps = {
 		name: "Ada",
 		startUrl: "https://example.com/start",
 	};
@@ -52,7 +107,7 @@ Create an email template at `emails/welcome.svelte`:
 		Text,
 	} from "mailemon";
 
-	let { name, startUrl }: Props = $props();
+	let { name, startUrl }: { name: string; startUrl: string } = $props();
 </script>
 
 <svelte:head>
@@ -72,7 +127,7 @@ Create an email template at `emails/welcome.svelte`:
 </Body>
 ```
 
-Render the template to HTML and plain text on the server:
+Render the template on the server:
 
 ```ts
 import { render } from "mailemon";
@@ -87,25 +142,7 @@ const { html, text } = await render(Welcome, {
 
 `render()` returns `html`, `text`, `size` and `diagnostics`. When `plainText` is `false` or omitted, `text` is `null`.
 
-## Preview
-
-Start the local preview server for templates in `emails/`:
-
-```sh
-# npm
-npx mailemon dev
-
-# pnpm
-pnpm exec mailemon dev
-
-# yarn
-yarn mailemon dev
-
-# bun
-bunx mailemon dev
-```
-
-Open `http://localhost:3000` in a browser. The server renders each `.svelte` file with its exported `previewProps` and reloads on each change. The server skips files and folders that start with `_`.
+The preview server renders each `.svelte` file in `emails/` with its exported `previewProps` and reloads on each change. It skips files and folders that start with `_`.
 
 In a Vite or SvelteKit app, add `mailemon()` from `mailemon/vite` before `sveltekit()` or `svelte()` in `vite.config.ts`. During `vite dev`, the plugin mounts the same preview at `/__mailemon/`. It also injects `<svelte:options css="injected" />` into email templates during `vite dev` and `vite build`.
 
@@ -118,33 +155,6 @@ export default defineConfig({
 	plugins: [mailemon(), sveltekit()],
 });
 ```
-
-## Features
-
-Mailemon prepares Svelte 5 templates for 16 email clients, including Gmail, Outlook, Apple Mail, Yahoo, AOL, Samsung Email and Thunderbird:
-
-- Inlines CSS with Juice and lowers CSS with LightningCSS so Gmail keeps each `<style>` block.
-- Compiles `:root` and `--mailemon-*` tokens into light inline styles, dark media queries and Outlook.com `[data-ogsc]` and `[data-ogsb]` rules.
-- Offers three `colorScheme` modes (`designed`, `light-only` and `auto`), dark image swaps with `darkSrc` and pure-color protection for Apple Mail.
-- Writes MSO conditional comments (`<!--[if mso]>...<![endif]-->`) and VML fallback inside layout and button components for classic Outlook.
-- Extracts a plain-text version when `plainText` is `true`, with `Plaintext` and `NotPlaintext` for format-specific blocks.
-- Includes a CLI (`mailemon dev`, `mailemon export`, `mailemon check`) and a Vite plugin (`mailemon/vite`) with a live browser preview at `/__mailemon/`.
-- Checks Gmail clipping, Gmail CSS limits, accessibility, WCAG AA contrast in light and dark modes and Can I Email support.
-- Ships markdown documentation and `llms.txt` inside `node_modules/mailemon/docs/`.
-
-## Components
-
-Mailemon exports 25 Svelte 5 components:
-
-| Category          | Components                                                                 |
-| ----------------- | -------------------------------------------------------------------------- |
-| Layout            | `Body`, `Section`, `Container`, `Columns`, `Row`, `Column`, `Spacer`, `Hr` |
-| Content           | `Heading`, `Text`, `Link`, `Button`, `Img`, `Font`                         |
-| Code and markup   | `Markdown`, `CodeBlock`, `CodeInline`, `Raw`                               |
-| Inbox and URLs    | `Preview`, `WithUrl`                                                       |
-| Client and format | `Outlook`, `NotOutlook`, `OutlookBackground`, `Plaintext`, `NotPlaintext`  |
-
-See the [component docs](https://github.com/selemondev/mailemon/tree/main/apps/docs/content/components) or `node_modules/mailemon/docs/components/` for props and examples.
 
 ## Sending emails
 
@@ -166,17 +176,10 @@ Read the [Send emails overview](https://github.com/selemondev/mailemon/blob/main
 `mailemon check` renders every template in a folder with its `previewProps` and reports render and `check(html)` diagnostics. The command exits with code `1` when a template fails to render or has an `error` diagnostic. If your templates are not in `emails/`, pass `--dir <path>`.
 
 ```sh
-# npm
-npx mailemon check
-
-# pnpm
-pnpm exec mailemon check
-
-# yarn
-yarn mailemon check
-
-# bun
-bunx mailemon check
+npx mailemon check       # npm
+pnpm exec mailemon check # pnpm
+yarn mailemon check      # yarn
+bunx mailemon check      # bun
 ```
 
 To test a template with specific props in unit tests, call `check()` from `mailemon/check` on the rendered HTML:
@@ -198,6 +201,20 @@ const errors = diagnostics.filter((item) => item.severity === "error");
 
 `check()` tests Gmail clipping (102,400 bytes), Gmail CSS syntax and limits and accessibility. It also tests WCAG AA contrast in light and dark modes and Can I Email support across 16 clients. See [Run email checks in CI](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/testing/check-in-ci.mdx), [Check emails in unit tests](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/testing/check-in-tests.mdx) and the [Check API reference](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/reference/check-api.mdx).
 
+## All components
+
+|                                                                                                             |                                                                                                                           |                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [Body](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/body.mdx)              | [Button](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/button.mdx)                        | [CodeBlock](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/code-block.mdx)       |
+| [CodeInline](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/code-inline.mdx) | [Column](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/column.mdx)                        | [Columns](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/columns.mdx)            |
+| [Container](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/container.mdx)    | [Font](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/font.mdx)                            | [Heading](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/heading.mdx)            |
+| [Hr](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/hr.mdx)                  | [Img](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/img.mdx)                              | [Link](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/link.mdx)                  |
+| [Markdown](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/markdown.mdx)      | [NotOutlook](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/not-outlook.mdx)               | [NotPlaintext](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/not-plaintext.mdx) |
+| [Outlook](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/outlook.mdx)        | [OutlookBackground](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/outlook-background.mdx) | [Plaintext](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/plaintext.mdx)        |
+| [Preview](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/preview.mdx)        | [Raw](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/raw.mdx)                              | [Row](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/row.mdx)                    |
+| [Section](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/section.mdx)        | [Spacer](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/spacer.mdx)                        | [Text](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/text.mdx)                  |
+| [WithUrl](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/components/with-url.mdx)       |                                                                                                                           |                                                                                                                 |
+
 ## Documentation
 
 Markdown documentation for the installed version ships in `node_modules/mailemon/docs/`:
@@ -214,6 +231,26 @@ Markdown documentation for the installed version ships in `node_modules/mailemon
 | Reference    | `node_modules/mailemon/docs/reference/`    | [apps/docs/content/reference](https://github.com/selemondev/mailemon/tree/main/apps/docs/content/reference)                                 |
 | Concepts     | `node_modules/mailemon/docs/concepts/`     | [apps/docs/content/concepts](https://github.com/selemondev/mailemon/tree/main/apps/docs/content/concepts)                                   |
 
+For monorepo development and contribution guidelines, read the [GitHub README](https://github.com/selemondev/mailemon#readme).
+
+## Why Mailemon?
+
+Mailemon lets Svelte developers write emails as Svelte 5 components and plain CSS, the way [React Email](https://react.email/) does for React and [Maizzle](https://maizzle.com/) does for Tailwind. It handles CSS inlining, Outlook conditional markup and light and dark theme tokens during server rendering. You keep your templates in the same Svelte codebase as your app.
+
+## Credits
+
+- [Svelte](https://svelte.dev/): component framework and server renderer
+- [Juice](https://github.com/Automattic/juice): CSS inlining for email HTML
+- [LightningCSS](https://lightningcss.dev/): CSS parsing and lowering for Gmail compatibility
+- [Shiki](https://shiki.style/): syntax highlighting for `CodeBlock`
+- [marked](https://marked.js.org/): Markdown parsing for `Markdown`
+- [cheerio](https://cheerio.js.org/): HTML parsing and transformation during render and checks
+- [Can I Email](https://www.caniemail.com/): email client support data for `check()`
+- [Fumadocs](https://fumadocs.dev/): documentation site in `apps/docs`
+- [Astro](https://astro.build/): marketing and playground site in `apps/site`
+- [React Email](https://react.email/): component model inspiration
+- [Maizzle](https://maizzle.com/): email CSS pipeline inspiration
+
 ## License
 
-MIT
+[MIT](https://github.com/selemondev/mailemon/blob/main/LICENSE) © [Selemon Brahanu](https://selemon.dev)
