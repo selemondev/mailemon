@@ -1,8 +1,24 @@
-<img src="apps/site/public/logo.svg" alt="Mailemon" width="72" height="72" />
+<p align="center">
+  <img src="apps/site/public/logo.svg" alt="Mailemon" width="72" height="72" />
+</p>
 
-# Mailemon
+<h1 align="center">Mailemon</h1>
 
-Mailemon builds HTML emails from Svelte 5 components and vanilla CSS. It inlines CSS, writes Outlook conditional markup and keeps designed light and dark themes in Gmail, Outlook and Apple Mail.
+<p align="center">
+  Mailemon builds HTML emails from Svelte 5 components and vanilla CSS.
+</p>
+
+<p align="center">
+  <a href="https://github.com/selemondev/mailemon/tree/main/apps/docs/content"><strong>Documentation</strong></a>
+  ·
+  <a href="https://github.com/selemondev/mailemon/tree/main/apps/docs/content/components">Components</a>
+  ·
+  <a href="https://github.com/selemondev/mailemon/tree/main/apps/docs/content/integrations">Integrations</a>
+  ·
+  <a href="https://github.com/selemondev/mailemon/issues">Report a bug</a>
+</p>
+
+It inlines CSS, writes Outlook conditional markup and keeps designed light and dark themes in Gmail, Outlook and Apple Mail.
 
 Mailemon is in development. It is not on npm yet.
 
