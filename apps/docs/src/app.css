@@ -452,3 +452,148 @@ figure.shiki pre {
 	background: var(--highlight);
 	box-shadow: 0 0 0 1px var(--highlight-deep);
 }
+
+.search-overlay {
+	backdrop-filter: none;
+	background: light-dark(rgb(27 36 52 / 0.24), rgb(0 0 0 / 0.56));
+}
+
+.search-content {
+	max-width: 640px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--raised);
+	box-shadow: var(--shadow);
+}
+
+.search-header {
+	gap: 12px;
+	padding: 16px;
+	border-bottom: 1px solid var(--line);
+}
+
+.search-header > svg {
+	width: 18px;
+	height: 18px;
+	color: var(--ink-3);
+}
+
+.search-header input {
+	font-size: 16px;
+}
+
+.search-key,
+.search-footer kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--panel);
+	color: var(--ink-2);
+	font-family: var(--font-sans);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.search-key {
+	height: 24px;
+	cursor: pointer;
+}
+
+.search-list > div:last-child {
+	max-height: 440px;
+	padding: 8px 8px 12px;
+	scroll-padding-block: 8px 12px;
+}
+
+.search-item {
+	border-radius: 8px;
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.search-result {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	color: var(--ink-2);
+}
+
+.search-result svg {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
+	color: var(--ink-3);
+}
+
+.search-result-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.search-result-page {
+	color: var(--ink);
+	font-weight: 500;
+}
+
+.search-result-heading,
+.search-result-text {
+	padding-inline-start: 16px;
+	font-size: 13.5px;
+}
+
+.search-result mark {
+	border-radius: 3px;
+	background: light-dark(rgb(255 228 67 / 0.45), rgb(255 228 67 / 0.16));
+	color: var(--ink);
+}
+
+.search-item[aria-selected="true"] {
+	background: color-mix(in srgb, var(--accent) 12%, var(--raised));
+	color: var(--ink);
+}
+
+.search-suggestion {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.search-suggestion svg {
+	width: 16px;
+	height: 16px;
+	color: var(--ink-3);
+}
+
+.search-suggestion-section {
+	margin-inline-start: auto;
+	color: var(--ink-3);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.search-footer {
+	display: flex;
+	gap: 16px;
+	padding: 10px 16px;
+	border-top: 1px solid var(--line);
+	background: var(--panel);
+	color: var(--ink-3);
+	font-size: 12px;
+}
+
+.search-footer span {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
