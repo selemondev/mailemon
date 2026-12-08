@@ -1,0 +1,14 @@
+{
+  "title": "Integrations",
+  "description": "Send rendered emails with an email provider",
+  "root": true,
+  "pages": [
+    "send-emails",
+    "resend",
+    "postmark",
+    "sendgrid",
+    "amazon-ses",
+    "mailgun",
+    "nodemailer"
+  ]
+}

@@ -14,8 +14,15 @@
 		"apps/docs": {
 			"entry": ["press.config.tsx!", "src/mdx-components.tsx!"],
 			"ignoreDependencies": [
+				"@aws-sdk/client-sesv2",
 				"@base-ui/react",
+				"@sendgrid/mail",
 				"@sveltejs/kit",
+				"@types/nodemailer",
+				"mailgun.js",
+				"nodemailer",
+				"postmark",
+				"resend",
 				"@takumi-rs/core",
 				"mailemon",
 				"svelte",

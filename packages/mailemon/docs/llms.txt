@@ -43,6 +43,16 @@ These markdown files are bundled inside the installed `mailemon` package (`node_
 - [Text](./components/text.md): Email paragraph styled with --mailemon-font and --mailemon-ink.
 - [WithUrl](./components/with-url.md): Prefix relative URLs with a base URL and append query parameters across HTML and VML.
 
+## Integrations
+
+- [Send emails](./integrations/send-emails.md): Render a Svelte email template to HTML and plain text with Mailemon, then send it through an email provider.
+- [Send with Resend](./integrations/resend.md): Render a Svelte email with Mailemon and send it through Resend.
+- [Send with Postmark](./integrations/postmark.md): Render a Svelte email with Mailemon and send it through Postmark.
+- [Send with SendGrid](./integrations/sendgrid.md): Render a Svelte email with Mailemon and send it through SendGrid.
+- [Send with Amazon SES](./integrations/amazon-ses.md): Render a Svelte email with Mailemon and send it through Amazon SES.
+- [Send with Mailgun](./integrations/mailgun.md): Render a Svelte email with Mailemon and send it through Mailgun.
+- [Send with Nodemailer (SMTP)](./integrations/nodemailer.md): Render a Svelte email with Mailemon and send it through Nodemailer and any SMTP server.
+
 ## Testing
 
 - [Run email checks in CI](./testing/check-in-ci.md): Fail a build when a template has Gmail clipping, broken CSS, accessibility errors, contrast failures or unsupported email features.

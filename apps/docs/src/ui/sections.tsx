@@ -1,10 +1,18 @@
 import type * as PageTree from "fumadocs-core/page-tree";
-import { BookOpen, Braces, Lightbulb, ListChecks, Blocks } from "lucide-react";
+import {
+	Blocks,
+	BookOpen,
+	Braces,
+	Lightbulb,
+	ListChecks,
+	Send,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 const sectionIcons = new Map<string, ReactNode>([
 	["Get started", <BookOpen key="get-started" />],
 	["Components", <Blocks key="components" />],
+	["Integrations", <Send key="integrations" />],
 	["Testing", <ListChecks key="testing" />],
 	["Reference", <Braces key="reference" />],
 	["Concepts", <Lightbulb key="concepts" />],
