@@ -18,8 +18,6 @@
   <a href="https://github.com/selemondev/mailemon/issues">Report a bug</a>
 </p>
 
-Mailemon is in development. It is not on npm yet.
-
 ## Component examples
 
 Mailemon includes 25 Svelte 5 components for email layout, content, code and client targeting. Here are a few examples:
