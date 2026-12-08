@@ -120,6 +120,7 @@ export const buildPackageDocs = (): Map<string, string> => {
 		"tutorials",
 		"guides",
 		"components",
+		"integrations",
 		"testing",
 		"reference",
 		"concepts",
