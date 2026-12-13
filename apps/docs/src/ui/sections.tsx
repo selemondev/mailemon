@@ -20,29 +20,82 @@ const sectionIcons = new Map<string, ReactNode>([
 
 export const sectionIcon = (name: string): ReactNode => sectionIcons.get(name);
 
-const containsUrl = (node: PageTree.Node, url: string): boolean => {
-	if (node.type === "page") return node.url === url;
-	if (node.type === "folder") {
-		return (
-			node.index?.url === url ||
-			node.children.some((child) => containsUrl(child, url))
-		);
+export interface PagePlacement {
+	section: string;
+	group?: string;
+}
+
+const sectionDescriptions = new Map<string, string>([
+	["Get started", "Install Mailemon and build a first email"],
+	["Components", "Building blocks for email layouts"],
+	["Integrations", "Send rendered emails with an email provider"],
+	["Testing", "Check emails in CI and in tests"],
+	["Reference", "APIs, the CLI and CSS tokens"],
+	["Concepts", "How Mailemon works"],
+]);
+
+export const sectionDescriptionOf = (
+	section: string | undefined,
+): string | undefined =>
+	section === undefined ? undefined : sectionDescriptions.get(section);
+
+const normalizeUrl = (url: string): string => {
+	const stripped = url.replace(/^\/docs(?=\/|$)/, "");
+	return stripped === "" ? "/" : stripped;
+};
+
+const groupNames = ["Guides", "Tutorials"] as const;
+
+interface GroupMatch {
+	found: boolean;
+	group?: string;
+}
+
+const findGroupInNode = (
+	node: PageTree.Node,
+	url: string,
+	group?: string,
+): GroupMatch => {
+	if (node.type === "page") {
+		return { found: normalizeUrl(node.url) === url, group };
 	}
-	return false;
+	if (node.type === "folder") {
+		const folderName = groupNames.find((name) => name === node.name);
+		const nextGroup = node.root === true ? undefined : (folderName ?? group);
+		if (node.index && normalizeUrl(node.index.url) === url) {
+			return { found: true, group: nextGroup };
+		}
+		for (const child of node.children) {
+			const match = findGroupInNode(child, url, nextGroup);
+			if (match.found) return match;
+		}
+	}
+	return { found: false };
+};
+
+export const placementOf = (
+	tree: PageTree.Root,
+	url: string,
+): PagePlacement | undefined => {
+	const target = normalizeUrl(url);
+	for (const node of tree.children) {
+		if (node.type !== "folder" || node.root !== true) continue;
+		const match = findGroupInNode(node, target);
+		if (match.found) {
+			const section = [...sectionIcons.keys()].find(
+				(name) => name === node.name,
+			);
+			if (section !== undefined) {
+				return match.group !== undefined && match.group !== section
+					? { section, group: match.group }
+					: { section };
+			}
+		}
+	}
+	return undefined;
 };
 
 export const sectionOf = (
 	tree: PageTree.Root,
 	url: string,
-): string | undefined => {
-	for (const node of tree.children) {
-		if (
-			node.type === "folder" &&
-			node.root === true &&
-			containsUrl(node, url)
-		) {
-			return [...sectionIcons.keys()].find((name) => name === node.name);
-		}
-	}
-	return undefined;
-};
+): string | undefined => placementOf(tree, url)?.section;
