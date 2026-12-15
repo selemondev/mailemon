@@ -96,18 +96,18 @@
     "entities": "^9.0.0",
     "juice": "^12.2.8",
     "lightningcss": "^1.33.0",
-    "marked": "^18.4.0",
+    "marked": "^18.4.1",
     "pathe": "^2.0.3",
-    "shiki": "^4.6.0"
+    "shiki": "^4.6.1"
   },
   "devDependencies": {
     "@sveltejs/package": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "peerDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
