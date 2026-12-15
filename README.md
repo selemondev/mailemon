@@ -122,17 +122,6 @@ const { html, text } = await render(Welcome, {
 	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
-
-console.log(html, text);
-```
-
-Build the server entry and print both email bodies.
-
-```sh
-npx vite build --ssr render.ts --outDir out/server && node out/server/render.js       # npm
-pnpm exec vite build --ssr render.ts --outDir out/server && node out/server/render.js # pnpm
-yarn vite build --ssr render.ts --outDir out/server && node out/server/render.js      # yarn
-bunx vite build --ssr render.ts --outDir out/server && node out/server/render.js      # bun
 ```
 
 Build and execute a standalone Vite server entry:
