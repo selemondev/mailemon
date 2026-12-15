@@ -164,10 +164,10 @@ export const renderDocument = (
 		);
 	for (const block of blocks) head.append(`<style>${block}</style>`);
 	removeUnreferencedClasses($, blocks.join(""));
+	const text = options.plainText === true ? plainTextOf($) : null;
 	writeConditionalComments($);
 	if (options.minify === true) minifyDocument($);
 
-	const text = options.plainText === true ? plainTextOf($) : null;
 	separateOutputs($);
 	const html = `${DOCTYPE}${$.html()}`;
 	const bytes = encoder.encode(html).length;

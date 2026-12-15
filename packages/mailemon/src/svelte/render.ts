@@ -26,7 +26,7 @@ const renderRuntime = async (
 		],
 	]);
 	const output = await renderComponent(email, { props, context });
-	const code = await highlightCodeBlocks(output.body);
+	const code = await highlightCodeBlocks(output.body, renderOptions.plainText);
 	const head =
 		code.css === "" ? output.head : `${output.head}<style>${code.css}</style>`;
 	return renderDocument({ head, body: code.body }, renderOptions);

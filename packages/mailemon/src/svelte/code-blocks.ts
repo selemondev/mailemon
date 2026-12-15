@@ -1,6 +1,9 @@
 import { decodeHTML } from "entities";
 import type { BundledLanguage, BundledTheme } from "shiki";
 
+import { CODE_SOURCE } from "../core/outputs.js";
+import { escapeAttribute } from "../core/shell.js";
+
 export const CODE_BLOCK_CLASS = "mailemon-code-block";
 
 export interface CodeBlockRequest {
@@ -10,6 +13,7 @@ export interface CodeBlockRequest {
 }
 
 interface Highlighted {
+	source: string;
 	blockClass: string;
 	content: string;
 	css: string;
@@ -90,11 +94,12 @@ const highlight = async ({
 		...lightRules,
 		`@media (prefers-color-scheme: dark){.${blockClass}{background-color:${darkBackground};color:${safeColor(dark.fg)}}${darkRules.join("")}}`,
 	].join("");
-	return { blockClass, content: `<code>${content}</code>`, css };
+	return { source: code, blockClass, content: `<code>${content}</code>`, css };
 };
 
 export const highlightCodeBlocks = async (
 	body: string,
+	plainText = false,
 ): Promise<{ body: string; css: string }> => {
 	if (!body.includes(" data-mailemon-code=")) return { body, css: "" };
 	const blocks = await Promise.all(
@@ -112,7 +117,10 @@ export const highlightCodeBlocks = async (
 				CODE_BLOCK_CLASS,
 				block.blockClass,
 			);
-			return `<pre${attributes}>${block.content}</pre>`;
+			const source = plainText
+				? ` ${CODE_SOURCE}="${escapeAttribute(block.source)}"`
+				: "";
+			return `<pre${attributes}${source}>${block.content}</pre>`;
 		},
 	);
 	return { body: highlighted, css: blocks.map((block) => block.css).join("") };
