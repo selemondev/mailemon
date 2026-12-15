@@ -97,6 +97,8 @@ a {
 }
 
 main {
+	max-width: 1920px;
+	margin-inline: auto;
 	padding-bottom: 96px;
 }
 
