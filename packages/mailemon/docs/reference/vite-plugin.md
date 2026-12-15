@@ -14,7 +14,7 @@ import {
 import type { MailemonPluginOptions } from "mailemon/vite";
 ```
 
-`mailemon/vite` requires Vite 8.3 or newer. Add `mailemon()` before `sveltekit()` or `svelte()` in `vite.config.ts`.
+The CLI and Vite plugin require Node.js 24 or later, Svelte `^5.46.4`, Vite `^8.3.0` and `@sveltejs/vite-plugin-svelte` `^7.0.0`. Add `mailemon()` before `sveltekit()` or `svelte()` in `vite.config.ts`.
 
 ## `mailemon(options?)`
 

@@ -7,7 +7,7 @@ Mailemon renders Svelte 5 email templates into HTML and plain text (a text-only 
 
 ## Render and hand off the email
 
-Every provider integration follows the same three steps:
+Import the template in a Vite server module or a [SvelteKit endpoint](/guides/sveltekit-setup). Node.js cannot import a `.svelte` file directly.
 
 1. Call `render()` on the server with `plainText: true` and your component `props` (input values passed to the Svelte component)
 2. Pass `html` to the HTML body field and `text ?? undefined` to the plain-text body field of the provider
@@ -29,7 +29,7 @@ const { html, text } = await render(Welcome, {
 
 An API key (a secret token that authenticates requests to an email provider) must stay on the server. Never render or send email from browser code. Run render and send calls in a server endpoint or a form action (a server function that handles form input). For slower tasks, run them in a background job (a task that runs outside a web request).
 
-In SvelteKit, store the API key in an environment variable (a secret value outside source code, such as in `.env`). Import private keys from `$env/static/private` or `$env/dynamic/private`. The example below renders a template and sends it with Resend from a SvelteKit `+server.ts` endpoint:
+In SvelteKit 3, use the [`#lib` import alias](/guides/sveltekit-setup) and store the API key in an environment variable (a secret value outside source code, such as in `.env`). Import private keys from `$env/static/private` or `$env/dynamic/private`. The example below renders a template and sends it with Resend from a SvelteKit `+server.ts` endpoint:
 
 ```ts title="src/routes/api/welcome/+server.ts"
 // @filename: env.d.ts
@@ -41,7 +41,7 @@ declare module "$env/static/private" {
 import { RESEND_API_KEY } from "$env/static/private";
 import { render } from "mailemon";
 import { Resend } from "resend";
-import Welcome from "$lib/emails/welcome.svelte";
+import Welcome from "#lib/emails/welcome.svelte";
 
 const resend = new Resend(RESEND_API_KEY);
 

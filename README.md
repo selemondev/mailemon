@@ -62,27 +62,18 @@ See [All components](#all-components) below for all 25 components.
 
 ## Quick start
 
-1. Install `mailemon` with npm, pnpm, yarn or bun:
+The CLI and Vite plugin require Node.js 24 or later, Svelte `^5.46.4`, Vite `^8.3.0` and `@sveltejs/vite-plugin-svelte` `^7.0.0`.
 
-   ```sh
-   npm install mailemon   # npm
-   pnpm add mailemon      # pnpm
-   yarn add mailemon      # yarn
-   bun add mailemon       # bun
-   ```
+Choose one package manager to install Mailemon and its peers.
 
-2. Create an email template at `emails/welcome.svelte`.
-3. Render the template on the server with `render()` from `mailemon`.
-4. Start the local preview server at `http://localhost:3000`:
+```sh
+npm install mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+pnpm add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+yarn add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+```
 
-   ```sh
-   npx mailemon dev       # npm
-   pnpm exec mailemon dev # pnpm
-   yarn mailemon dev      # yarn
-   bunx mailemon dev      # bun
-   ```
-
-Minimal template (`emails/welcome.svelte`):
+Create `emails/welcome.svelte`.
 
 ```svelte
 <script module lang="ts">
@@ -123,7 +114,30 @@ Minimal template (`emails/welcome.svelte`):
 </Body>
 ```
 
-Render the template on the server:
+Start the preview at `http://localhost:3000`. The CLI renders `welcome.svelte` with its exported `previewProps`.
+
+```sh
+npx mailemon dev       # npm
+pnpm exec mailemon dev # pnpm
+yarn mailemon dev      # yarn
+bunx mailemon dev      # bun
+```
+
+## Server rendering
+
+Node.js cannot import a `.svelte` file directly. In a standalone Vite project with `"type": "module"` in `package.json`, add the plugins to `vite.config.ts`. For SvelteKit, follow the [server endpoint guide](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/%28get-started%29/guides/sveltekit-setup.mdx).
+
+```ts
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { mailemon } from "mailemon/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	plugins: [mailemon(), svelte()],
+});
+```
+
+Create `render.ts` next to `vite.config.ts`.
 
 ```ts
 import { render } from "mailemon";
@@ -134,6 +148,17 @@ const { html, text } = await render(Welcome, {
 	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
+
+console.log(html, text);
+```
+
+Build the server entry and print both email bodies.
+
+```sh
+npx vite build --ssr render.ts --outDir out/server && node out/server/render.js       # npm
+pnpm exec vite build --ssr render.ts --outDir out/server && node out/server/render.js # pnpm
+yarn vite build --ssr render.ts --outDir out/server && node out/server/render.js      # yarn
+bunx vite build --ssr render.ts --outDir out/server && node out/server/render.js      # bun
 ```
 
 ## Development

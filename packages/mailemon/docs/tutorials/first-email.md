@@ -4,33 +4,28 @@
 
 Build a welcome email with Svelte 5 components, preview it in a browser, check it for email client issues and export the final HTML and plain text.
 
-## Prerequisites
-
-- Node.js 24 or later.
-- A project with Svelte 5 (`svelte` `>= 5.36.0`) and Vite 8 (`vite` `>= 8.3.0`).
-
 ## 1. Install Mailemon
 
-Install `mailemon` in your project.
+The CLI and Vite plugin require Node.js 24 or later, Svelte `^5.46.4`, Vite `^8.3.0` and `@sveltejs/vite-plugin-svelte` `^7.0.0`.
 
 <!-- npm -->
 ```bash
-npm install mailemon
+npm install mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 ```
 
 <!-- pnpm -->
 ```bash
-pnpm add mailemon
+pnpm add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 ```
 
 <!-- yarn -->
 ```bash
-yarn add mailemon
+yarn add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 ```
 
 <!-- bun -->
 ```bash
-bun add mailemon
+bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 ```
 
 ## 2. Create the emails folder and template

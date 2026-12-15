@@ -8,7 +8,7 @@ Render a Svelte email template with Mailemon and send it through SendGrid. SendG
 
 - A SendGrid account
 - A verified sender in SendGrid
-- A Svelte email template, such as `./emails/welcome.svelte`
+- Node.js 24 or later and [Vite server rendering](/reference/vite-plugin) for `./emails/welcome.svelte`
 
 ## 1. Install the packages
 

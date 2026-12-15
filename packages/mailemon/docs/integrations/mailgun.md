@@ -7,8 +7,7 @@ Render a Svelte email template with Mailemon and send it through Mailgun. Mailgu
 ## Prerequisites
 
 - A Mailgun account with a sending domain added
-- Node.js 18 or later
-- A Svelte email template, such as `./emails/welcome.svelte`
+- Node.js 24 or later and [Vite server rendering](/reference/vite-plugin) for `./emails/welcome.svelte`
 
 ## 1. Install the packages
 
