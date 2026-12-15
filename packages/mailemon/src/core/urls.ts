@@ -14,6 +14,7 @@ const URL_ATTRIBUTES = new Map<string, readonly string[]>([
 	["table", ["background"]],
 	["td", ["background"]],
 	["th", ["background"]],
+	["v:roundrect", ["href"]],
 	["v:image", ["src"]],
 	["v:fill", ["src"]],
 ]);
@@ -22,7 +23,8 @@ const SET_ATTRIBUTES = new Set(["srcset"]);
 const ABSOLUTE = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 const NOT_A_PAGE = /^(?:mailto:|tel:|sms:|#|data:|cid:)/i;
 const TEMPLATE_TAG = /^(?:\{\{|\{%|\*\||%%|\[\[)/;
-const VML_SOURCE = /(<v:(?:fill|image)\b[^>]*?\bsrc=")([^"]*)(")/g;
+const VML_URL =
+	/(<v:(?:(?:fill|image)\b[^>]*?\ssrc|roundrect\b[^>]*?\shref)=")([^"]*)(")/g;
 
 interface UrlScope {
 	base: string;
@@ -91,7 +93,7 @@ const rewriteNode = (
 	done.add(node);
 	if (node.type === "comment") {
 		node.data = node.data.replace(
-			VML_SOURCE,
+			VML_URL,
 			(_, open: string, url: string, close: string) =>
 				`${open}${rewrite(url, scope)}${close}`,
 		);
