@@ -27,6 +27,7 @@
 				"mailemon",
 				"svelte",
 				"tailwindcss",
+				"vitest",
 			],
 		},
 		"apps/site": {
