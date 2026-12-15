@@ -26,13 +26,13 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/javascript": "^1.5.7",
     "@lezer/lr": "^1.4.13",
-    "@lucide/svelte": "^1.88.0",
+    "@lucide/svelte": "^1.89.0",
     "@mailemon/theme": "workspace:*",
     "@replit/codemirror-lang-svelte": "^6.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   }
 }
