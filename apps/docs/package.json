@@ -19,7 +19,7 @@
     "fumadocs-mdx": "^15.6.6",
     "fumadocs-twoslash": "^4.0.6",
     "fumadocs-ui": "npm:@fumadocs/base-ui@^16.20.1",
-    "fumapress": "2.0.3",
+    "fumapress": "2.1.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
