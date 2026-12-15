@@ -1,8 +1,8 @@
 # Outlook
 
-> Render markup only in classic Outlook on Windows using MSO conditional comments.
+> Conditional wrapper that renders markup only in classic Outlook on Windows.
 
-`Outlook` wraps `children` in a marker tag that `render()` converts into `<!--[if mso]>...<![endif]-->`.
+`Outlook` wraps `children` in a `<mailemon-outlook>` marker that `render()` converts into `<!--[if mso]>...<![endif]-->`. Plain-text extraction skips `Outlook` content automatically.
 
 ## Usage
 
@@ -21,6 +21,6 @@
 
 ## Props
 
-| Prop       | Type      | Default      | Description                              |
-| ---------- | --------- | ------------ | ---------------------------------------- |
-| `children` | `Snippet` | **Required** | Markup rendered only in classic Outlook. |
+| Prop       | Type      | Default  | Description                                         |
+| ---------- | --------- | -------- | --------------------------------------------------- |
+| `children` | `Snippet` | Required | Markup rendered only in classic Outlook on Windows. |

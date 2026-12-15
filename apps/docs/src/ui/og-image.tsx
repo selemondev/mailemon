@@ -159,7 +159,7 @@ function cliSessionFor(preset?: OgTerminalPreset): CliSession {
 				{ kind: "ok", text: "stays below Gmail 102 KB clip limit" },
 				{ kind: "ok", text: "passes WCAG contrast in light & dark" },
 				{ kind: "ok", text: "emits MSO conditional VML for Outlook" },
-				{ kind: "info", text: "0 errors, 0 warnings across 4 assertions" },
+				{ kind: "info", text: "0 errors, 0 warnings across 4 checks" },
 				{ kind: "accent", text: "4 pass · 0 fail in 38ms" },
 			],
 		};

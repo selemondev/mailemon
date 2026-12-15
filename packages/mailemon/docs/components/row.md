@@ -1,12 +1,12 @@
 # Row
 
-> Full-width presentation table row whose Column children stay on one horizontal line.
+> Non-stacking horizontal table row for Column cells across all viewport widths.
 
-`Row` renders `<table role="presentation" width="100%"><tbody><tr>...</tr></tbody></table>`. Unlike [`Columns`](/components/columns), cells inside `Row` never stack on mobile screens.
+`Row` renders a full-width `<table role="presentation" width="100%"><tbody><tr>...</tr></tbody></table>`. Unlike [`Columns`](/components/columns), [`Column`](/components/column) children inside `Row` stay side by side on narrow screens.
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Column, Row, Text } from "mailemon";
 </script>
@@ -23,8 +23,8 @@
 
 ## Props
 
-| Prop       | Type      | Default | Description                         |
-| ---------- | --------- | ------- | ----------------------------------- |
-| `class`    | `string`  | —       | Extra CSS class names on the table. |
-| `style`    | `string`  | —       | Inline CSS on the table.            |
-| `children` | `Snippet` | —       | `Column` or `<td>` children.        |
+| Prop       | Type      | Default | Description                             |
+| ---------- | --------- | ------- | --------------------------------------- |
+| `class`    | `string`  | None    | Extra CSS class names on the `<table>`. |
+| `style`    | `string`  | None    | Inline CSS on the `<table>`.            |
+| `children` | `Snippet` | None    | `Column` or `<td>` children.            |

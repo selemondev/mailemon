@@ -1,8 +1,8 @@
 # Plaintext
 
-> Include content only in the plain-text email output and strip it from HTML.
+> Wrapper that includes content only in plain-text output and omits it from HTML emails.
 
-`Plaintext` includes its children when `plainText: true` is passed to `render()` (or `--plain-text` to `mailemon export`) and removes them completely from the final HTML output.
+`Plaintext` includes `children` when `plainText: true` is passed to `render()` or `--plain-text` is passed to `mailemon export`, and removes them from the final HTML output. For content shown only in HTML, use [`NotPlaintext`](/components/not-plaintext).
 
 ## Usage
 
@@ -18,6 +18,6 @@
 
 ## Props
 
-| Prop       | Type      | Default      | Description                                 |
-| ---------- | --------- | ------------ | ------------------------------------------- |
-| `children` | `Snippet` | **Required** | Content included only in plain-text output. |
+| Prop       | Type      | Default  | Description                                 |
+| ---------- | --------- | -------- | ------------------------------------------- |
+| `children` | `Snippet` | Required | Content included only in plain-text output. |

@@ -1,14 +1,15 @@
 # Markdown
 
-> Render GitHub-flavored Markdown as styled email HTML.
+> GitHub-flavored Markdown renderer styled with --mailemon-* email tokens.
 
-`Markdown` parses GitHub-flavored Markdown (tables, task lists, strikethrough, blockquotes, code blocks and lists) synchronously and styles the output with your `--mailemon-*` tokens.
+`Markdown` parses GitHub-flavored Markdown synchronously with `marked` and styles headings, tables, checklists, blockquotes, links, images, and code blocks with `--mailemon-*` tokens.
 
-Raw HTML inside `source` is written as is without sanitization. Pass trusted Markdown only.
+> Do not pass untrusted user input to `source`. Raw HTML inside `source` is
+> written into the email without sanitization.
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Markdown } from "mailemon";
 
@@ -28,11 +29,15 @@ Raw HTML inside `source` is written as is without sanitization. Pass trusted Mar
 
 ## Props
 
-| Prop      | Type                                               | Default      | Description                                        |
-| --------- | -------------------------------------------------- | ------------ | -------------------------------------------------- |
-| `source`  | `string`                                           | **Required** | Trusted Markdown string.                           |
-| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "children">` | —            | Extra attributes forwarded to the wrapper `<div>`. |
+| Prop      | Type                                               | Default  | Description                                        |
+| --------- | -------------------------------------------------- | -------- | -------------------------------------------------- |
+| `source`  | `string`                                           | Required | Trusted GitHub-flavored Markdown string.           |
+| `...rest` | `Omit<HTMLAttributes<HTMLDivElement>, "children">` | None     | Extra attributes forwarded to the wrapper `<div>`. |
 
 ## CSS tokens
 
-Uses `--mailemon-font`, `--mailemon-ink`, `--mailemon-accent`, `--mailemon-border` and `--mailemon-code-background`.
+- `--mailemon-font`
+- `--mailemon-ink` (default `#1a1a1a`)
+- `--mailemon-accent` (default `#0b5cff`)
+- `--mailemon-border` (default `#e5e5e5`)
+- `--mailemon-code-background` (default `#f1f1f3`)

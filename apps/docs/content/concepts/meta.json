@@ -1,6 +1,6 @@
 {
   "title": "Concepts",
-  "description": "How Mailemon works",
+  "description": "Rendering, dark mode, and email CSS rules",
   "root": true,
   "pages": ["rendering-pipeline", "dark-mode-design", "email-css-constraints"]
 }

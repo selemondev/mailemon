@@ -4,70 +4,70 @@
 
 These markdown files are bundled inside the installed `mailemon` package (`node_modules/mailemon/docs/`).
 
-- [Introduction](./index.md): Build HTML emails from Svelte components and vanilla CSS with dark mode for Gmail, Outlook and Apple Mail.
+- [Introduction](./index.md): Build, preview, check, and render HTML emails with Svelte 5 and vanilla CSS.
 
 ## Tutorials
 
-- [Build your first email](./tutorials/first-email.md): Create, preview, check and export a Svelte email template with the Mailemon CLI.
+- [First email](./tutorials/first-email.md): Create, preview, check, and export a Svelte 5 email template with the Mailemon CLI.
 
 ## Guides
 
-- [Set up Mailemon in SvelteKit](./guides/sveltekit-setup.md): Add mailemon/vite to a SvelteKit project, preview templates during vite dev and render HTML in a server route.
-- [Configure dark mode](./guides/dark-mode.md): Define light and dark CSS tokens, swap images in dark mode and choose a colorScheme mode.
+- [Set up Mailemon in SvelteKit](./guides/sveltekit-setup.md): Configure the Mailemon Vite plugin in SvelteKit for live previews and server rendering.
+- [Configure dark mode](./guides/dark-mode.md): Define light and dark CSS tokens, swap images in dark mode, and select a color scheme mode.
 
 ## Components
 
-- [Body](./components/body.md): Full-width email wrapper table with accessible article landmark, lang and dir.
-- [Button](./components/button.md): Email-safe link button with MSO hair-space padding or rounded VML mode for classic Outlook.
-- [CodeBlock](./components/code-block.md): Syntax-highlighted code block powered by Shiki with light and dark token styles.
-- [CodeInline](./components/code-inline.md): Inline monospace code span styled with --mailemon-code-background.
-- [Column](./components/column.md): Column cell that adapts to Columns (stackable) or Row (fixed horizontal cell).
-- [Columns](./components/columns.md): Fluid multi-column layout that sits side by side on desktop and stacks on narrow screens.
-- [Container](./components/container.md): Centered max-width email container with a fixed-width ghost table for classic Outlook.
-- [Font](./components/font.md): Load a web font with @font-face, set Outlook's mso-font-alt and configure --mailemon-font.
-- [Heading](./components/heading.md): Email heading element (h1 through h6) styled with --mailemon-font and --mailemon-ink.
-- [Hr](./components/hr.md): Horizontal divider rule styled with --mailemon-border.
-- [Img](./components/img.md): Block-level email image with attribute and CSS sizing and optional dark mode swap.
-- [Link](./components/link.md): Email anchor element styled with --mailemon-accent and underline.
-- [Markdown](./components/markdown.md): Render GitHub-flavored Markdown as styled email HTML.
-- [NotOutlook](./components/not-outlook.md): Hide markup from classic Outlook on Windows using downlevel-revealed MSO comments.
-- [NotPlaintext](./components/not-plaintext.md): Include content only in the HTML email output and skip it in plain-text extraction.
-- [Outlook](./components/outlook.md): Render markup only in classic Outlook on Windows using MSO conditional comments.
-- [OutlookBackground](./components/outlook-background.md): Background image container with MSO VML fallback for classic Outlook.
-- [Plaintext](./components/plaintext.md): Include content only in the plain-text email output and strip it from HTML.
-- [Preview](./components/preview.md): Hidden inbox preview text shown after the subject line, padded to 200 characters.
-- [Raw](./components/raw.md): Write unescaped markup such as ESP merge tags verbatim into the rendered email.
-- [Row](./components/row.md): Full-width presentation table row whose Column children stay on one horizontal line.
-- [Section](./components/section.md): Full-width presentation table with cell padding for vertical bands in an email.
-- [Spacer](./components/spacer.md): Fixed vertical pixel space skipped by screen readers and plain-text output.
-- [Text](./components/text.md): Email paragraph styled with --mailemon-font and --mailemon-ink.
-- [WithUrl](./components/with-url.md): Prefix relative URLs with a base URL and append query parameters across HTML and VML.
+- [Body](./components/body.md): Full-width email wrapper with page background styling, language, text direction, and article label.
+- [Button](./components/button.md): Call-to-action link button with MSO padding or fixed-size VML support for classic Outlook.
+- [CodeBlock](./components/code-block.md): Syntax-highlighted multi-line code block powered by Shiki with light and dark themes.
+- [CodeInline](./components/code-inline.md): Inline monospace code element styled with email theme tokens.
+- [Column](./components/column.md): Column child inside Columns for responsive stacking or inside Row for fixed horizontal cells.
+- [Columns](./components/columns.md): Multi-column layout that displays side by side on desktop and stacks on narrow screens.
+- [Container](./components/container.md): Centered email container with max-width and a fixed-width MSO table for classic Outlook.
+- [Font](./components/font.md): Web font and system font stack loader that sets --mailemon-font and mso-font-alt.
+- [Heading](./components/heading.md): Email heading element from h1 to h6 with fixed pixel sizes, line heights, and theme tokens.
+- [Hr](./components/hr.md): Full-width horizontal divider styled with --mailemon-border.
+- [Img](./components/img.md): Block-level email image with dual HTML and CSS sizing and optional dark mode swap.
+- [Link](./components/link.md): Inline underlined text link styled with --mailemon-accent.
+- [Markdown](./components/markdown.md): GitHub-flavored Markdown renderer styled with --mailemon-* email tokens.
+- [NotOutlook](./components/not-outlook.md): Conditional wrapper that hides markup from classic Outlook on Windows.
+- [NotPlaintext](./components/not-plaintext.md): Wrapper that renders content in HTML emails while excluding it from plain-text output.
+- [Outlook](./components/outlook.md): Conditional wrapper that renders markup only in classic Outlook on Windows.
+- [OutlookBackground](./components/outlook-background.md): Background image container with CSS cover styling and MSO VML fallback for classic Outlook.
+- [Plaintext](./components/plaintext.md): Wrapper that includes content only in plain-text output and omits it from HTML emails.
+- [Preview](./components/preview.md): Hidden inbox preview text truncated to 200 Unicode characters and padded to block body leakage.
+- [Raw](./components/raw.md): Insert unescaped HTML or email service provider merge tags verbatim into rendered output.
+- [Row](./components/row.md): Non-stacking horizontal table row for Column cells across all viewport widths.
+- [Section](./components/section.md): Full-width presentation table band with inner cell padding for classic Outlook compatibility.
+- [Spacer](./components/spacer.md): Fixed pixel vertical space hidden from screen readers and omitted from plain-text output.
+- [Text](./components/text.md): Body paragraph element styled with 16px email typography and theme tokens.
+- [WithUrl](./components/with-url.md): Rewrite relative links and media paths with a base URL and append query parameters.
 
 ## Integrations
 
-- [Send emails](./integrations/send-emails.md): Render a Svelte email template to HTML and plain text with Mailemon, then send it through an email provider.
-- [Send with Resend](./integrations/resend.md): Render a Svelte email with Mailemon and send it through Resend.
-- [Send with Postmark](./integrations/postmark.md): Render a Svelte email with Mailemon and send it through Postmark.
-- [Send with SendGrid](./integrations/sendgrid.md): Render a Svelte email with Mailemon and send it through SendGrid.
-- [Send with Amazon SES](./integrations/amazon-ses.md): Render a Svelte email with Mailemon and send it through Amazon SES.
-- [Send with Mailgun](./integrations/mailgun.md): Render a Svelte email with Mailemon and send it through Mailgun.
-- [Send with Nodemailer (SMTP)](./integrations/nodemailer.md): Render a Svelte email with Mailemon and send it through Nodemailer and any SMTP server.
+- [Send emails](./integrations/send-emails.md): Render Svelte 5 templates to HTML and plain text, then send them through an email provider or SMTP.
+- [Send with Resend](./integrations/resend.md): Render a Svelte 5 email template with Mailemon and send it through Resend.
+- [Send with Postmark](./integrations/postmark.md): Render a Svelte 5 email template with Mailemon and send it through Postmark.
+- [Send with SendGrid](./integrations/sendgrid.md): Render a Svelte 5 email template with Mailemon and send it through SendGrid.
+- [Send with Amazon SES](./integrations/amazon-ses.md): Render a Svelte 5 email template with Mailemon and send it through Amazon SES.
+- [Send with Mailgun](./integrations/mailgun.md): Render a Svelte 5 email template with Mailemon and send it through Mailgun.
+- [Send with Nodemailer](./integrations/nodemailer.md): Render a Svelte 5 email template with Mailemon and send it through Nodemailer over SMTP.
 
 ## Testing
 
-- [Run email checks in CI](./testing/check-in-ci.md): Fail a build when a template has Gmail clipping, broken CSS, accessibility errors, contrast failures or unsupported email features.
-- [Check emails in unit tests](./testing/check-in-tests.md): Render a template with specific props in a unit test and fail the test on email errors.
+- [Run email checks in CI](./testing/check-in-ci.md): Check Svelte email templates in continuous integration with mailemon check.
+- [Check emails in unit tests](./testing/check-in-tests.md): Test rendered Svelte email templates with custom props and check() diagnostics in Vitest.
 
 ## Reference
 
-- [Render API](./reference/render-api.md): Reference for render, renderDocument, escapeAttribute, CLIENT_IDS and core types exported from Mailemon.
-- [Vite plugin](./reference/vite-plugin.md): Reference for mailemon/vite plugin options, helper exports and preview JSON API routes.
-- [CLI](./reference/cli.md): Reference for the Mailemon command-line interface (dev, export, check) and all flags.
-- [Check API](./reference/check-api.md): Reference for check(html) from mailemon/check and every diagnostic rule, threshold and severity.
-- [CSS tokens](./reference/css-tokens.md): Reference for the built-in --mailemon-* CSS custom properties and their defaults.
+- [Render API](./reference/render-api.md): Functions, options, return types, and client identifiers exported from mailemon.
+- [Vite plugin](./reference/vite-plugin.md): Options, helper functions, and preview HTTP endpoints exported from mailemon/vite.
+- [CLI](./reference/cli.md): Commands, flags, template discovery rules, and exit codes for the mailemon CLI.
+- [Check API](./reference/check-api.md): Diagnostic rules, severities, thresholds, and client coverage for mailemon/check.
+- [CSS tokens](./reference/css-tokens.md): Built-in --mailemon-* CSS custom properties, default values, and dark mode resolution.
 
 ## Concepts
 
-- [Rendering pipeline](./concepts/rendering-pipeline.md): How render() and renderDocument() transform Svelte SSR output into a client-ready HTML email.
-- [Dark mode design](./concepts/dark-mode-design.md): Why email clients break dark mode in different ways and how Mailemon's colorScheme modes handle each client.
-- [Email CSS constraints](./concepts/email-css-constraints.md): Why Mailemon uses vanilla CSS with LightningCSS lowering, avoids Tailwind and emits table and VML markup for classic Outlook.
+- [Rendering pipeline](./concepts/rendering-pipeline.md): How render() and renderDocument() transform Svelte 5 templates into HTML and plain text.
+- [Dark mode design](./concepts/dark-mode-design.md): Email client dark mode models, CSS token compilation, color scheme modes, and contrast simulation.
+- [Email CSS constraints](./concepts/email-css-constraints.md): Gmail stylesheet limits, supported CSS syntax, and classic Outlook layout rules.

@@ -1,12 +1,12 @@
 # Body
 
-> Full-width email wrapper table with accessible article landmark, lang and dir.
+> Full-width email wrapper with page background styling, language, text direction, and article label.
 
-`Body` wraps the email content in a full-width presentation table and a `<div role="article" aria-roledescription="email">`. It inherits `lang` and `dir` from `render()` options automatically because email clients strip `lang` from `<html>`.
+`Body` wraps email content in a full-width presentation table and a `<div role="article" aria-roledescription="email">`. `lang` and `dir` inherit from `render()` options by default so email clients that strip attributes from `<html>` keep language and direction metadata.
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Body, Container, Heading, Preview, Section, Text } from "mailemon";
 </script>
@@ -29,6 +29,8 @@
 
 ### Right-to-left email
 
+Pass `lang` and `dir` directly to override the values passed to `render()`:
+
 ```svelte
 <Body lang="ar" dir="rtl" label="مرحبا بك في Acme">
 	<Section padding="32px 12px">
@@ -41,14 +43,14 @@
 
 ## Props
 
-| Prop       | Type                       | Default                  | Description                                                  |
-| ---------- | -------------------------- | ------------------------ | ------------------------------------------------------------ |
-| `lang`     | `string`                   | `render` `lang` (`"en"`) | Language of the email content.                               |
-| `dir`      | `"ltr" \| "rtl" \| "auto"` | `render` `dir` (`"ltr"`) | Text direction of the email content.                         |
-| `label`    | `string`                   | —                        | Accessible name read by screen readers as the article label. |
-| `class`    | `string`                   | —                        | Extra CSS class names on the outer table.                    |
-| `style`    | `string`                   | —                        | Inline CSS on the outer table.                               |
-| `children` | `Snippet`                  | —                        | Email content.                                               |
+| Prop       | Type            | Default                    | Description                                         |
+| ---------- | --------------- | -------------------------- | --------------------------------------------------- |
+| `lang`     | `string`        | `render()` `lang` (`"en"`) | Language code written to the inner article wrapper. |
+| `dir`      | `TextDirection` | `render()` `dir` (`"ltr"`) | Text direction (`"ltr"`, `"rtl"`, or `"auto"`).     |
+| `label`    | `string`        | None                       | Accessible name written to `aria-label`.            |
+| `class`    | `string`        | None                       | Extra CSS class names on the outer `<table>`.       |
+| `style`    | `string`        | None                       | Inline CSS on the outer `<table>`.                  |
+| `children` | `Snippet`       | None                       | Email body content.                                 |
 
 ## CSS tokens
 

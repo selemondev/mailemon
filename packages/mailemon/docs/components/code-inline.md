@@ -1,12 +1,12 @@
 # CodeInline
 
-> Inline monospace code span styled with --mailemon-code-background.
+> Inline monospace code element styled with email theme tokens.
 
-`CodeInline` renders an inline `<code>` element with padding, rounded corners and a monospace font stack.
+`CodeInline` renders an inline `<code>` element with padding, `4px` rounded corners, `0.875em` font size, and a monospace font stack.
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { CodeInline, Text } from "mailemon";
 </script>
@@ -18,7 +18,7 @@
 
 ## Props
 
-Accepts all standard `HTMLAttributes<HTMLElement>` (`class`, `style`, `children`, etc.).
+Accepts all standard `HTMLAttributes<HTMLElement>` attributes (`class`, `style`, `id`, and `children`).
 
 ## CSS tokens
 

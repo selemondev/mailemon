@@ -1,6 +1,6 @@
 {
   "title": "Components",
-  "description": "Building blocks for email layouts",
+  "description": "Svelte 5 components for email layout and content",
   "root": true,
   "pages": [
     "body",

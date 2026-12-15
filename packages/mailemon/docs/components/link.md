@@ -1,25 +1,25 @@
 # Link
 
-> Email anchor element styled with --mailemon-accent and underline.
+> Inline underlined text link styled with --mailemon-accent.
 
-`Link` renders an `<a>` element colored with `--mailemon-accent` and underlined by default.
+`Link` renders an `<a>` element colored with `--mailemon-accent` and underlined by default. For standalone call-to-action buttons, use [`Button`](/components/button).
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Link, Text } from "mailemon";
 </script>
 
 <Text>
-	Manage notifications in your
+	Manage notifications in
 	<Link href="https://example.com/settings">account settings</Link>.
 </Text>
 ```
 
 ## Props
 
-Accepts all standard `HTMLAnchorAttributes` (`href`, `target`, `rel`, `class`, `style`, `children`, etc.).
+Accepts all standard `HTMLAnchorAttributes` (`href`, `target`, `rel`, `class`, `style`, and `children`).
 
 ## CSS tokens
 

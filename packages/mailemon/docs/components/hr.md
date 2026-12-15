@@ -1,12 +1,12 @@
 # Hr
 
-> Horizontal divider rule styled with --mailemon-border.
+> Full-width horizontal divider styled with --mailemon-border.
 
-`Hr` renders a full-width `<hr>` with a 1px top border styled from `--mailemon-border` and `24px` vertical margin.
+`Hr` renders a full-width `<hr>` element with a `1px` top border styled by `--mailemon-border` and `24px` top and bottom margin. For empty vertical space without a rule, use [`Spacer`](/components/spacer).
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Hr, Text } from "mailemon";
 </script>
@@ -18,7 +18,7 @@
 
 ## Props
 
-Accepts all standard `HTMLAttributes<HTMLHRElement>` (`class`, `style`, `id`, etc.).
+Accepts all standard `HTMLAttributes<HTMLHRElement>` attributes (`class`, `style`, and `id`).
 
 ## CSS tokens
 

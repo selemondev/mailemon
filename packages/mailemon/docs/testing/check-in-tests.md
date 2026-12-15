@@ -1,12 +1,12 @@
 # Check emails in unit tests
 
-> Render a template with specific props in a unit test and fail the test on email errors.
+> Test rendered Svelte email templates with custom props and check() diagnostics in Vitest.
 
-`mailemon check` tests each template with its preview props. To test other props, render the template in a unit test and call `check()` from `mailemon/check`.
+`mailemon check` evaluates each template with its exported `previewProps`. To test conditional branches and custom prop values, render the template in a unit test and inspect diagnostics with `check()` from `mailemon/check`.
 
-## Assert diagnostics in a test
+## Test rendered output and diagnostics
 
-Import `render` from `mailemon` and `check` from `mailemon/check`:
+Load `mailemon()` and `@sveltejs/vite-plugin-svelte` (or `sveltekit()`) in `vite.config.ts` so Vitest compiles `.svelte` email imports. Import `render` from `mailemon` and `check` from `mailemon/check`:
 
 <!-- tests/welcome.test.ts -->
 ```ts
@@ -22,21 +22,21 @@ test("welcome email renders without errors", async () => {
 	});
 
 	const diagnostics = [...result.diagnostics, ...check(result.html)];
-	const errors = diagnostics.filter((d) => d.severity === "error");
+	const errors = diagnostics.filter((item) => item.severity === "error");
 
 	expect(errors).toEqual([]);
-	expect(result.size.bytes).toBeLessThan(102_400);
+	expect(result.size.bytes).toBeLessThanOrEqual(102_400);
 	expect(result.text).toContain("Welcome, Ada");
 });
 ```
 
-The test fails when:
+This test checks three conditions:
 
-- a diagnostic has the `error` severity.
-- the email is 102,400 bytes or larger, which is where Gmail clips messages.
-- the plain-text version does not contain the greeting.
+- Zero `error` diagnostics appear across render-time and `check()` rules.
+- Rendered HTML stays within Gmail's `102,400`-byte clip threshold.
+- Plain-text output contains the expected greeting.
 
-## Related
+## Next steps
 
-- [Run email checks in CI](/testing/check-in-ci) to check every template on each build.
-- [Check API reference](/reference/check-api) for every diagnostic rule, threshold and severity.
+- [Run email checks in CI](/testing/check-in-ci): Automate checks for every template in CI.
+- [Check API reference](/reference/check-api): Review every diagnostic rule, severity, and threshold.

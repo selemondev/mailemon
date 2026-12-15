@@ -1,12 +1,12 @@
 # Heading
 
-> Email heading element (h1 through h6) styled with --mailemon-font and --mailemon-ink.
+> Email heading element from h1 to h6 with fixed pixel sizes, line heights, and theme tokens.
 
-`Heading` renders an `<h1>` through `<h6>` element with consistent email font sizes, line heights and bold weight.
+`Heading` renders an `<h1>` through `<h6>` element with `700` font weight, `16px` bottom margin, and theme typography tokens.
 
 ## Usage
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Heading, Text } from "mailemon";
 </script>
@@ -15,17 +15,17 @@
 <Text>Your account is ready.</Text>
 
 <Heading as="h2">First steps</Heading>
-<Text>Create a project and invite your team.</Text>
+<Text>Create a project and invite teammates.</Text>
 ```
 
 ## Props
 
-| Prop      | Type                                           | Default | Description                                         |
-| --------- | ---------------------------------------------- | ------- | --------------------------------------------------- |
-| `as`      | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"h1"`  | HTML heading tag.                                   |
-| `...rest` | `HTMLAttributes<HTMLHeadingElement>`           | —       | Attributes (`class`, `style`, `id`) and `children`. |
+| Prop      | Type                                           | Default | Description                                                          |
+| --------- | ---------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| `as`      | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"h1"`  | HTML heading tag.                                                    |
+| `...rest` | `HTMLAttributes<HTMLHeadingElement>`           | None    | Standard heading attributes (`class`, `style`, `id`) and `children`. |
 
-## Default sizes
+## Default scale
 
 | Level | Font size | Line height |
 | ----- | --------- | ----------- |
