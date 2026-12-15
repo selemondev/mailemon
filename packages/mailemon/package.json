@@ -111,19 +111,8 @@
   },
   "peerDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
-    "svelte": "^5.36.0",
+    "svelte": "^5.46.4",
     "vite": "^8.3.0"
-  },
-  "peerDependenciesMeta": {
-    "@sveltejs/vite-plugin-svelte": {
-      "optional": true
-    },
-    "svelte": {
-      "optional": true
-    },
-    "vite": {
-      "optional": true
-    }
   },
   "engines": {
     "node": ">=24"

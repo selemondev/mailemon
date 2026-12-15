@@ -3,9 +3,6 @@ import { relative } from "node:path";
 
 import { parseCommand, USAGE } from "./args.js";
 import type { Command } from "./args.js";
-import { checkTemplates, formatCheckSummary } from "./check.js";
-import { startPreviewServer } from "./dev/server.js";
-import { exportTemplates } from "./export.js";
 
 const run = async (command: Command): Promise<number> => {
 	if (command.name === "help") {
@@ -13,11 +10,13 @@ const run = async (command: Command): Promise<number> => {
 		return command.exitCode;
 	}
 	if (command.name === "check") {
+		const { checkTemplates, formatCheckSummary } = await import("./check.js");
 		const summary = await checkTemplates(command.dir, command.colorScheme);
 		console.log(formatCheckSummary(summary));
 		return summary.errors > 0 ? 1 : 0;
 	}
 	if (command.name === "dev") {
+		const { startPreviewServer } = await import("./dev/server.js");
 		const server = await startPreviewServer({
 			dir: command.dir,
 			port: command.port,
@@ -37,6 +36,7 @@ const run = async (command: Command): Promise<number> => {
 		return 0;
 	}
 	const { options } = command;
+	const { exportTemplates } = await import("./export.js");
 	const exported = await exportTemplates(options);
 	let errors = 0;
 	for (const template of exported) {

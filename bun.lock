@@ -128,14 +128,9 @@
       },
       "peerDependencies": {
         "@sveltejs/vite-plugin-svelte": "^7.0.0",
-        "svelte": "^5.36.0",
+        "svelte": "^5.46.4",
         "vite": "^8.3.0",
       },
-      "optionalPeers": [
-        "@sveltejs/vite-plugin-svelte",
-        "svelte",
-        "vite",
-      ],
     },
     "packages/theme": {
       "name": "@mailemon/theme",
