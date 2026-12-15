@@ -9,6 +9,7 @@ import { templateFolderOn } from "../cli/templates.js";
 import { compileTemplates } from "../compiler/annotate.js";
 import type { ColorSchemeMode } from "../core/types.js";
 import { EMAILS_FOLDER, folderPattern, injectCss } from "./inject.js";
+import { configurePreviewCompiler } from "./preview-compiler.js";
 
 export { injectCssOption, isEmailTemplate } from "./inject.js";
 
@@ -117,8 +118,12 @@ export const mailemon = (options: MailemonPluginOptions = {}): Plugin[] => {
 	const css: Plugin = {
 		...injectCss(() => include),
 		configResolved(config) {
-			if (options.include !== undefined || options.emails === undefined) return;
-			include = folderPattern(resolve(config.root, options.emails));
+			if (options.include === undefined && options.emails !== undefined) {
+				include = folderPattern(resolve(config.root, options.emails));
+			}
+			if (config.command === "serve" && options.preview !== false) {
+				configurePreviewCompiler(config, include);
+			}
 		},
 	};
 	const compile = compileTemplates();
