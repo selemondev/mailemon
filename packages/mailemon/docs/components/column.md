@@ -1,17 +1,17 @@
 # Column
 
-> Column cell that adapts to Columns (stackable) or Row (fixed horizontal cell).
+> Column child inside Columns for responsive stacking or inside Row for fixed horizontal cells.
 
-`Column` changes its markup based on its parent:
+`Column` adapts its rendered HTML to its parent component:
 
-- Inside [`Columns`](/components/columns), it renders a stackable `display: inline-block` block with an MSO `<td>` wrapper and optional gap spacer.
-- Inside [`Row`](/components/row) (outside `Columns`), it renders a plain `<td>`.
+- Inside [`Columns`](/components/columns), `Column` renders a stackable `display: inline-block` container with a `max-width` slot, an MSO `<td>` wrapper for classic Outlook, and an optional gap spacer.
+- Inside [`Row`](/components/row), `Column` renders a plain `<td>`.
 
 ## Usage
 
-### Inside `Columns` (stackable)
+### Stackable columns
 
-```svelte preview
+```svelte
 <script lang="ts">
 	import { Column, Columns, Text } from "mailemon";
 </script>
@@ -26,7 +26,7 @@
 </Columns>
 ```
 
-### Inside `Row` (non-stacking)
+### Non-stacking cells
 
 ```svelte
 <script lang="ts">
@@ -45,8 +45,8 @@
 
 ## Props
 
-| Prop       | Type      | Default | Description            |
-| ---------- | --------- | ------- | ---------------------- |
-| `class`    | `string`  | —       | Extra CSS class names. |
-| `style`    | `string`  | —       | Inline CSS.            |
-| `children` | `Snippet` | —       | Column content.        |
+| Prop       | Type      | Default | Description                                  |
+| ---------- | --------- | ------- | -------------------------------------------- |
+| `class`    | `string`  | None    | Extra CSS class names on the column element. |
+| `style`    | `string`  | None    | Inline CSS on the column element.            |
+| `children` | `Snippet` | None    | Column content.                              |

@@ -1,10 +1,17 @@
 # Set up Mailemon in SvelteKit
 
-> Add mailemon/vite to a SvelteKit project, preview templates during vite dev and render HTML in a server route.
+> Configure the Mailemon Vite plugin in SvelteKit for live previews and server rendering.
 
-Start with a SvelteKit 3 project and Node.js 24 or later. The example uses Svelte 5.60.2, Vite 8.4.1 and `@sveltejs/vite-plugin-svelte` 7.3.3.
+Register the `mailemon/vite` plugin in SvelteKit to mount the live preview at `/__mailemon/` during development and render `.svelte` templates inside server routes.
 
-## 1. Install Mailemon
+## Prerequisites
+
+- Node.js `24` or later
+- Svelte `^5.46.4`, Vite `^8.3.0`, and `@sveltejs/vite-plugin-svelte` `^7.0.0`
+
+### Install Mailemon
+
+Install `mailemon` in the SvelteKit project:
 
 <!-- npm -->
 ```bash
@@ -26,9 +33,9 @@ yarn add mailemon
 bun add mailemon
 ```
 
-## 2. Register the Vite plugin
+### Register the Vite plugin
 
-Add `mailemon()` before `sveltekit()` in `vite.config.ts`. Keep the existing adapter and project options. Templates with top-level `await` need the `experimental.async` compiler option shown below.
+Add `mailemon()` before `sveltekit()` in `vite.config.ts`. Placing `mailemon()` first lets `mailemon:css` inject `<svelte:options css="injected" />` before Svelte compiles email templates.
 
 <!-- vite.config.ts -->
 ```ts
@@ -46,9 +53,11 @@ export default defineConfig({
 });
 ```
 
-## 3. Check the import alias
+Include `experimental.async` only when templates use top-level `await`. In SvelteKit 2, place `compilerOptions.experimental.async` in `svelte.config.js` instead of `sveltekit()`.
 
-The endpoint imports the template from `#lib/emails/welcome.svelte`. Add the `#lib/*` entry to the existing `imports` map in `package.json` if missing.
+### Configure the library import alias
+
+In SvelteKit 3, map `#lib/*` in `package.json` if it is not already configured. SvelteKit 2 projects can import from `$lib/emails/welcome.svelte` instead.
 
 <!-- package.json -->
 ```json
@@ -59,51 +68,60 @@ The endpoint imports the template from `#lib/emails/welcome.svelte`. Add the `#l
 }
 ```
 
-SvelteKit 2 projects can keep `$lib/emails/welcome.svelte` and set `compilerOptions.experimental.async` in `svelte.config.js`. SvelteKit 3 takes those options in `sveltekit()` instead.
+### Create an email template
 
-## 4. Create an email template
-
-Create `src/lib/emails/welcome.svelte`. The plugin checks `src/lib/emails`, `src/emails` and `emails` in that order.
+Create `src/lib/emails/welcome.svelte`. Without an explicit `emails` option, `mailemon()` discovers the first existing folder from `src/lib/emails`, `src/emails`, and `emails`.
 
 <!-- src/lib/emails/welcome.svelte -->
 ```svelte
 <script module lang="ts">
 	interface Props {
 		name: string;
+		startUrl: string;
 	}
 
 	export const previewProps: Props = {
 		name: "Ada",
+		startUrl: "https://example.com/start",
 	};
 </script>
 
 <script lang="ts">
-	import { Body, Container, Heading, Preview, Section, Text } from "mailemon";
+	import {
+		Body,
+		Button,
+		Container,
+		Heading,
+		Preview,
+		Section,
+		Text,
+	} from "mailemon";
 
-	let { name }: Props = $props();
+	let { name, startUrl }: Props = $props();
 </script>
 
 <svelte:head>
-	<title>Welcome</title>
+	<title>Welcome to Acme</title>
 </svelte:head>
 
-<Preview text="Your account is ready." />
+<Preview text="Your Acme account is ready." />
 
-<Body label="Welcome">
+<Body label="Welcome to Acme">
 	<Section padding="32px 12px">
 		<Container padding="40px 36px">
 			<Heading>Welcome, {name}</Heading>
-			<Text>Your account is active.</Text>
+			<Text>Your Acme account is ready to use.</Text>
+			<Button href={startUrl} paddingX={24} radius={8}>Open Acme</Button>
 		</Container>
 	</Section>
 </Body>
 ```
 
-Files whose name starts with `_`, such as `_layout.svelte`, are treated as partials and do not appear in the preview list.
+Files and folders starting with `_`, such as `_layout.svelte` and `_theme.svelte`, are skipped as partials.
 
-## 5. Open the preview
+### Open the preview
 
-Start the Vite development server.
+Start the development server:
 
 <!-- npm -->
 ```bash
@@ -125,18 +143,18 @@ yarn dev
 bun run dev
 ```
 
-Vite prints the preview URL under the local server address:
+Vite prints the preview URL below the local server address:
 
 ```txt
   ➜  Local:   http://localhost:5173/
   ➜  Mailemon: http://localhost:5173/__mailemon/ (src/lib/emails)
 ```
 
-Open `http://localhost:5173/__mailemon/` to inspect your template.
+Open `http://localhost:5173/__mailemon/` to inspect rendered HTML, plain text, and source code.
 
-## 6. Render the email in a server endpoint
+### Render in a server endpoint
 
-Import `render` from `mailemon` and pass the Svelte component and its props.
+Import `render` from `mailemon` inside a SvelteKit server route and pass the template with its props:
 
 <!-- src/routes/api/welcome/+server.ts -->
 ```ts
@@ -145,17 +163,17 @@ import Welcome from "#lib/emails/welcome.svelte";
 
 export const POST = async () => {
 	const { html, text } = await render(Welcome, {
-		props: { name: "Ada" },
+		props: { name: "Ada", startUrl: "https://example.com/start" },
 		plainText: true,
 	});
 	return Response.json({ html, text });
 };
 ```
 
-Send a `POST` request to `/api/welcome`. The response contains `html` and `text` for the greeting `Welcome, Ada`.
+Pass `html` and `text` to an email provider on the server as shown in [Send emails](/integrations/send-emails).
 
 ## Next steps
 
-- [Vite plugin reference](/reference/vite-plugin) for all plugin options and preview JSON API routes.
-- [Render API reference](/reference/render-api) for `render` options and return fields.
-- [Run email checks in CI](/testing/check-in-ci) to catch email regressions before deployment.
+- [Vite plugin reference](/reference/vite-plugin): Review `MailemonPluginOptions`, helper exports, and preview API routes.
+- [Render API reference](/reference/render-api): Review `render()` options, `RenderResult`, and diagnostic types.
+- [Run email checks in CI](/testing/check-in-ci): Automate template checks on every build.

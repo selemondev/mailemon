@@ -1,12 +1,12 @@
-# Build your first email
+# First email
 
-> Create, preview, check and export a Svelte email template with the Mailemon CLI.
+> Create, preview, check, and export a Svelte 5 email template with the Mailemon CLI.
 
-Build a welcome email with Svelte 5 components, preview it in a browser, check it for email client issues and export the final HTML and plain text.
+Create a welcome email template, inspect it in the preview server, check it for email client errors, and export static HTML and plain text.
 
-## 1. Install Mailemon
+### Install Mailemon
 
-The CLI and Vite plugin require Node.js 24 or later, Svelte `^5.46.4`, Vite `^8.3.0` and `@sveltejs/vite-plugin-svelte` `^7.0.0`.
+Install `mailemon` and its peer dependencies inside a Node.js 24 project:
 
 <!-- npm -->
 ```bash
@@ -28,9 +28,9 @@ yarn add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 ```
 
-## 2. Create the emails folder and template
+### Create the template
 
-Create a folder named `emails`. Inside it, create `welcome.svelte`.
+Create `emails/welcome.svelte`. Export `previewProps` from `<script module>` so `mailemon dev`, `mailemon check`, and `mailemon export` can supply props automatically.
 
 <!-- emails/welcome.svelte -->
 ```svelte
@@ -77,13 +77,11 @@ Create a folder named `emails`. Inside it, create `welcome.svelte`.
 </Body>
 ```
 
-The `<script module>` block exports `previewProps`. The CLI uses `previewProps` when it renders the template in `dev`, `check` and `export`.
+`<svelte:head>` sets `<title>`, which satisfies the `document-title` accessibility rule. `Body` sets `aria-label` from `label` and writes `lang` and `dir` onto the email wrapper.
 
-The `<svelte:head>` block sets `<title>`. Screen readers and accessibility checks require a non-empty document title.
+### Preview the template
 
-## 3. Preview the email
-
-Start the preview server.
+Start the preview server:
 
 <!-- npm -->
 ```bash
@@ -105,11 +103,11 @@ yarn mailemon dev
 bunx mailemon dev
 ```
 
-Open `http://localhost:3000` in your browser. Select `welcome.svelte` from the sidebar. Edit the heading text and save the file. The preview updates automatically.
+Open `http://localhost:3000` and select `welcome.svelte`. Changes saved to `emails/welcome.svelte` reload the preview automatically.
 
-## 4. Check for email client issues
+### Check for client issues
 
-Run the checker on the `emails` folder.
+Run the checker on the `emails` folder:
 
 <!-- npm -->
 ```bash
@@ -131,11 +129,11 @@ yarn mailemon check
 bunx mailemon check
 ```
 
-The command renders each template and checks Gmail limits, accessibility, contrast and client support. It prints `no problems` when all checks pass.
+`mailemon check` renders each template and inspects Gmail size and CSS limits, accessibility, WCAG AA contrast, and Can I Email support. If a template triggers an `error` diagnostic or fails to render, the command exits with code `1`. Warnings report client support trade-offs and exit with code `0`.
 
-## 5. Export HTML and plain text
+### Export HTML and plain text
 
-Export the template to the `out` folder with a plain-text file and minified HTML.
+Export the rendered template to `out/` with minified HTML and a plain-text file:
 
 <!-- npm -->
 ```bash
@@ -159,11 +157,13 @@ bunx mailemon export --plain-text --minify
 
 The command writes two files:
 
-- `out/welcome.html` contains the inlined HTML email with Outlook conditional markup.
-- `out/welcome.txt` contains the plain-text version.
+- `out/welcome.html`: Inlined HTML email with classic Outlook conditional markup.
+- `out/welcome.txt`: Plain-text fallback with formatted links.
 
 ## Next steps
 
-- [Set up Mailemon in SvelteKit](/guides/sveltekit-setup) to render emails from your application server.
-- [Configure dark mode](/guides/dark-mode) to define light and dark color tokens.
-- [Body](/components/body), [Button](/components/button) and [Container](/components/container) for component props and examples.
+- [Set up Mailemon in SvelteKit](/guides/sveltekit-setup): Render emails inside SvelteKit server routes.
+- [Configure dark mode](/guides/dark-mode): Add light and dark color tokens and dark image swaps.
+- [Send emails](/integrations/send-emails): Deliver rendered output through an email provider.
+- [CLI reference](/reference/cli): Review all `dev`, `check`, and `export` flags.
+- [Check API reference](/reference/check-api): Review every diagnostic rule and threshold.

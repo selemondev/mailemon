@@ -40,7 +40,7 @@ const suggestions: {
 }[] = [
 	{
 		url: "/tutorials/first-email",
-		title: "Build your first email",
+		title: "First email",
 		section: "Tutorials",
 		icon: <BookOpen />,
 	},

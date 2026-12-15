@@ -1,9 +1,9 @@
 ---
 title: NotPlaintext
-description: Include content only in the HTML email output and skip it in plain-text extraction.
+description: Wrapper that renders content in HTML emails while excluding it from plain-text output.
 ---
 
-`NotPlaintext` keeps its children in the final HTML output (unwrapping its wrapper element) and omits them when generating plain text.
+`NotPlaintext` keeps `children` in the rendered HTML email. Plain-text extraction skips `children` when `plainText: true` is passed to `render()` or `--plain-text` is passed to `mailemon export`. For content shown only in plain text, use [`Plaintext`](/components/plaintext).
 
 ## Usage
 
@@ -19,6 +19,6 @@ description: Include content only in the HTML email output and skip it in plain-
 
 ## Props
 
-| Prop       | Type      | Default      | Description                           |
-| ---------- | --------- | ------------ | ------------------------------------- |
-| `children` | `Snippet` | **Required** | Content included only in HTML output. |
+| Prop       | Type      | Default  | Description                                              |
+| ---------- | --------- | -------- | -------------------------------------------------------- |
+| `children` | `Snippet` | Required | Content kept in HTML output and omitted from plain text. |

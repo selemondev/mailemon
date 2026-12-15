@@ -1,46 +1,53 @@
 ---
 title: Send with Mailgun
-description: Render a Svelte email with Mailemon and send it through Mailgun.
+description: Render a Svelte 5 email template with Mailemon and send it through Mailgun.
 ---
 
-Render a Svelte email template with Mailemon and send it through Mailgun. Mailgun delivers both HTML and plain text (a text-only fallback without HTML styling). When you finish, your server script sends a welcome email through the Mailgun API.
+Render HTML and plain text with `render()` and pass both fields to `mailgun.messages.create()`.
 
 ## Prerequisites
 
-- A Mailgun account with a sending domain added
-- Node.js 24 or later and [Vite server rendering](/reference/vite-plugin) for `./emails/welcome.svelte`
+- A Mailgun account with a sending domain and API key
+- Node.js `24` or later with [Vite server rendering](/reference/vite-plugin) and `emails/welcome.svelte`
 
-## 1. Install the packages
+<Steps>
+<Step>
 
-Install `mailemon` and the `mailgun.js` SDK (software development kit).
+### Install packages
 
-```bash tab="npm"
+```bash tab="npm" tab-group="mailemon-pm"
 npm install mailemon mailgun.js
 ```
 
-```bash tab="pnpm"
+```bash tab="pnpm" tab-group="mailemon-pm"
 pnpm add mailemon mailgun.js
 ```
 
-```bash tab="yarn"
+```bash tab="yarn" tab-group="mailemon-pm"
 yarn add mailemon mailgun.js
 ```
 
-```bash tab="bun"
+```bash tab="bun" tab-group="mailemon-pm"
 bun add mailemon mailgun.js
 ```
 
-## 2. Store the API key
+</Step>
+<Step>
 
-Copy an API key (a secret token that authenticates requests to Mailgun) from your Mailgun dashboard. Store the key in an environment variable (a secret value kept outside your source code) in your `.env` file.
+### Set the API key
+
+Add `MAILGUN_API_KEY` to `.env`:
 
 ```dotenv title=".env"
 MAILGUN_API_KEY=...
 ```
 
-## 3. Render and send the email
+</Step>
+<Step>
 
-Create `send-welcome.ts`. Pass `FormData` (the web API object built into Node.js 18 and later for multipart HTTP requests) to `new Mailgun(FormData)`. Then render the template with `plainText: true` and call `mailgun.messages.create()`.
+### Render and send
+
+Create `send-welcome.ts` in a Vite server module or SvelteKit route. Pass the built-in `FormData` constructor to `new Mailgun(FormData)`:
 
 ```ts title="send-welcome.ts"
 import { render } from "mailemon";
@@ -53,12 +60,12 @@ const mailgun = new Mailgun(FormData).client({
 });
 
 const { html, text } = await render(Welcome, {
-	props: { name: "Ada" },
+	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
 
-await mailgun.messages.create("mg.acme.dev", {
-	from: "Acme <hello@mg.acme.dev>",
+await mailgun.messages.create("mg.acme.example", {
+	from: "Acme <hello@mg.acme.example>",
 	to: ["ada@example.com"],
 	subject: "Welcome to Acme",
 	html,
@@ -66,13 +73,19 @@ await mailgun.messages.create("mg.acme.dev", {
 });
 ```
 
-The first argument of `mailgun.messages.create()` is your sending domain (replace `"mg.acme.dev"` with your own domain). When `plainText` is not enabled, `render()` returns `text` as `null`. Passing `text ?? undefined` avoids attaching an empty plain-text body. If your Mailgun account is in the EU region, pass `url: "https://api.eu.mailgun.net"` inside `client()`. If the request fails, `mailgun.messages.create()` rejects with an error.
+Replace `"mg.acme.example"` with the configured Mailgun sending domain. For EU accounts, pass `url: "https://api.eu.mailgun.net"` to `client()`.
 
-## 4. Verify a sending domain
+</Step>
+<Step>
 
-Mailgun sends email from a verified domain. Add your domain in the Mailgun dashboard and prove ownership with DNS (Domain Name System) records. Follow the [Mailgun guide](https://documentation.mailgun.com/docs/mailgun/user-manual/domains/) to add and verify a domain.
+### Configure a sending domain
 
-## Related
+Add the domain in Mailgun and publish its DNS records. See the [Mailgun domain documentation](https://documentation.mailgun.com/docs/mailgun/user-manual/domains/).
 
-- [Send emails](/integrations/send-emails) for the shared render steps and a SvelteKit server endpoint example
-- [Render API reference](/reference/render-api) for every `render()` option
+</Step>
+</Steps>
+
+## Next steps
+
+- [Send emails](/integrations/send-emails): Review SvelteKit endpoint setup and multi-recipient patterns.
+- [Render API reference](/reference/render-api): Review all `render()` options and return fields.

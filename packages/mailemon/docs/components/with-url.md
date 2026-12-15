@@ -1,8 +1,8 @@
 # WithUrl
 
-> Prefix relative URLs with a base URL and append query parameters across HTML and VML.
+> Rewrite relative links and media paths with a base URL and append query parameters.
 
-`WithUrl` rewrites relative URLs and appends query parameters for all links and media inside `children` during rendering, then removes its wrapper element.
+`WithUrl` rewrites relative URLs and appends query parameters across descendant links, images, media attributes, and classic Outlook VML elements. After rewriting, Mailemon removes the wrapper element.
 
 ## Usage
 
@@ -20,18 +20,18 @@
 </WithUrl>
 ```
 
-## Rewriting rules
+## Rewriting behavior
 
-- Rewrites `a[href]`, `area[href]`, `img[src,srcset]`, `source[src,srcset]`, `video[src,poster]`, `table/td/th[background]` and the Outlook VML attributes `v:roundrect[href]`, `v:fill[src]` and `v:image[src]`.
-- `base` prefixes relative paths only; absolute `https://` URLs keep their origin.
-- `parameters` appends to both relative and absolute URLs while preserving `#hash` fragments. Leading `?` or `&` is stripped automatically.
-- Skips `mailto:`, `tel:`, `sms:`, `#`, `data:`, `cid:` and ESP merge tags (`{{`, `{%`, `*|`, `%%`, `[[`).
-- Nested `WithUrl` wrappers apply innermost-first without double-rewriting the same node.
+- Targets `a[href]`, `area[href]`, `img[src, srcset]`, `source[src, srcset]`, `video[src, poster]`, `table[background]`, `td[background]`, `th[background]`, `v:roundrect[href]`, `v:image[src]`, and `v:fill[src]`.
+- `base` prefixes relative paths only. Absolute URLs (`https://`, `http://`, `//`) keep their origin.
+- `parameters` appends to both relative and absolute URLs while preserving `#hash` fragments. Leading `?` and `&` characters are stripped.
+- Leaves `mailto:`, `tel:`, `sms:`, `#`, `data:`, `cid:`, and template merge tags (`{{`, `{%`, `*|`, `%%`, `[[`) unchanged.
+- Nested `WithUrl` wrappers apply innermost-first without rewriting the same node twice.
 
 ## Props
 
-| Prop         | Type      | Default      | Description                                           |
-| ------------ | --------- | ------------ | ----------------------------------------------------- |
-| `base`       | `string`  | —            | Base URL prepended to relative links and image paths. |
-| `parameters` | `string`  | —            | Query string appended to links and image URLs.        |
-| `children`   | `Snippet` | **Required** | Scoped email markup.                                  |
+| Prop         | Type      | Default  | Description                                                          |
+| ------------ | --------- | -------- | -------------------------------------------------------------------- |
+| `base`       | `string`  | None     | Base URL prepended to relative link and media paths.                 |
+| `parameters` | `string`  | None     | Query string appended to link and media URLs, without a leading `?`. |
+| `children`   | `Snippet` | Required | Scoped email markup.                                                 |

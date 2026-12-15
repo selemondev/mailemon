@@ -1,10 +1,10 @@
 # NotOutlook
 
-> Hide markup from classic Outlook on Windows using downlevel-revealed MSO comments.
+> Conditional wrapper that hides markup from classic Outlook on Windows.
 
-`NotOutlook` wraps `children` in a marker tag that `render()` converts into `<!--[if !mso]><!-->...<!--<![endif]-->`.
+`NotOutlook` wraps `children` in a `<mailemon-not-outlook>` marker that `render()` converts into `<!--[if !mso]><!-->...<!--<![endif]-->`.
 
-`mailemon/check` recognizes `<!--[if !mso]>` blocks and suppresses `outlook-windows-classic` warnings for CSS and HTML placed inside `NotOutlook`.
+`mailemon/check` recognizes `<!--[if !mso]>` blocks and omits `outlook-windows-classic` compatibility warnings for CSS and HTML inside `NotOutlook`. Pair `NotOutlook` with [`Outlook`](/components/outlook) to render a classic Outlook fallback.
 
 ## Usage
 
@@ -22,6 +22,6 @@
 
 ## Props
 
-| Prop       | Type      | Default      | Description                         |
-| ---------- | --------- | ------------ | ----------------------------------- |
-| `children` | `Snippet` | **Required** | Markup hidden from classic Outlook. |
+| Prop       | Type      | Default  | Description                                    |
+| ---------- | --------- | -------- | ---------------------------------------------- |
+| `children` | `Snippet` | Required | Markup hidden from classic Outlook on Windows. |

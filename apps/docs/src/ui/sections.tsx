@@ -27,11 +27,11 @@ export interface PagePlacement {
 
 const sectionDescriptions = new Map<string, string>([
 	["Get started", "Install Mailemon and build a first email"],
-	["Components", "Building blocks for email layouts"],
-	["Integrations", "Send rendered emails with an email provider"],
-	["Testing", "Check emails in CI and in tests"],
-	["Reference", "APIs, the CLI and CSS tokens"],
-	["Concepts", "How Mailemon works"],
+	["Components", "Svelte 5 components for email layout and content"],
+	["Integrations", "Send rendered emails through an email provider"],
+	["Testing", "Check email templates in CI and unit tests"],
+	["Reference", "APIs, CLI commands, and CSS tokens"],
+	["Concepts", "Rendering, dark mode, and email CSS rules"],
 ]);
 
 export const sectionDescriptionOf = (
