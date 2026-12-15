@@ -5,7 +5,8 @@ import { transform, transformStyleAttribute } from "lightningcss";
 import type { Rule, Selector } from "lightningcss";
 
 import { EMAIL_TARGETS } from "./css.js";
-import { HTML_ONLY } from "./outputs.js";
+import { OUTLOOK_TAG } from "./outlook.js";
+import { CODE_SOURCE, HTML_ONLY } from "./outputs.js";
 import { printRules } from "./theme.js";
 import type { ClientId, Diagnostic } from "./types.js";
 
@@ -259,7 +260,13 @@ export const minifyDocument = ($: CheerioAPI): void => {
 		});
 };
 
-const SKIPPED_IN_TEXT = new Set(["head", "style", "script", "title"]);
+const SKIPPED_IN_TEXT = new Set([
+	"head",
+	"style",
+	"script",
+	"title",
+	OUTLOOK_TAG,
+]);
 
 const listMarkerOf = (item: Element): string => {
 	const list = item.parent;
@@ -270,7 +277,23 @@ const listMarkerOf = (item: Element): string => {
 	return `${items.indexOf(item) + 1}. `;
 };
 
-const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
+const flushProse = (parts: string[], blocks: string[]): void => {
+	const text = decodeHTML(parts.join(""))
+		.split("\n")
+		.map((line) => line.replace(/ {2,}/g, " ").trim())
+		.join("\n")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+	if (text !== "") blocks.push(text);
+	parts.length = 0;
+};
+
+const textOf = (
+	node: AnyNode,
+	$: CheerioAPI,
+	parts: string[],
+	blocks: string[],
+): void => {
 	if (node.type === "text") {
 		parts.push(node.data.replace(HTML_WHITESPACE, " "));
 		return;
@@ -280,6 +303,12 @@ const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 	if (SKIPPED_IN_TEXT.has(element.name)) return;
 	if (element.attribs["data-skip-in-text"] !== undefined) return;
 	if (element.attribs[HTML_ONLY] !== undefined) return;
+	const source = element.attribs[CODE_SOURCE];
+	if (element.name === "pre" && source !== undefined) {
+		flushProse(parts, blocks);
+		blocks.push(decodeHTML(source));
+		return;
+	}
 	if (element.name === "br") {
 		parts.push("\n");
 		return;
@@ -287,7 +316,7 @@ const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 	const block = BLOCK_TAGS.has(element.name) || element.name === "td";
 	if (block) parts.push("\n");
 	if (element.name === "li") parts.push(listMarkerOf(element));
-	for (const child of element.children) textOf(child, $, parts);
+	for (const child of element.children) textOf(child, $, parts, blocks);
 	if (element.name === "a") {
 		const href = element.attribs.href ?? "";
 		const label = $(element).text().trim();
@@ -298,13 +327,12 @@ const textOf = (node: AnyNode, $: CheerioAPI, parts: string[]): void => {
 
 export const plainTextOf = ($: CheerioAPI): string => {
 	const parts: string[] = [];
-	for (const child of $("body").contents().toArray()) textOf(child, $, parts);
-	return decodeHTML(parts.join(""))
-		.split("\n")
-		.map((line) => line.replace(/ {2,}/g, " ").trim())
-		.join("\n")
-		.replace(/\n{3,}/g, "\n\n")
-		.trim();
+	const blocks: string[] = [];
+	for (const child of $("body").contents().toArray())
+		textOf(child, $, parts, blocks);
+	flushProse(parts, blocks);
+	$(`pre[${CODE_SOURCE}]`).removeAttr(CODE_SOURCE);
+	return blocks.join("\n\n");
 };
 
 export const sizeDiagnostics = (

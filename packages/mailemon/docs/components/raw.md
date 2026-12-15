@@ -12,7 +12,7 @@
 </script>
 
 <Text>
-	<Raw html='<a href="{{ unsubscribe_url }}">Unsubscribe</a>' />
+	<Raw html={'<a href="{{ unsubscribe_url }}">Unsubscribe</a>'} />
 </Text>
 ```
 

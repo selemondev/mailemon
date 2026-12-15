@@ -58,6 +58,18 @@ describe("WithUrl", () => {
 		expect(html).not.toContain("data-base");
 	});
 
+	it("keeps the Outlook, HTML and plain-text button destinations in sync", async () => {
+		const { html, text } = await render(ContentUrls, { plainText: true });
+		const url =
+			"https://cdn.example.com/sessions/night?group=public&amp;utm_source=email#reserve";
+		expect(html.match(/<v:roundrect[^>]* href="([^"]+)"/)?.[1]).toBe(url);
+		expect(html).toContain(`<a href="${url}"`);
+		expect(text).toContain(`Reserve (${url.replace("&amp;", "&")})`);
+		expect(html).toContain(
+			'<v:roundrect href="https://cdn.example.com/book?utm_source=email#now">',
+		);
+	});
+
 	it("rewrites every srcset entry, keeps anchors and lets the inner scope win", async () => {
 		const { html } = await render(ContentUrls);
 		expect(html).toContain(

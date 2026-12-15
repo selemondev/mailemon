@@ -22,7 +22,7 @@
 
 ## Rewriting rules
 
-- Rewrites `a[href]`, `area[href]`, `img[src,srcset]`, `source[src,srcset]`, `video[src,poster]`, `table/td/th[background]` and VML `<v:fill>`/`<v:image>` `src` inside Outlook conditional comments.
+- Rewrites `a[href]`, `area[href]`, `img[src,srcset]`, `source[src,srcset]`, `video[src,poster]`, `table/td/th[background]` and the Outlook VML attributes `v:roundrect[href]`, `v:fill[src]` and `v:image[src]`.
 - `base` prefixes relative paths only; absolute `https://` URLs keep their origin.
 - `parameters` appends to both relative and absolute URLs while preserving `#hash` fragments. Leading `?` or `&` is stripped automatically.
 - Skips `mailto:`, `tel:`, `sms:`, `#`, `data:`, `cid:` and ESP merge tags (`{{`, `{%`, `*|`, `%%`, `[[`).

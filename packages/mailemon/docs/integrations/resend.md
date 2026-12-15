@@ -7,8 +7,7 @@ Render a Svelte email template with Mailemon and send it through Resend. Resend 
 ## Prerequisites
 
 - A Resend account
-- A Svelte email template, such as `./emails/welcome.svelte`
-- Node.js installed on your machine
+- Node.js 24 or later and [Vite server rendering](/reference/vite-plugin) for `./emails/welcome.svelte`
 
 ## 1. Install the packages
 

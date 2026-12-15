@@ -8,7 +8,7 @@ Render a Svelte email template with Mailemon and send it through Amazon SES (Sim
 
 - An AWS account with Amazon SES enabled in your chosen region
 - A verified sender email address or domain in Amazon SES
-- A Svelte email template, such as `./emails/welcome.svelte`
+- Node.js 24 or later and [Vite server rendering](/reference/vite-plugin) for `./emails/welcome.svelte`
 
 ## 1. Install the packages
 
