@@ -1,4 +1,6 @@
 import * as Twoslash from "fumadocs-twoslash/ui";
+import { Callout } from "fumadocs-ui/components/callout";
+import { Step, Steps } from "fumadocs-ui/components/steps";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { ComponentProps } from "react";
 
@@ -45,6 +47,9 @@ const TabsTriggerWithIcon = ({
 export default {
 	...defaultMdxComponents,
 	...Twoslash,
+	Callout,
 	CodeBlockTabsTrigger: TabsTriggerWithIcon,
 	EmailExample,
+	Step,
+	Steps,
 };

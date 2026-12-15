@@ -1,9 +1,9 @@
 ---
 title: Vite plugin
-description: Reference for mailemon/vite plugin options, helper exports and preview JSON API routes.
+description: Options, helper functions, and preview HTTP endpoints exported from mailemon/vite.
 ---
 
-Import the Vite plugin and helpers from `mailemon/vite`.
+Import the Vite plugin and helper functions from `mailemon/vite`:
 
 ```ts
 import {
@@ -15,25 +15,44 @@ import {
 import type { MailemonPluginOptions } from "mailemon/vite";
 ```
 
-`mailemon/vite` requires Vite 8.3 or newer. Add `mailemon()` before `sveltekit()` or `svelte()` in `vite.config.ts`.
-
 ## `mailemon(options?)`
 
-Returns an array of Vite plugins:
+Place `mailemon()` before `sveltekit()` or `svelte()` in `vite.config.ts` so component style injection executes before Svelte compiles each template.
 
-- `mailemon:css` runs in both `vite dev` and `vite build`. It injects `<svelte:options css="injected" />` into matching `.svelte` files so component styles stay in the rendered HTML.
-- `mailemon:preview` runs only during `vite dev` when `preview` is not `false`. It mounts the preview UI and JSON API at `/__mailemon/`.
+```ts title="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { mailemon } from "mailemon/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	plugins: [
+		mailemon({
+			emails: "src/lib/emails",
+			colorScheme: "designed",
+		}),
+		sveltekit(),
+	],
+});
+```
+
+`mailemon()` returns an array of Vite plugins:
+
+| Plugin             | Active during       | Role                                                                                                                 |
+| ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `mailemon:css`     | `serve` and `build` | Injects `<svelte:options css="injected" />` into matching `.svelte` files so component styles stay in rendered HTML. |
+| `mailemon:compile` | `serve` and `build` | Instruments compiled server templates for faster repeated renders.                                                   |
+| `mailemon:preview` | `serve` only        | Mounts the preview UI and JSON API at `/__mailemon/` unless `preview` is `false`.                                    |
 
 ### `MailemonPluginOptions`
 
-| Option        | Type                                   | Default                                                        | Description                                                   |
-| ------------- | -------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
-| `emails`      | `string`                               | First existing of `src/lib/emails`, `src/emails`, `emails`     | Folder with email templates, relative to the Vite root.       |
-| `include`     | `RegExp`                               | Any path containing an `emails` folder, or the `emails` folder | Pattern matching `.svelte` files compiled as email templates. |
-| `preview`     | `boolean`                              | `true`                                                         | Serves the preview UI at `/__mailemon/` during `vite dev`.    |
-| `colorScheme` | `"designed" \| "light-only" \| "auto"` | `"designed"`                                                   | Dark mode behavior of preview renders.                        |
+| Option        | Type              | Default                                                                    | Description                                                   |
+| ------------- | ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `emails`      | `string`          | First existing of `src/lib/emails`, `src/emails`, `emails`                 | Template folder relative to the Vite root.                    |
+| `include`     | `RegExp`          | `/[\\/]emails[\\/]/`, or the resolved `emails` folder when `emails` is set | Pattern matching `.svelte` files compiled as email templates. |
+| `preview`     | `boolean`         | `true`                                                                     | Mounts the preview UI at `/__mailemon/` during `vite dev`.    |
+| `colorScheme` | `ColorSchemeMode` | `"designed"`                                                               | Dark mode strategy used for preview renders.                  |
 
-## Helper exports
+## Helpers
 
 ### `PREVIEW_PATH`
 
@@ -41,7 +60,7 @@ Constant string `"/__mailemon"`. Requests to `/__mailemon` redirect with HTTP `3
 
 ### `injectCssOption(code)`
 
-Ensures a Svelte source string includes `<svelte:options css="injected" />`. Leaves files unchanged when a `css=` attribute is already set on `<svelte:options>`.
+Adds `<svelte:options css="injected" />` to a Svelte source string when no `css=` attribute is present on `<svelte:options>`. Files that already declare `css=` stay unchanged.
 
 ```ts
 declare const injectCssOption: (code: string) => string;
@@ -49,25 +68,26 @@ declare const injectCssOption: (code: string) => string;
 
 ### `isEmailTemplate(id, include?)`
 
-Returns `true` when `id` ends with `.svelte` and matches `include` (defaults to `/[\\/]emails[\\/]/`).
+Returns `true` when `id` ends with `.svelte` and matches `include`. The default `include` pattern is `/[\\/]emails[\\/]/`.
 
 ```ts
 declare const isEmailTemplate: (id: string, include?: RegExp) => boolean;
 ```
 
-## Preview JSON API
+## Preview HTTP API
 
-Both `mailemon/vite` (under `/__mailemon/api/`) and `mailemon dev` (under `/api/`) expose the same JSON routes for browsers, scripts and coding agents.
+Both `mailemon/vite` (under `/__mailemon/api/`) and `mailemon dev` (under `/api/`) expose the same local HTTP endpoints:
 
-| Route                                    | Response                                                     |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| `GET api/settings`                       | `{ dir, templates, appVersion }`                             |
-| `GET api/render?template=welcome.svelte` | `{ template, html, text, bytes, renderMs }`                  |
-| `GET api/source?template=welcome.svelte` | `{ template, source }`                                       |
-| `GET api/events`                         | Server-sent event stream emitting `{ files }` on each change |
+| Endpoint                                 | Response or behavior                                                                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET api/settings`                       | Returns `{ dir, templates, appVersion }`.                                                                                        |
+| `GET api/render?template=welcome.svelte` | Returns `{ template, html, text, bytes, renderMs }`.                                                                             |
+| `GET api/source?template=welcome.svelte` | Returns `{ template, source }`.                                                                                                  |
+| `PUT api/source?template=welcome.svelte` | Writes updated template source (up to `65,536` bytes) when `x-mailemon-editor: 1` is present and returns `{ template, source }`. |
+| `GET api/events`                         | Server-sent event stream that emits `event: change` with `{ files }` when files in the template folder change.                   |
 
 ```bash
 curl "http://localhost:5173/__mailemon/api/render?template=welcome.svelte"
 ```
 
-Unknown routes return HTTP `404` with the list of valid routes. A template that fails to render returns HTTP `500` with `{ error: { message, stack } }`.
+Missing `template` parameters return HTTP `400`. Unknown templates or API paths return HTTP `404`. Render failures return HTTP `500` with `{ error: { message, stack } }`.

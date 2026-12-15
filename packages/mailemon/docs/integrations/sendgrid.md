@@ -1,18 +1,15 @@
 # Send with SendGrid
 
-> Render a Svelte email with Mailemon and send it through SendGrid.
+> Render a Svelte 5 email template with Mailemon and send it through SendGrid.
 
-Render a Svelte email template with Mailemon and send it through SendGrid. SendGrid delivers both HTML and plain text (a text-only fallback without HTML styling). When you finish, your server script sends a welcome email through the SendGrid API.
+Render HTML and plain text with `render()` and pass both fields to `sendgrid.send()`.
 
 ## Prerequisites
 
-- A SendGrid account
-- A verified sender in SendGrid
-- A Svelte email template, such as `./emails/welcome.svelte`
+- A SendGrid account with a verified sender and an API key with Mail Send permission
+- Node.js `24` or later with [Vite server rendering](/reference/vite-plugin) and `emails/welcome.svelte`
 
-## 1. Install the packages
-
-Install `mailemon` and the `@sendgrid/mail` SDK (software development kit).
+### Install packages
 
 <!-- npm -->
 ```bash
@@ -34,18 +31,18 @@ yarn add mailemon @sendgrid/mail
 bun add mailemon @sendgrid/mail
 ```
 
-## 2. Store the API key
+### Set the API key
 
-Create an API key (a secret token that authenticates requests to SendGrid) with the Mail Send permission in SendGrid. Store the key in an environment variable (a secret value kept outside your source code) in your `.env` file.
+Add `SENDGRID_API_KEY` to `.env`:
 
 <!-- .env -->
 ```dotenv
-SENDGRID_API_KEY=...
+SENDGRID_API_KEY=SG....
 ```
 
-## 3. Render and send the email
+### Render and send
 
-Create `send-welcome.ts`. Set the API key with `sendgrid.setApiKey()`. Then render the template with `plainText: true` and call `sendgrid.send()`.
+Create `send-welcome.ts` in a Vite server module or SvelteKit route:
 
 <!-- send-welcome.ts -->
 ```ts
@@ -56,12 +53,12 @@ import Welcome from "./emails/welcome.svelte";
 sendgrid.setApiKey(process.env.SENDGRID_API_KEY!);
 
 const { html, text } = await render(Welcome, {
-	props: { name: "Ada" },
+	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
 
 await sendgrid.send({
-	from: "hello@acme.dev",
+	from: "hello@acme.example",
 	to: "ada@example.com",
 	subject: "Welcome to Acme",
 	html,
@@ -69,13 +66,13 @@ await sendgrid.send({
 });
 ```
 
-When `plainText` is not enabled, `render()` returns `text` as `null`. Passing `text ?? undefined` avoids attaching an empty plain-text body. If SendGrid accepts the request, `sendgrid.send()` resolves. If the request fails, `sendgrid.send()` throws an error with details in `error.response.body`.
+If SendGrid rejects the request, `sendgrid.send()` throws an error with API details in `error.response.body`.
 
-## 4. Authenticate a domain
+### Authenticate a sending domain
 
-SendGrid sends email only from an authenticated domain or a verified single sender. An authenticated domain uses DNS (Domain Name System) records to prove ownership. A single sender verifies one email address for sending. Follow the [SendGrid guide](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication) to set up domain authentication.
+SendGrid requires an authenticated domain or a verified single sender. See the [SendGrid domain authentication documentation](https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication) to configure DNS records.
 
-## Related
+## Next steps
 
-- [Send emails](/integrations/send-emails) for the shared render steps and a SvelteKit server endpoint example
-- [Render API reference](/reference/render-api) for every `render()` option
+- [Send emails](/integrations/send-emails): Review SvelteKit endpoint setup and multi-recipient patterns.
+- [Render API reference](/reference/render-api): Review all `render()` options and return fields.

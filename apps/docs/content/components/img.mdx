@@ -1,9 +1,9 @@
 ---
 title: Img
-description: Block-level email image with attribute and CSS sizing and optional dark mode swap.
+description: Block-level email image with dual HTML and CSS sizing and optional dark mode swap.
 ---
 
-`Img` renders a block-level `<img>` with `border: 0` and writes `width` and `height` as both HTML attributes and inline CSS.
+`Img` renders a block-level `<img>` with `border: 0`, `outline: none`, and `text-decoration: none`, and writes `width` and `height` as both HTML attributes and inline CSS. Outside [`WithUrl`](/components/with-url), pass an absolute URL in `src`. For background images behind text or buttons, use [`OutlookBackground`](/components/outlook-background).
 
 ## Usage
 
@@ -22,9 +22,9 @@ description: Block-level email image with attribute and CSS sizing and optional 
 />
 ```
 
-### Dark-mode image swap
+### Dark mode image swap
 
-Pass `darkSrc` to swap the image in Apple Mail, Outlook.com and the Outlook apps when dark mode is active. Classic Outlook hides the dark image inside `NotOutlook` and displays `src`.
+Pass `darkSrc` to swap images in dark mode on Apple Mail, Outlook.com, and Outlook on macOS, iOS, and Android. Classic Outlook hides the dark image inside [`NotOutlook`](/components/not-outlook) and renders `src`.
 
 ```svelte
 <Img
@@ -38,12 +38,16 @@ Pass `darkSrc` to swap the image in Apple Mail, Outlook.com and the Outlook apps
 
 ## Props
 
-| Prop      | Type     | Default      | Description                                                           |
-| --------- | -------- | ------------ | --------------------------------------------------------------------- |
-| `src`     | `string` | **Required** | Absolute URL of the light-mode image.                                 |
-| `alt`     | `string` | **Required** | Alternative text. Pass `""` for decorative images.                    |
-| `width`   | `number` | —            | Width in pixels, written as both HTML attribute and inline CSS.       |
-| `height`  | `number` | —            | Height in pixels, written as both HTML attribute and inline CSS.      |
-| `darkSrc` | `string` | —            | Image shown in dark mode in Apple Mail, Outlook.com and Outlook apps. |
-| `class`   | `string` | —            | Extra CSS class names.                                                |
-| `style`   | `string` | —            | Extra inline CSS.                                                     |
+| Prop      | Type     | Default  | Description                                                                                |
+| --------- | -------- | -------- | ------------------------------------------------------------------------------------------ |
+| `src`     | `string` | Required | Absolute URL of the light-mode image.                                                      |
+| `alt`     | `string` | Required | Alternative text. Pass `""` for decorative images.                                         |
+| `width`   | `number` | None     | Width in pixels, written as HTML attribute and inline CSS.                                 |
+| `height`  | `number` | None     | Height in pixels, written as HTML attribute and inline CSS.                                |
+| `darkSrc` | `string` | None     | Alternate image shown in dark mode on Apple Mail, Outlook.com, and Outlook native clients. |
+| `class`   | `string` | None     | Extra CSS class names on the `<img>` element.                                              |
+| `style`   | `string` | None     | Extra inline CSS on the `<img>` element.                                                   |
+
+## CSS tokens
+
+- `--mailemon-ink` (default `#1a1a1a`, applied to the dark-swap wrapper)

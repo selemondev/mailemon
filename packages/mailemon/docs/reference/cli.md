@@ -1,8 +1,8 @@
 # CLI
 
-> Reference for the Mailemon command-line interface (dev, export, check) and all flags.
+> Commands, flags, template discovery rules, and exit codes for the mailemon CLI.
 
-The `mailemon` binary provides three commands: `dev`, `export` and `check`.
+The `mailemon` binary exposes three commands: `dev`, `export`, and `check`.
 
 <!-- npm -->
 ```bash
@@ -24,46 +24,104 @@ yarn mailemon <command> [options]
 bunx mailemon <command> [options]
 ```
 
-## Template discovery conventions
+## Template discovery
 
-- Every `.svelte` file inside `--dir` is discovered as a template.
-- Files and folders whose name starts with `_` (such as `_layout.svelte` or `_theme.svelte`) are skipped as partials.
-- A template can export `previewProps` from `<script module>` to supply props during `dev`, `check` and `export`.
+- Every `.svelte` file inside `--dir`, including nested folders, is treated as a template.
+- Files and folders whose name starts with `_`, such as `_layout.svelte` or `_theme.svelte`, are skipped as partials.
+- Templates can export `previewProps` from `<script module>` to supply component props during `dev`, `export`, and `check`. Without `previewProps`, Mailemon passes `{}`.
 
-## Commands
-
-### `mailemon dev`
+## `mailemon dev`
 
 Starts a local preview server that renders every template and reloads automatically when files change.
 
-| Flag                    | Type                             | Default    | Description                              |
-| ----------------------- | -------------------------------- | ---------- | ---------------------------------------- |
-| `--dir <path>`          | `string`                         | `emails`   | Folder containing the templates.         |
-| `--port <number>`       | `number`                         | `3000`     | Port between `1` and `65535`.            |
-| `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode behavior of rendered previews. |
+<!-- npm -->
+```bash
+npx mailemon dev --dir emails --port 3000
+```
 
-### `mailemon export`
+<!-- pnpm -->
+```bash
+pnpm exec mailemon dev --dir emails --port 3000
+```
 
-Renders every template to static HTML files. Exits with code `1` if any template emits an `error` diagnostic.
+<!-- yarn -->
+```bash
+yarn mailemon dev --dir emails --port 3000
+```
 
-| Flag                    | Type                             | Default    | Description                                                       |
-| ----------------------- | -------------------------------- | ---------- | ----------------------------------------------------------------- |
-| `--dir <path>`          | `string`                         | `emails`   | Folder containing the templates.                                  |
-| `--out <path>`          | `string`                         | `out`      | Output folder for exported files.                                 |
-| `--extension <ext>`     | `string`                         | `html`     | File extension for exported HTML files (leading `.` is stripped). |
-| `--plain-text`          | `boolean`                        | `false`    | Also write a `.txt` file beside each exported HTML file.          |
-| `--minify`              | `boolean`                        | `false`    | Minify inline styles and collapse HTML whitespace.                |
-| `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode behavior of exported HTML.                              |
+<!-- bun -->
+```bash
+bunx mailemon dev --dir emails --port 3000
+```
 
-### `mailemon check`
+| Flag                    | Type                             | Default    | Description                             |
+| ----------------------- | -------------------------------- | ---------- | --------------------------------------- |
+| `--dir <path>`          | `string`                         | `emails`   | Folder containing email templates.      |
+| `--port <number>`       | `number`                         | `3000`     | Server port from `1` to `65535`.        |
+| `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode strategy for preview renders. |
 
-Renders every template, combines render diagnostics with `check(html)` diagnostics, and prints a summary. Exits with code `1` if any template fails to render or has an `error` diagnostic; exits with `0` when only warnings or no problems are found.
+## `mailemon export`
+
+Renders every template in `--dir` to static HTML files under `--out` and mirrors nested subfolder paths. Prints byte size and render-time diagnostics for each template. Exits with code `1` if any template emits an `error` diagnostic, or `0` otherwise.
+
+<!-- npm -->
+```bash
+npx mailemon export --dir emails --out out --plain-text --minify
+```
+
+<!-- pnpm -->
+```bash
+pnpm exec mailemon export --dir emails --out out --plain-text --minify
+```
+
+<!-- yarn -->
+```bash
+yarn mailemon export --dir emails --out out --plain-text --minify
+```
+
+<!-- bun -->
+```bash
+bunx mailemon export --dir emails --out out --plain-text --minify
+```
+
+| Flag                    | Type                             | Default    | Description                                                                       |
+| ----------------------- | -------------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| `--dir <path>`          | `string`                         | `emails`   | Folder containing email templates.                                                |
+| `--out <path>`          | `string`                         | `out`      | Destination folder for exported files.                                            |
+| `--extension <ext>`     | `string`                         | `html`     | File extension for exported HTML files. Any leading `.` is stripped.              |
+| `--plain-text`          | `boolean`                        | `false`    | Writes a matching `.txt` file beside each HTML file.                              |
+| `--minify`              | `boolean`                        | `false`    | Minifies inline `style` attributes and collapses HTML whitespace outside `<pre>`. |
+| `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode strategy for exported HTML.                                             |
+
+## `mailemon check`
+
+Renders every template in `--dir`, merges render-time diagnostics with `check(html)` diagnostics, and prints a summary. Exits with code `1` if any template fails to render or emits an `error` diagnostic. Exits with code `0` when all templates pass or emit warnings only.
+
+<!-- npm -->
+```bash
+npx mailemon check --dir emails
+```
+
+<!-- pnpm -->
+```bash
+pnpm exec mailemon check --dir emails
+```
+
+<!-- yarn -->
+```bash
+yarn mailemon check --dir emails
+```
+
+<!-- bun -->
+```bash
+bunx mailemon check --dir emails
+```
 
 | Flag                    | Type                             | Default    | Description                               |
 | ----------------------- | -------------------------------- | ---------- | ----------------------------------------- |
-| `--dir <path>`          | `string`                         | `emails`   | Folder containing the templates.          |
-| `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode behavior used during rendering. |
+| `--dir <path>`          | `string`                         | `emails`   | Folder containing email templates.        |
+| `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode strategy used during rendering. |
 
-### `--help`
+## `--help`
 
-Prints usage information and exits with code `0`. Passing an unknown command prints usage information and exits with code `1`.
+Prints command usage and exits with code `0`. Passing an unknown command or extra positional arguments prints usage and exits with code `1`.

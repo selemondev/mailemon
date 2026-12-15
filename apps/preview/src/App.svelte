@@ -296,7 +296,7 @@
 					{:else}
 						{@const parts = splitName(selected)}
 						<h1>
-							{#if parts.folder !== ""}<span class="title-folder">{parts.folder}/</span>{/if}{parts.name}
+							{#if parts.folder !== ""}<span class="title-folder">{parts.folder}</span>{/if}{parts.name}
 						</h1>
 					{/if}
 					<span class="meta mono" aria-live="polite">

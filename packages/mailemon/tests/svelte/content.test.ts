@@ -5,6 +5,7 @@ import { compile } from "svelte/compiler";
 
 import { render } from "../../src/index.ts";
 import ContentCode from "../fixtures/ContentCode.svelte";
+import ContentCodeMessage from "../fixtures/ContentCodeMessage.svelte";
 import ContentFont from "../fixtures/ContentFont.svelte";
 import ContentImg from "../fixtures/ContentImg.svelte";
 import ContentPreview from "../fixtures/ContentPreview.svelte";
@@ -254,6 +255,22 @@ describe("CodeBlock", () => {
 			"[data-ogsc] .code-d73a49-f97583{color:#f97583!important}",
 		);
 		expect(diagnostics).toEqual([]);
+	});
+
+	it("preserves copyable source and indentation in plain text without changing the highlighted HTML", async () => {
+		const code =
+			'\tconst query = {\n  label: "<a>  &amp; 👩‍💻",\n\n\n  maxKm: 5\n};';
+		for (const minify of [false, true]) {
+			const options = { props: { code }, minify };
+			const htmlOnly = await render(ContentCodeMessage, options);
+			const { html, text } = await render(ContentCodeMessage, {
+				...options,
+				plainText: true,
+			});
+			expect(text).toBe(`Try this 👩‍💻\n\n${code}\n\nrun()\n\nEnd`);
+			expect(html).toBe(htmlOnly.html);
+			expect(html).not.toContain("data-mailemon-code");
+		}
 	});
 
 	it("escapes markup in code and keeps one line for an empty string", async () => {

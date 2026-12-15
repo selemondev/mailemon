@@ -1,35 +1,44 @@
 ---
 title: Send emails
-description: Render a Svelte email template to HTML and plain text with Mailemon, then send it through an email provider.
+description: Render Svelte 5 templates to HTML and plain text, then send them through an email provider or SMTP.
 ---
 
-Mailemon renders Svelte 5 email templates into HTML and plain text (a text-only fallback without HTML styling). It does not send email. You pass the rendered output from `render()` to an email provider or an SMTP (Simple Mail Transfer Protocol) mail server.
+Mailemon renders Svelte 5 templates into HTML and plain text. It does not send mail directly. Pass the strings returned by `render()` to an email provider SDK or an SMTP server.
 
-## Render and hand off the email
+## Providers
 
-Every provider integration follows the same three steps:
+Select a provider guide for installation, credentials, and a runnable server example:
 
-1. Call `render()` on the server with `plainText: true` and your component `props` (input values passed to the Svelte component)
-2. Pass `html` to the HTML body field and `text ?? undefined` to the plain-text body field of the provider
-3. Set the subject, sender address, and recipient addresses in the provider call because Mailemon templates contain only the message body
+| Provider   | Package                 | Guide                                            |
+| ---------- | ----------------------- | ------------------------------------------------ |
+| Resend     | `resend`                | [Send with Resend](/integrations/resend)         |
+| Postmark   | `postmark`              | [Send with Postmark](/integrations/postmark)     |
+| SendGrid   | `@sendgrid/mail`        | [Send with SendGrid](/integrations/sendgrid)     |
+| Amazon SES | `@aws-sdk/client-sesv2` | [Send with Amazon SES](/integrations/amazon-ses) |
+| Mailgun    | `mailgun.js`            | [Send with Mailgun](/integrations/mailgun)       |
+| SMTP       | `nodemailer`            | [Send with Nodemailer](/integrations/nodemailer) |
+
+## Render and hand off
+
+Call `render()` inside a Vite server module or a [SvelteKit server route](/guides/sveltekit-setup) with `plainText: true`:
 
 ```ts title="render-welcome.ts"
 import { render } from "mailemon";
 import Welcome from "./emails/welcome.svelte";
 
 const { html, text } = await render(Welcome, {
-	props: { name: "Ada" },
+	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
 ```
 
-`render()` returns an object with `html` (a complete HTML document string) and `text`. When `plainText` is `true`, `text` is a string. When `plainText` is `false` or omitted, `text` is `null`. Passing `text ?? undefined` converts `null` to `undefined` so the provider does not attach an empty plain-text part.
+- Pass `html` to the provider HTML body field and `text ?? undefined` to the plain-text field.
+- Set `from`, `to`, and `subject` in the provider call, since Mailemon templates produce message bodies only.
+- When `plainText` is omitted or `false`, `result.text` is `null`. Converting `null` to `undefined` prevents attaching an empty plain-text part.
 
-## Send from server code
+## SvelteKit server endpoint
 
-An API key (a secret token that authenticates requests to an email provider) must stay on the server. Never render or send email from browser code. Run render and send calls in a server endpoint or a form action (a server function that handles form input). For slower tasks, run them in a background job (a task that runs outside a web request).
-
-In SvelteKit, store the API key in an environment variable (a secret value outside source code, such as in `.env`). Import private keys from `$env/static/private` or `$env/dynamic/private`. The example below renders a template and sends it with Resend from a SvelteKit `+server.ts` endpoint:
+Keep provider credentials on the server in `.env` and read them through `$env/static/private` or `$env/dynamic/private`. Never render or send mail from browser code.
 
 ```ts title="src/routes/api/welcome/+server.ts"
 // @filename: env.d.ts
@@ -41,18 +50,18 @@ declare module "$env/static/private" {
 import { RESEND_API_KEY } from "$env/static/private";
 import { render } from "mailemon";
 import { Resend } from "resend";
-import Welcome from "$lib/emails/welcome.svelte";
+import Welcome from "#lib/emails/welcome.svelte";
 
 const resend = new Resend(RESEND_API_KEY);
 
 export const POST = async () => {
 	const { html, text } = await render(Welcome, {
-		props: { name: "Ada" },
+		props: { name: "Ada", startUrl: "https://example.com/start" },
 		plainText: true,
 	});
 
 	const { error } = await resend.emails.send({
-		from: "Acme <hello@acme.dev>",
+		from: "Acme <hello@acme.example>",
 		to: ["ada@example.com"],
 		subject: "Welcome to Acme",
 		html,
@@ -66,29 +75,12 @@ export const POST = async () => {
 };
 ```
 
-If Resend returns an error, the endpoint replies with HTTP status `500`. If delivery succeeds, it replies with `{ ok: true }`.
+## Sending to multiple recipients
 
-## Send to many recipients
+- For identical message content, call `render()` once and reuse `html` and `text` across sends.
+- For recipient-specific content, call `render()` once per recipient with that recipient's `props`.
+- Send one message per recipient or use the provider batch API so recipient addresses stay private.
 
-Choose how you render based on whether recipients receive the same message or custom content:
+## Pre-send checks
 
-- For identical content, call `render()` once and reuse the same `html` and `text` strings
-- For custom content per recipient, call `render()` separately for each recipient
-- To keep addresses private, send one message per recipient or use the provider batch API (an endpoint for multiple individual messages)
-
-## Check HTML before you send
-
-Call [`check()`](/reference/check-api) on the rendered HTML in tests or CI (continuous integration, automated checks that run on every commit). It finds Gmail clipping (when Gmail hides the bottom of a large email), unsupported CSS, and contrast errors before delivery.
-
-## Choose a provider
-
-Select a provider guide to install its SDK (software development kit), store its credentials, and send an email:
-
-| Provider        | Package                 | Guide                                                   |
-| --------------- | ----------------------- | ------------------------------------------------------- |
-| Resend          | `resend`                | [Send with Resend](/integrations/resend)                |
-| Postmark        | `postmark`              | [Send with Postmark](/integrations/postmark)            |
-| SendGrid        | `@sendgrid/mail`        | [Send with SendGrid](/integrations/sendgrid)            |
-| Amazon SES      | `@aws-sdk/client-sesv2` | [Send with Amazon SES](/integrations/amazon-ses)        |
-| Mailgun         | `mailgun.js`            | [Send with Mailgun](/integrations/mailgun)              |
-| Any SMTP server | `nodemailer`            | [Send with Nodemailer (SMTP)](/integrations/nodemailer) |
+Combine `result.diagnostics` with [`check(html)`](/reference/check-api) in [unit tests](/testing/check-in-tests) or run `mailemon check` in [CI](/testing/check-in-ci) to catch Gmail clipping, unsupported CSS, accessibility issues, and contrast failures before sending.

@@ -1,17 +1,17 @@
 ---
 title: Columns
-description: Fluid multi-column layout that sits side by side on desktop and stacks on narrow screens.
+description: Multi-column layout that displays side by side on desktop and stacks on narrow screens.
 ---
 
-`Columns` arranges [`Column`](/components/column) children side by side on desktop and stacks them vertically on narrow screens. It emits an MSO ghost table so classic Outlook keeps the columns aligned.
+`Columns` arranges [`Column`](/components/column) children side by side on desktop and stacks them vertically on narrow screens. It emits an MSO conditional table so classic Outlook aligns columns at fixed pixel widths.
 
-Provide either `columns` (with optional `width`) or `widths`, not both.
+Pass either `columns` (with optional `width`) or `widths`. For columns that stay side by side at every viewport width, use [`Row`](/components/row).
 
 ## Usage
 
 ### Equal columns
 
-Set `width` to the inner width of the parent `Container` (container width minus horizontal padding).
+Set `width` to the inner pixel width of the enclosing [`Container`](/components/container) (container width minus horizontal padding):
 
 ```svelte preview
 <script lang="ts">
@@ -32,7 +32,9 @@ Set `width` to the inner width of the parent `Container` (container width minus 
 </Container>
 ```
 
-### Explicit column widths
+### Explicit widths
+
+Pass `widths` to assign each column an exact pixel width in order:
 
 ```svelte
 <Columns widths={[180, 324]} gap={16}>
@@ -48,20 +50,20 @@ Set `width` to the inner width of the parent `Container` (container width minus 
 
 ## Props
 
-| Prop       | Type                | Default | Description                                                                                 |
-| ---------- | ------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| `columns`  | `number`            | `2`     | Number of equal columns. Cannot be combined with `widths`.                                  |
-| `width`    | `number`            | `600`   | Total pixel width shared by equal columns. Cannot be combined with `widths`.                |
-| `widths`   | `readonly number[]` | —       | Explicit pixel width of each column in order. Cannot be combined with `columns` or `width`. |
-| `gap`      | `number`            | `0`     | Space in pixels between side-by-side columns.                                               |
-| `class`    | `string`            | —       | Extra CSS class names on the outer table.                                                   |
-| `style`    | `string`            | —       | Inline CSS on the outer table.                                                              |
-| `children` | `Snippet`           | —       | `Column` children.                                                                          |
+| Prop       | Type                | Default | Description                                                                        |
+| ---------- | ------------------- | ------- | ---------------------------------------------------------------------------------- |
+| `columns`  | `number`            | `2`     | Number of equal columns. Cannot be combined with `widths`.                         |
+| `width`    | `number`            | `600`   | Total pixel width shared by equal columns. Cannot be combined with `widths`.       |
+| `widths`   | `readonly number[]` | None    | Pixel width of each column in order. Cannot be combined with `columns` or `width`. |
+| `gap`      | `number`            | `0`     | Horizontal space in pixels between columns.                                        |
+| `class`    | `string`            | None    | Extra CSS class names on the outer `<table>`.                                      |
+| `style`    | `string`            | None    | Inline CSS on the outer `<table>`.                                                 |
+| `children` | `Snippet`           | None    | `Column` children.                                                                 |
 
-## Validation
+## Range errors
 
-`Columns` throws a `RangeError` if:
+`Columns` throws a `RangeError` when:
 
-- `columns` is not an integer `>= 1`.
-- Any computed or explicit column width is `<= 0`.
-- More `Column` children render than slots defined.
+- `columns` is not an integer of `1` or greater.
+- Any computed or explicit column width is `0` or less.
+- More `Column` children render than slots declared.

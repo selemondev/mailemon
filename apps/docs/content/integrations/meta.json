@@ -1,6 +1,6 @@
 {
   "title": "Integrations",
-  "description": "Send rendered emails with an email provider",
+  "description": "Send rendered emails through an email provider",
   "root": true,
   "pages": [
     "send-emails",

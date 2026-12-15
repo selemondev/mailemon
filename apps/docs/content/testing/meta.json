@@ -1,6 +1,6 @@
 {
   "title": "Testing",
-  "description": "Check emails in CI and in tests",
+  "description": "Check email templates in CI and unit tests",
   "root": true,
   "pages": ["check-in-ci", "check-in-tests"]
 }

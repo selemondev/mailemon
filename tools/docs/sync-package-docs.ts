@@ -60,14 +60,34 @@ export const parseFrontmatter = (raw: string): Frontmatter => {
 
 const toPlainMarkdown = (raw: string): string => {
 	const { title, description, body } = parseFrontmatter(raw);
-	const cleaned = body.replace(
-		/^```(\w+)\s+(?:tab|title)="([^"]+)"$/gm,
-		(_match, lang: string, label: string) => `<!-- ${label} -->\n\`\`\`${lang}`,
-	);
+	const cleaned = body
+		.replace(/^<\/?(?:Steps|Step)>\r?\n?/gm, "")
+		.replace(
+			/<Callout(?:\s+[^>]*)?>\r?\n?([\s\S]*?)\r?\n?<\/Callout>/g,
+			(_match, inner: string) =>
+				inner
+					.trim()
+					.split(/\r?\n/)
+					.map((line) => (line.trim() === "" ? ">" : `> ${line.trim()}`))
+					.join("\n"),
+		)
+		.replace(/^```(\w+)(.*)$/gm, (line, lang: string, meta: string) => {
+			if (meta.trim() === "") return line;
+			const tabMatch = /\btab="([^"]+)"/.exec(meta);
+			const titleMatch = /\btitle="([^"]+)"/.exec(meta);
+			const label =
+				titleMatch !== null && tabMatch !== null
+					? `${titleMatch[1]} (${tabMatch[1]})`
+					: (tabMatch?.[1] ?? titleMatch?.[1]);
+			return label === undefined
+				? `\`\`\`${lang}`
+				: `<!-- ${label} -->\n\`\`\`${lang}`;
+		})
+		.replace(/\n{3,}/g, "\n\n");
 	const lines: string[] = [];
 	if (title !== "") lines.push(`# ${title}`, "");
 	if (description !== "") lines.push(`> ${description}`, "");
-	lines.push(cleaned.trimEnd(), "");
+	lines.push(cleaned.trim(), "");
 	return lines.join("\n");
 };
 

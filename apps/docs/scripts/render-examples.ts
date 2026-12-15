@@ -99,13 +99,21 @@ for (const file of collectMdx(contentDir)) {
 
 rmSync(outDir, { recursive: true, force: true });
 const result = spawnSync(
-	join(docsDir, "node_modules/.bin/mailemon"),
-	["export", "--dir", workDir, "--out", outDir],
+	"node",
+	[
+		join(docsDir, "../../packages/mailemon/dist/cli/index.js"),
+		"export",
+		"--dir",
+		workDir,
+		"--out",
+		outDir,
+	],
 	{
 		cwd: docsDir,
 		stdio: "inherit",
 	},
 );
+if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
 
 for (const entry of readdirSync(outDir)) {

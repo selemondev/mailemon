@@ -1,12 +1,12 @@
 # Run email checks in CI
 
-> Fail a build when a template has Gmail clipping, broken CSS, accessibility errors, contrast failures or unsupported email features.
+> Check Svelte email templates in continuous integration with mailemon check.
 
-`mailemon check` renders every template in a folder and lists its problems. Run it in CI so that a broken email stops the build.
+`mailemon check` renders every template in a folder with its exported `previewProps` and merges render-time diagnostics with `check(html)` diagnostics. The command exits with code `1` when any template fails to render or triggers an `error` diagnostic.
 
-## 1. Add a check script
+### Add a package script
 
-Add a script to your `package.json`:
+Add a `check:emails` script to `package.json` pointing `--dir` at the template folder:
 
 <!-- package.json -->
 ```json
@@ -17,7 +17,7 @@ Add a script to your `package.json`:
 }
 ```
 
-Run the script on your computer first:
+Test the script locally:
 
 <!-- npm -->
 ```bash
@@ -39,34 +39,38 @@ yarn check:emails
 bun run check:emails
 ```
 
-`mailemon check` renders every `.svelte` template in the folder. It skips files that start with `_`. It combines the render diagnostics with the `check(html)` diagnostics. It exits with code `1` when a template does not render or has an `error` diagnostic. Warnings do not change the exit code.
+`mailemon check` skips files and folders starting with `_`. When every template passes or emits warnings only, the command exits with code `0`.
 
-## 2. Add a GitHub Actions step
+### Add a CI workflow step
 
-Add a step after the step that installs your dependencies:
+Add a GitHub Actions step after dependency installation:
 
-```yaml title=".github/workflows/ci.yml" tab="npm"
+<!-- .github/workflows/ci.yml (npm) -->
+```yaml
 - name: Check email templates
   run: npx mailemon check --dir src/lib/emails
 ```
 
-```yaml title=".github/workflows/ci.yml" tab="pnpm"
+<!-- .github/workflows/ci.yml (pnpm) -->
+```yaml
 - name: Check email templates
   run: pnpm exec mailemon check --dir src/lib/emails
 ```
 
-```yaml title=".github/workflows/ci.yml" tab="yarn"
+<!-- .github/workflows/ci.yml (yarn) -->
+```yaml
 - name: Check email templates
   run: yarn mailemon check --dir src/lib/emails
 ```
 
-```yaml title=".github/workflows/ci.yml" tab="bun"
+<!-- .github/workflows/ci.yml (bun) -->
+```yaml
 - name: Check email templates
   run: bunx mailemon check --dir src/lib/emails
 ```
 
-## Related
+## Next steps
 
-- [Check emails in unit tests](/testing/check-in-tests) to test a template with specific props.
-- [CLI reference](/reference/cli) for every `mailemon check` flag.
-- [Check API reference](/reference/check-api) for every diagnostic rule, threshold and severity.
+- [Check emails in unit tests](/testing/check-in-tests): Test templates with custom prop combinations in Vitest.
+- [CLI reference](/reference/cli): Review all `mailemon check` flags and exit codes.
+- [Check API reference](/reference/check-api): Inspect every diagnostic rule, threshold, and severity.

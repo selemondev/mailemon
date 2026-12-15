@@ -1,8 +1,8 @@
 # Font
 
-> Load a web font with @font-face, set Outlook's mso-font-alt and configure --mailemon-font.
+> Web font and system font stack loader that sets --mailemon-font and mso-font-alt.
 
-`Font` injects an `@font-face` rule and sets `:root { --mailemon-font: ... }` in `<svelte:head>`. It renders no body markup.
+`Font` injects an `@font-face` rule with `mso-font-alt` and sets `:root { --mailemon-font: ... }` in `<svelte:head>`. It renders no body markup. Generic family keywords (`serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded`) stay unquoted in the generated font stack.
 
 ## Usage
 
@@ -28,7 +28,9 @@
 </Body>
 ```
 
-### System font stack (no remote file)
+### System font stack
+
+Omit `webFont` to select a locally installed font with fallbacks:
 
 ```svelte
 <Font family="Georgia" fallback={["Times New Roman", "serif"]} />
@@ -36,10 +38,10 @@
 
 ## Props
 
-| Prop         | Type                                                                     | Default      | Description                                                                                   |
-| ------------ | ------------------------------------------------------------------------ | ------------ | --------------------------------------------------------------------------------------------- |
-| `family`     | `string`                                                                 | **Required** | Web font family name, such as `"Inter"`.                                                      |
-| `fallback`   | `readonly [string, ...string[]]`                                         | **Required** | Non-empty list of fallback fonts in order. The first entry is also written to `mso-font-alt`. |
-| `webFont`    | `{ url: string; format: "woff2" \| "woff" \| "truetype" \| "opentype" }` | —            | Remote font file URL and format. Omit to use a locally installed font.                        |
-| `fontWeight` | `number`                                                                 | `400`        | Font weight covered by the file.                                                              |
-| `fontStyle`  | `"normal" \| "italic"`                                                   | `"normal"`   | Font style covered by the file.                                                               |
+| Prop         | Type                                                                     | Default    | Description                                                                       |
+| ------------ | ------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------- |
+| `family`     | `string`                                                                 | Required   | Font family name, such as `"Inter"`.                                              |
+| `fallback`   | `readonly [string, ...string[]]`                                         | Required   | Non-empty fallback font stack in order. The first entry also sets `mso-font-alt`. |
+| `webFont`    | `{ url: string; format: "woff2" \| "woff" \| "truetype" \| "opentype" }` | None       | Remote font URL and format. Omit for local fonts.                                 |
+| `fontWeight` | `number`                                                                 | `400`      | Font weight covered by the `@font-face` rule.                                     |
+| `fontStyle`  | `"normal" \| "italic"`                                                   | `"normal"` | Font style covered by the `@font-face` rule.                                      |

@@ -1,5 +1,6 @@
 import type { CheerioAPI } from "cheerio";
 
+export const CODE_SOURCE = "data-mailemon-code-source";
 export const TEXT_ONLY = "data-mailemon-text-only";
 export const HTML_ONLY = "data-mailemon-html-only";
 

@@ -48,24 +48,22 @@ const components = [
 
 <style>
 	.showcase {
+		display: flex;
+		justify-content: safe center;
 		height: 560px;
 		background: var(--noise) 0 0 / 160px 160px, var(--scene-a);
 	}
 
 	.showcase :global(.source) {
-		position: absolute;
-		top: 64px;
-		left: 56px;
+		flex: 0 0 min(520px, 42%);
+		align-self: flex-start;
+		margin: 64px 0 0 56px;
 		z-index: 1;
-		width: min(520px, 42%);
 	}
 
 	.showcase :global(.output) {
-		position: absolute;
-		top: 136px;
-		bottom: -1px;
-		left: calc(42% + 24px);
-		width: 760px;
+		flex: 0 0 760px;
+		margin: 136px 56px -1px -12px;
 		border-radius: 14px 14px 0 0;
 	}
 
@@ -89,11 +87,11 @@ const components = [
 		}
 
 		.showcase :global(.source) {
-			width: 480px;
+			flex-basis: 480px;
 		}
 
 		.showcase :global(.output) {
-			left: 320px;
+			margin-left: -216px;
 		}
 	}
 
@@ -103,10 +101,8 @@ const components = [
 		}
 
 		.showcase :global(.source) {
-			top: 32px;
-			right: 16px;
-			left: 16px;
-			width: auto;
+			flex: 1;
+			margin: 32px 16px 0;
 		}
 
 		.showcase :global(.output) {

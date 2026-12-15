@@ -6,6 +6,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { createServer } from "vite";
 import type { ViteDevServer } from "vite";
 
+import { openTemplateFolder } from "../../src/cli/templates.ts";
 import { mailemon } from "../../src/vite/index.ts";
 import type { MailemonPluginOptions } from "../../src/vite/index.ts";
 
@@ -97,6 +98,38 @@ describe("mailemon() in vite dev", () => {
 			/<p class="note" style="color: #123456;">Styled<\/p>|<p style="color: #123456;"[^>]*>Styled<\/p>/,
 		);
 		expect(rendered.text).toContain("Hi Ada");
+	});
+
+	it("matches the CLI output when Vite hot reload and dark styles are active", async () => {
+		const url = await start("scoping");
+		const dir = join(work, "scoping/src/lib/emails");
+		await writeFile(
+			join(dir, "themed.svelte"),
+			`<script>import { Body } from ${JSON.stringify(SOURCE)};</script>
+			<Body><div>Intro</div><p class="note">Styled</p></Body>
+			<style>
+				@media (prefers-color-scheme: dark) {
+					:global(:root) { --mailemon-background: #101010; }
+					.note { color: #fefefe; }
+				}
+			</style>`,
+		);
+		const folder = await openTemplateFolder(dir);
+		try {
+			const exported = await folder.render("themed.svelte", {
+				plainText: true,
+			});
+			const preview = await (
+				await fetch(
+					new URL("__mailemon/api/render?template=themed.svelte", url),
+				)
+			).json();
+			expect(preview.html).toContain("prefers-color-scheme:dark");
+			expect(preview.html).toBe(exported.html);
+			expect(preview.bytes).toBe(exported.size.bytes);
+		} finally {
+			await folder.close();
+		}
 	});
 
 	it("adds the trailing slash so the preview app loads its files", async () => {

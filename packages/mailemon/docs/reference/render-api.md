@@ -1,8 +1,8 @@
 # Render API
 
-> Reference for render, renderDocument, escapeAttribute, CLIENT_IDS and core types exported from Mailemon.
+> Functions, options, return types, and client identifiers exported from mailemon.
 
-Import rendering functions and types from `mailemon`.
+Import rendering functions, constants, and types from `mailemon`:
 
 ```ts
 import { render, renderDocument, escapeAttribute, CLIENT_IDS } from "mailemon";
@@ -23,7 +23,7 @@ import type {
 
 ## `render(component, options?)`
 
-Renders a Svelte 5 email component on the server and runs the full `renderDocument` pipeline.
+Renders a Svelte 5 email component on the server, highlights any `CodeBlock` elements, and passes the output through `renderDocument()`.
 
 ```ts
 import type { Component, ComponentProps } from "svelte";
@@ -35,24 +35,24 @@ declare const render: <Comp extends Component<any>>(
 ) => Promise<RenderResult>;
 ```
 
-`render` writes `lang` and `dir` into Svelte context so `<Body>` inherits them automatically.
+Call `render()` from a SvelteKit server route, a Vite server module, or a bundled server entry. Node.js cannot import `.svelte` files directly without Vite compilation. `render()` stores `lang` and `dir` in Svelte context so `Body` inherits them automatically.
 
 ### `SvelteRenderOptions<Props>`
 
-Extends `RenderOptions` with component props:
+Extends `RenderOptions` with `props`:
 
-| Option        | Type              | Default      | Description                                                                        |
-| ------------- | ----------------- | ------------ | ---------------------------------------------------------------------------------- |
-| `props`       | `Props`           | —            | Props passed to the Svelte component.                                              |
-| `colorScheme` | `ColorSchemeMode` | `"designed"` | Dark mode behavior: `"designed"`, `"light-only"` or `"auto"`.                      |
-| `plainText`   | `boolean`         | `false`      | When `true`, writes a plain-text version to `result.text`.                         |
-| `minify`      | `boolean`         | `false`      | When `true`, minifies inline styles and collapses HTML whitespace outside `<pre>`. |
-| `lang`        | `string`          | `"en"`       | Value written to `<html lang>` and default `Body` `lang`.                          |
-| `dir`         | `TextDirection`   | `"ltr"`      | Value written to `<html dir>` and default `Body` `dir`.                            |
+| Option        | Type              | Default      | Description                                                                                    |
+| ------------- | ----------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| `props`       | `Props`           | None         | Props passed to the Svelte component.                                                          |
+| `colorScheme` | `ColorSchemeMode` | `"designed"` | Dark mode strategy: `"designed"`, `"light-only"`, or `"auto"`.                                 |
+| `plainText`   | `boolean`         | `false`      | When `true`, writes a plain-text fallback to `result.text`.                                    |
+| `minify`      | `boolean`         | `false`      | When `true`, minifies inline `style` attributes and collapses HTML whitespace outside `<pre>`. |
+| `lang`        | `string`          | `"en"`       | Value written to `<html lang>` and inherited by `Body`.                                        |
+| `dir`         | `TextDirection`   | `"ltr"`      | Value written to `<html dir>` and inherited by `Body`.                                         |
 
 ## `renderDocument(content, options?)`
 
-Transforms raw `{ head, body }` HTML strings into a complete HTML email document without invoking Svelte. Use this when integrating a custom renderer or post-processing pre-rendered markup.
+Transforms pre-rendered `{ head, body }` HTML strings into an email document without invoking Svelte.
 
 ```ts
 import type { EmailContent, RenderOptions, RenderResult } from "mailemon";
@@ -69,6 +69,20 @@ declare const renderDocument: (
 interface EmailContent {
 	head: string;
 	body: string;
+}
+```
+
+### `RenderOptions`
+
+```ts
+import type { ColorSchemeMode, TextDirection } from "mailemon";
+// ---cut---
+interface RenderOptions {
+	colorScheme?: ColorSchemeMode;
+	plainText?: boolean;
+	minify?: boolean;
+	lang?: string;
+	dir?: TextDirection;
 }
 ```
 
@@ -90,21 +104,25 @@ interface RenderSize {
 }
 ```
 
-- `html`: Final HTML document starting with `<!DOCTYPE html>`.
-- `text`: Plain-text version when `plainText: true`, otherwise `null`.
-- `size.bytes`: UTF-8 byte length of `html`.
-- `size.styleChars`: Combined character count of all `<style>` blocks in `<head>`.
-- `diagnostics`: Render-time diagnostics (`css-invalid`, `unknown-token`, `apple-mail-pure-color`, `image-alt`, `gmail-clip`, `email-size`, `gmail-style-limit`). Call `check(result.html)` from `mailemon/check` for full client, contrast and accessibility diagnostics.
+| Field             | Type                    | Description                                                                                                                                      |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `html`            | `string`                | Complete HTML document starting with `<!DOCTYPE html>`.                                                                                          |
+| `text`            | `string \| null`        | Plain-text version when `plainText: true`, otherwise `null`.                                                                                     |
+| `size.bytes`      | `number`                | UTF-8 byte length of `html`.                                                                                                                     |
+| `size.styleChars` | `number`                | Combined character count of all `<style>` blocks in `<head>`.                                                                                    |
+| `diagnostics`     | `readonly Diagnostic[]` | Render-time diagnostics (`css-invalid`, `unknown-token`, `apple-mail-pure-color`, `image-alt`, `gmail-clip`, `email-size`, `gmail-style-limit`). |
+
+Combine `result.diagnostics` with `check(result.html)` from `mailemon/check` to include Gmail CSS syntax, accessibility, contrast, and Can I Email diagnostics.
 
 ## `escapeAttribute(value)`
 
-Escapes `&`, `"`, `<` and `>` as HTML entities for safe placement inside double-quoted HTML attributes.
+Escapes `&`, `"`, `<`, and `>` as HTML entities for safe interpolation inside double-quoted HTML attributes.
 
 ```ts
 declare const escapeAttribute: (value: string) => string;
 ```
 
-## Constants and scalar types
+## Types and constants
 
 ### `ColorSchemeMode`
 
@@ -150,7 +168,7 @@ interface Diagnostic {
 
 ### `CLIENT_IDS` and `ClientId`
 
-`CLIENT_IDS` is the tuple of 16 email clients tracked by Mailemon:
+`CLIENT_IDS` is the readonly tuple of 16 email clients tracked across render and check diagnostics:
 
 - `apple-mail-macos`
 - `apple-mail-ios`

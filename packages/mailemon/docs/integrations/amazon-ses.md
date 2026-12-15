@@ -1,18 +1,15 @@
 # Send with Amazon SES
 
-> Render a Svelte email with Mailemon and send it through Amazon SES.
+> Render a Svelte 5 email template with Mailemon and send it through Amazon SES.
 
-Render a Svelte email template with Mailemon and send it through Amazon SES (Simple Email Service). Amazon SES delivers both HTML and plain text (a text-only fallback without HTML styling). When you finish, your server script sends a welcome email with the Amazon SES client.
+Render HTML and plain text with `render()` and send a `SendEmailCommand` through `SESv2Client`.
 
 ## Prerequisites
 
-- An AWS account with Amazon SES enabled in your chosen region
-- A verified sender email address or domain in Amazon SES
-- A Svelte email template, such as `./emails/welcome.svelte`
+- An AWS account with Amazon SES enabled and a verified sender identity
+- Node.js `24` or later with [Vite server rendering](/reference/vite-plugin) and `emails/welcome.svelte`
 
-## 1. Install the packages
-
-Install `mailemon` and the `@aws-sdk/client-sesv2` SDK (software development kit).
+### Install packages
 
 <!-- npm -->
 ```bash
@@ -34,9 +31,9 @@ yarn add mailemon @aws-sdk/client-sesv2
 bun add mailemon @aws-sdk/client-sesv2
 ```
 
-## 2. Configure AWS credentials
+### Configure AWS credentials
 
-The AWS SDK reads credentials from environment variables (secret values kept outside your source code). In production on AWS, it can also read an IAM role (a permission profile attached to your compute environment). For local development, store your SES region and access keys in `.env`.
+For local development, set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` in `.env`. On AWS compute environments, `SESv2Client` reads credentials from the attached IAM role automatically.
 
 <!-- .env -->
 ```dotenv
@@ -45,11 +42,9 @@ AWS_ACCESS_KEY_ID=...
 AWS_SECRET_ACCESS_KEY=...
 ```
 
-Replace `eu-west-1` with the AWS region of your SES account.
+### Render and send
 
-## 3. Render and send the email
-
-Create `send-welcome.ts`. Call `render()` with `plainText: true`, then send a `SendEmailCommand` through `SESv2Client`.
+Create `send-welcome.ts` in a Vite server module or SvelteKit route:
 
 <!-- send-welcome.ts -->
 ```ts
@@ -60,13 +55,13 @@ import Welcome from "./emails/welcome.svelte";
 const ses = new SESv2Client({ region: process.env.AWS_REGION });
 
 const { html, text } = await render(Welcome, {
-	props: { name: "Ada" },
+	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
 
 await ses.send(
 	new SendEmailCommand({
-		FromEmailAddress: "Acme <hello@acme.dev>",
+		FromEmailAddress: "Acme <hello@acme.example>",
 		Destination: { ToAddresses: ["ada@example.com"] },
 		Content: {
 			Simple: {
@@ -81,15 +76,15 @@ await ses.send(
 );
 ```
 
-`SESv2Client` wraps each body field in a `{ Data }` object. If `text` is `null`, the example passes `undefined` for `Text` so Amazon SES does not attach an empty plain-text part. If Amazon SES accepts the email, `ses.send()` resolves. If the request fails, `ses.send()` rejects with an AWS SDK error.
+`SESv2Client` wraps each body field in `{ Data }`. Passing `undefined` when `text` is `null` avoids sending an empty plain-text part.
 
-## 4. Verify an identity and leave the sandbox
+### Configure sender identity and production access
 
-Amazon SES sends email only from a verified identity. An identity is either a domain proved through DNS (Domain Name System) records or a verified email address. Follow the [Amazon SES guide](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html) to verify a sender.
+Amazon SES requires a verified domain or email address identity. See [Creating and verifying identities in Amazon SES](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html).
 
-Every new Amazon SES account starts in the sandbox (a restricted test mode that delivers email only to verified recipient addresses). Before you send email to customers, [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html).
+New Amazon SES accounts start in sandbox mode and can send only to verified recipient addresses. Follow [Requesting production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before sending to external recipients.
 
-## Related
+## Next steps
 
-- [Send emails](/integrations/send-emails) for the shared render steps and a SvelteKit server endpoint example
-- [Render API reference](/reference/render-api) for every `render()` option
+- [Send emails](/integrations/send-emails): Review SvelteKit endpoint setup and multi-recipient patterns.
+- [Render API reference](/reference/render-api): Review all `render()` options and return fields.

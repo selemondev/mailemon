@@ -18,7 +18,7 @@
   <a href="https://github.com/selemondev/mailemon/issues">Report a bug</a>
 </p>
 
-Use Mailemon to build, preview and check HTML emails in SvelteKit, Vite or Node.js.
+Build, preview and check HTML emails with the CLI, Vite or SvelteKit.
 
 ## Component examples
 
@@ -64,29 +64,18 @@ See the All components section below for all 25 components, or browse [the compo
 
 ## Quick start
 
-Mailemon requires Node.js 24 or later and Svelte 5 (`svelte` `>= 5.36.0`). The Vite plugin (`mailemon/vite`) also requires Vite 8 (`vite` `>= 8.3.0`) and `@sveltejs/vite-plugin-svelte` (`>= 7.0.0`).
+The CLI and Vite plugin require Node.js 24 or later, Svelte `^5.46.4`, Vite `^8.3.0` and `@sveltejs/vite-plugin-svelte` `^7.0.0`.
 
-1. Install `mailemon` with npm, pnpm, yarn or bun:
+Choose one package manager to install Mailemon and its peers.
 
-   ```sh
-   npm install mailemon   # npm
-   pnpm add mailemon      # pnpm
-   yarn add mailemon      # yarn
-   bun add mailemon       # bun
-   ```
+```sh
+npm install mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+pnpm add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+yarn add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
+```
 
-2. Create an email template at `emails/welcome.svelte`.
-3. Render the template on the server with `render()` from `mailemon`.
-4. Start the local preview server at `http://localhost:3000`:
-
-   ```sh
-   npx mailemon dev       # npm
-   pnpm exec mailemon dev # pnpm
-   yarn mailemon dev      # yarn
-   bunx mailemon dev      # bun
-   ```
-
-Minimal template (`emails/welcome.svelte`):
+Create `emails/welcome.svelte`.
 
 ```svelte
 <script module lang="ts">
@@ -127,7 +116,30 @@ Minimal template (`emails/welcome.svelte`):
 </Body>
 ```
 
-Render the template on the server:
+Start the preview at `http://localhost:3000`. The CLI renders `welcome.svelte` with its exported `previewProps`.
+
+```sh
+npx mailemon dev       # npm
+pnpm exec mailemon dev # pnpm
+yarn mailemon dev      # yarn
+bunx mailemon dev      # bun
+```
+
+## Server rendering
+
+Node.js cannot import a `.svelte` file directly. In a standalone Vite project with `"type": "module"` in `package.json`, add the plugins to `vite.config.ts`. For SvelteKit, follow the [server endpoint guide](https://github.com/selemondev/mailemon/blob/main/apps/docs/content/%28get-started%29/guides/sveltekit-setup.mdx).
+
+```ts
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { mailemon } from "mailemon/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	plugins: [mailemon(), svelte()],
+});
+```
+
+Create `render.ts` next to `vite.config.ts`.
 
 ```ts
 import { render } from "mailemon";
@@ -138,23 +150,22 @@ const { html, text } = await render(Welcome, {
 	props: { name: "Ada", startUrl: "https://example.com/start" },
 	plainText: true,
 });
+
+console.log(html, text);
+```
+
+Build the server entry and print both email bodies.
+
+```sh
+npx vite build --ssr render.ts --outDir out/server && node out/server/render.js       # npm
+pnpm exec vite build --ssr render.ts --outDir out/server && node out/server/render.js # pnpm
+yarn vite build --ssr render.ts --outDir out/server && node out/server/render.js      # yarn
+bunx vite build --ssr render.ts --outDir out/server && node out/server/render.js      # bun
 ```
 
 `render()` returns `html`, `text`, `size` and `diagnostics`. When `plainText` is `false` or omitted, `text` is `null`.
 
-The preview server renders each `.svelte` file in `emails/` with its exported `previewProps` and reloads on each change. It skips files and folders that start with `_`.
-
-In a Vite or SvelteKit app, add `mailemon()` from `mailemon/vite` before `sveltekit()` or `svelte()` in `vite.config.ts`. During `vite dev`, the plugin mounts the same preview at `/__mailemon/`. It also injects `<svelte:options css="injected" />` into email templates during `vite dev` and `vite build`.
-
-```ts
-import { sveltekit } from "@sveltejs/kit/vite";
-import { mailemon } from "mailemon/vite";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-	plugins: [mailemon(), sveltekit()],
-});
-```
+The Vite plugin mounts the preview at `/__mailemon/` during development. Both preview servers skip files and folders that start with `_`.
 
 ## Sending emails
 
