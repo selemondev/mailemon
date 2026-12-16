@@ -3,11 +3,6 @@ import { compile } from "svelte/compiler";
 
 import { instrumentComponent } from "../../src/compiler/annotate.ts";
 
-const RECORDING_RUNTIME = new URL(
-	"../../src/svelte/recording.ts",
-	import.meta.url,
-).pathname;
-
 plugin({
 	name: "svelte-server",
 	setup(build) {
@@ -19,7 +14,7 @@ plugin({
 				experimental: { async: true },
 			});
 			return {
-				contents: instrumentComponent(result.js.code, RECORDING_RUNTIME),
+				contents: instrumentComponent(result.js.code),
 				loader: "js",
 			};
 		});
