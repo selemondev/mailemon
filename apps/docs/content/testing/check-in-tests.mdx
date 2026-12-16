@@ -9,11 +9,11 @@ description: Test rendered Svelte email templates with custom props and check() 
 
 Load `mailemon()` and `@sveltejs/vite-plugin-svelte` (or `sveltekit()`) in `vite.config.ts` so Vitest compiles `.svelte` email imports. Import `render` from `mailemon` and `check` from `mailemon/check`:
 
-```ts title="tests/welcome.test.ts"
+```ts title="src/lib/emails/welcome.test.ts"
 import { expect, test } from "vitest";
 import { render } from "mailemon";
 import { check } from "mailemon/check";
-import Welcome from "../src/lib/emails/welcome.svelte";
+import Welcome from "./welcome.svelte";
 
 test("welcome email renders without errors", async () => {
 	const result = await render(Welcome, {

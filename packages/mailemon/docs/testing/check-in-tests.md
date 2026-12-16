@@ -8,12 +8,12 @@
 
 Load `mailemon()` and `@sveltejs/vite-plugin-svelte` (or `sveltekit()`) in `vite.config.ts` so Vitest compiles `.svelte` email imports. Import `render` from `mailemon` and `check` from `mailemon/check`:
 
-<!-- tests/welcome.test.ts -->
+<!-- src/lib/emails/welcome.test.ts -->
 ```ts
 import { expect, test } from "vitest";
 import { render } from "mailemon";
 import { check } from "mailemon/check";
-import Welcome from "../src/lib/emails/welcome.svelte";
+import Welcome from "./welcome.svelte";
 
 test("welcome email renders without errors", async () => {
 	const result = await render(Welcome, {
