@@ -23,6 +23,8 @@ bunx mailemon <command> [options]
 
 ## Template discovery
 
+The CLI looks for `emails`, then `src/lib/emails`, then `src/emails`. It uses the first folder it finds. Pass `--dir <path>` to select a specific folder.
+
 - Every `.svelte` file inside `--dir`, including nested folders, is treated as a template.
 - Files and folders whose name starts with `_`, such as `_layout.svelte` or `_theme.svelte`, are skipped as partials.
 - Templates can export `previewProps` from `<script module>` to supply component props during `dev`, `export`, and `check`. Without `previewProps`, Mailemon passes `{}`.
@@ -49,7 +51,7 @@ bunx mailemon dev --dir emails --port 3000
 
 | Flag                    | Type                             | Default    | Description                             |
 | ----------------------- | -------------------------------- | ---------- | --------------------------------------- |
-| `--dir <path>`          | `string`                         | `emails`   | Folder containing email templates.      |
+| `--dir <path>`          | `string`                         | Auto       | Folder containing email templates.      |
 | `--port <number>`       | `number`                         | `3000`     | Server port from `1` to `65535`.        |
 | `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode strategy for preview renders. |
 
@@ -75,7 +77,7 @@ bunx mailemon export --dir emails --out out --plain-text --minify
 
 | Flag                    | Type                             | Default    | Description                                                                       |
 | ----------------------- | -------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| `--dir <path>`          | `string`                         | `emails`   | Folder containing email templates.                                                |
+| `--dir <path>`          | `string`                         | Auto       | Folder containing email templates.                                                |
 | `--out <path>`          | `string`                         | `out`      | Destination folder for exported files.                                            |
 | `--extension <ext>`     | `string`                         | `html`     | File extension for exported HTML files. Any leading `.` is stripped.              |
 | `--plain-text`          | `boolean`                        | `false`    | Writes a matching `.txt` file beside each HTML file.                              |
@@ -104,7 +106,7 @@ bunx mailemon check --dir emails
 
 | Flag                    | Type                             | Default    | Description                               |
 | ----------------------- | -------------------------------- | ---------- | ----------------------------------------- |
-| `--dir <path>`          | `string`                         | `emails`   | Folder containing email templates.        |
+| `--dir <path>`          | `string`                         | Auto       | Folder containing email templates.        |
 | `--color-scheme <mode>` | `designed \| light-only \| auto` | `designed` | Dark mode strategy used during rendering. |
 
 ## `--help`
