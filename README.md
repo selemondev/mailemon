@@ -20,7 +20,7 @@
   <a href="https://github.com/selemondev/mailemon/issues">Report a bug</a>
 </p>
 
-Mailemon compiles Svelte 5 components and vanilla CSS into HTML email and plain text. The renderer inlines CSS with Juice and LightningCSS, writes classic Outlook conditional markup and VML fallbacks, and compiles `:root` tokens into light inline styles, dark media queries, and Outlook.com overrides. The checker tests rendered HTML for Gmail limits, WCAG AA contrast, accessibility, and Can I Email support across 16 clients.
+Mailemon compiles Svelte 5 components and vanilla CSS into HTML email and plain text. The renderer inlines CSS with Juice and LightningCSS, writes classic Outlook conditional markup and VML fallbacks, and compiles `:root` tokens into light inline styles, dark media queries, and Outlook.com overrides. The checker tests rendered HTML for `Gmail limits`, `WCAG AA contrast`, `accessibility`, and `Can I Email` support across 16 clients.
 
 ## Requirements
 
