@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import type { ColorSchemeMode } from "../core/types.js";
@@ -14,6 +16,8 @@ export type Command =
 			colorScheme: ColorSchemeMode;
 	  };
 
+const EMAIL_FOLDERS = ["emails", "src/lib/emails", "src/emails"] as const;
+
 export const USAGE = `Usage: mailemon <command> [options]
 
 Commands:
@@ -25,7 +29,7 @@ Templates are the .svelte files in the folder. Files and folders that start with
 A template can export previewProps from <script module> to set its props.
 
 Options:
-  --dir <path>           Folder with the templates (default: emails)
+  --dir <path>           Template folder (first existing: ${EMAIL_FOLDERS.join(", ")})
   --color-scheme <mode>  designed, light-only or auto (default: designed)
   --port <number>        Port of the dev preview (default: 3000)
   --out <path>           Folder for the export output (default: out)
@@ -64,12 +68,15 @@ const parsePort = (value: string): number => {
 	return port;
 };
 
-export const parseCommand = (argv: readonly string[]): Command => {
+export const parseCommand = (
+	argv: readonly string[],
+	root = process.cwd(),
+): Command => {
 	const { positionals, values } = parseArgs({
 		args: [...argv],
 		allowPositionals: true,
 		options: {
-			dir: { type: "string", default: "emails" },
+			dir: { type: "string" },
 			"color-scheme": { type: "string", default: "designed" },
 			port: { type: "string", default: "3000" },
 			out: { type: "string", default: "out" },
@@ -85,19 +92,25 @@ export const parseCommand = (argv: readonly string[]): Command => {
 		return { name: "help", exitCode: 1 };
 	}
 	const colorScheme = parseColorScheme(values["color-scheme"]);
+	const dir =
+		values.dir ??
+		EMAIL_FOLDERS.find((folder) =>
+			statSync(resolve(root, folder), { throwIfNoEntry: false })?.isDirectory(),
+		) ??
+		EMAIL_FOLDERS[0];
 	if (name === "dev") {
 		return {
 			name,
-			dir: values.dir,
+			dir,
 			port: parsePort(values.port),
 			colorScheme,
 		};
 	}
-	if (name === "check") return { name, dir: values.dir, colorScheme };
+	if (name === "check") return { name, dir, colorScheme };
 	return {
 		name: "export",
 		options: {
-			dir: values.dir,
+			dir,
 			out: values.out,
 			extension: values.extension.replace(/^\./, ""),
 			plainText: values["plain-text"],

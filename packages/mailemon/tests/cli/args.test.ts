@@ -1,8 +1,42 @@
 import { describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempDisposableSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { parseCommand } from "../../src/cli/args.ts";
 
 describe("parseCommand", () => {
+	it("finds SvelteKit templates for dev, check and export unless --dir selects another folder", () => {
+		using project = mkdtempDisposableSync(join(tmpdir(), "mailemon-cli-"));
+		const root = project.path;
+		mkdirSync(join(root, "src/lib/emails"), { recursive: true });
+		expect(parseCommand(["dev"], root)).toMatchObject({
+			dir: "src/lib/emails",
+		});
+		expect(parseCommand(["check"], root)).toMatchObject({
+			dir: "src/lib/emails",
+		});
+		expect(parseCommand(["export"], root)).toMatchObject({
+			options: { dir: "src/lib/emails" },
+		});
+		expect(parseCommand(["check", "--dir", "emails"], root)).toMatchObject({
+			dir: "emails",
+		});
+	});
+
+	it("prefers emails over src/lib/emails and src/lib/emails over src/emails", () => {
+		using project = mkdtempDisposableSync(join(tmpdir(), "mailemon-cli-"));
+		const root = project.path;
+		mkdirSync(join(root, "src/emails"), { recursive: true });
+		expect(parseCommand(["check"], root)).toMatchObject({ dir: "src/emails" });
+		mkdirSync(join(root, "src/lib/emails"), { recursive: true });
+		expect(parseCommand(["check"], root)).toMatchObject({
+			dir: "src/lib/emails",
+		});
+		mkdirSync(join(root, "emails"));
+		expect(parseCommand(["check"], root)).toMatchObject({ dir: "emails" });
+	});
+
 	it("reads dev options with defaults", () => {
 		expect(parseCommand(["dev"])).toEqual({
 			name: "dev",

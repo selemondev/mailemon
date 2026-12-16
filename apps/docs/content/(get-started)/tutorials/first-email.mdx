@@ -33,7 +33,9 @@ bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
 
 ### Create the template
 
-Create `emails/welcome.svelte`. Export `previewProps` from `<script module>` so `mailemon dev`, `mailemon check`, and `mailemon export` can supply props automatically.
+Create `emails/welcome.svelte`. In a [SvelteKit project](/guides/sveltekit-setup), use `src/lib/emails/welcome.svelte`. If both folders exist, add `--dir src/lib/emails` to the commands below to select the SvelteKit folder.
+
+Export `previewProps` from `<script module>` so `mailemon dev`, `mailemon check`, and `mailemon export` can supply props automatically.
 
 ```svelte title="emails/welcome.svelte"
 <script module lang="ts">
@@ -104,14 +106,14 @@ yarn mailemon dev
 bunx mailemon dev
 ```
 
-Open `http://localhost:3000` and select `welcome.svelte`. Changes saved to `emails/welcome.svelte` reload the preview automatically.
+Open `http://localhost:3000` and select `welcome.svelte`. The preview reloads each time the template changes.
 
 </Step>
 <Step>
 
 ### Check for client issues
 
-Run the checker on the `emails` folder:
+Run the checker on the template folder:
 
 ```bash tab="npm" tab-group="mailemon-pm"
 npx mailemon check
@@ -129,7 +131,7 @@ yarn mailemon check
 bunx mailemon check
 ```
 
-`mailemon check` renders each template and inspects Gmail size and CSS limits, accessibility, WCAG AA contrast, and Can I Email support. If a template triggers an `error` diagnostic or fails to render, the command exits with code `1`. Warnings report client support trade-offs and exit with code `0`.
+`mailemon check` renders each template and inspects Gmail size and CSS limits, accessibility, WCAG AA contrast, and Can I Email support. If a template triggers an `error` diagnostic or fails to render, the command exits with code `1`. If the checker reports only warnings, it exits with code `0`.
 
 </Step>
 <Step>

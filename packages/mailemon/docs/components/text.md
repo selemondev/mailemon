@@ -21,6 +21,12 @@
 
 Accepts all standard `HTMLAttributes<HTMLParagraphElement>` attributes (`class`, `style`, `id`, and `children`).
 
+## Scoped styles
+
+`Text` passes `class` to its `<p>` element. A scoped selector in the parent template does not match that paragraph. For `<Text class="notice">`, use `:global(.notice)` in the template stylesheet. To override a default such as the text color, use `style="color: #14532d"`.
+
+`mailemon check` reports `css-unused-selector` when Svelte removes an unused selector. If the same selector matches a native element in the template, Svelte keeps the rule and emits no warning.
+
 ## CSS tokens
 
 - `--mailemon-font`
