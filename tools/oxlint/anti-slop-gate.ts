@@ -67,7 +67,7 @@ const diffArgs = (mode: GateMode): readonly string[] => [
 	"--no-ext-diff",
 	"--no-prefix",
 	"-M",
-	...(mode.kind === "staged" ? ["--cached"] : [`${mode.base}...HEAD`]),
+	...(mode.kind === "staged" ? ["--cached"] : [mode.base, "HEAD"]),
 ];
 
 const changedFiles = (mode: GateMode): string[] =>
