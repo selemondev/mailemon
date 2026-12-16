@@ -33,12 +33,12 @@ Mailemon compiles Svelte 5 components and vanilla CSS into HTML email and plain 
 
 ## Install
 
-```sh
-npm install mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
-pnpm add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
-yarn add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
-bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0
-```
+| Package manager | Command                                                                               |
+| --------------- | ------------------------------------------------------------------------------------- |
+| npm             | `npm install mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0` |
+| pnpm            | `pnpm add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0`    |
+| Yarn            | `yarn add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0`    |
+| Bun             | `bun add mailemon svelte@^5.46.4 vite@^8.3.0 @sveltejs/vite-plugin-svelte@^7.0.0`     |
 
 ## Quick start
 
@@ -90,12 +90,12 @@ Create `emails/welcome.svelte` and export `previewProps` from `<script module>`:
 
 Start the local preview server at `http://localhost:3000`:
 
-```sh
-npx mailemon dev       # npm
-pnpm exec mailemon dev # pnpm
-yarn mailemon dev      # yarn
-bunx mailemon dev      # bun
-```
+| Package manager | Command                  |
+| --------------- | ------------------------ |
+| npm             | `npx mailemon dev`       |
+| pnpm            | `pnpm exec mailemon dev` |
+| Yarn            | `yarn mailemon dev`      |
+| Bun             | `bunx mailemon dev`      |
 
 ## Server rendering
 
@@ -126,12 +126,12 @@ const { html, text } = await render(Welcome, {
 
 Build and execute a standalone Vite server entry:
 
-```sh
-npx vite build --ssr render.ts --outDir out/server && node out/server/render.js       # npm
-pnpm exec vite build --ssr render.ts --outDir out/server && node out/server/render.js # pnpm
-yarn vite build --ssr render.ts --outDir out/server && node out/server/render.js      # yarn
-bunx vite build --ssr render.ts --outDir out/server && node out/server/render.js      # bun
-```
+| Package manager | Command                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------- |
+| npm             | `npx vite build --ssr render.ts --outDir out/server && node out/server/render.js`       |
+| pnpm            | `pnpm exec vite build --ssr render.ts --outDir out/server && node out/server/render.js` |
+| Yarn            | `yarn vite build --ssr render.ts --outDir out/server && node out/server/render.js`      |
+| Bun             | `bunx vite build --ssr render.ts --outDir out/server && node out/server/render.js`      |
 
 `render()` returns `{ html, text, size, diagnostics }`. During `vite dev`, `mailemon/vite` mounts the live preview at `/__mailemon/` and skips files or folders starting with `_`.
 
@@ -173,12 +173,12 @@ Mailemon renders HTML and plain text and does not send mail directly. Pass `html
 
 Execute `mailemon check` on a template folder in CI. The command exits with code `1` when a template fails to render or triggers an `error` diagnostic.
 
-```sh
-npx mailemon check --dir src/lib/emails       # npm
-pnpm exec mailemon check --dir src/lib/emails # pnpm
-yarn mailemon check --dir src/lib/emails      # yarn
-bunx mailemon check --dir src/lib/emails      # bun
-```
+| Package manager | Command                                         |
+| --------------- | ----------------------------------------------- |
+| npm             | `npx mailemon check --dir src/lib/emails`       |
+| pnpm            | `pnpm exec mailemon check --dir src/lib/emails` |
+| Yarn            | `yarn mailemon check --dir src/lib/emails`      |
+| Bun             | `bunx mailemon check --dir src/lib/emails`      |
 
 For custom prop combinations in unit tests, combine `result.diagnostics` with `check(result.html)` from `mailemon/check`:
 
