@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { mkdtempDisposableSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { findTemplates } from "../../src/cli/templates.ts";
@@ -24,6 +25,44 @@ describe("findTemplates", () => {
 });
 
 describe("mailemon check", () => {
+	it("warns only for selectors Svelte drops, including those in shared components", async () => {
+		using folder = mkdtempDisposableSync(join(import.meta.dir, ".emails-"));
+		writeFileSync(
+			join(folder.path, "_Notice.svelte"),
+			`<script>import Text from "../../../src/svelte/Text.svelte";</script>
+<Text class="notice">Shared notice</Text>
+<style>.notice { color: red; }</style>`,
+		);
+		writeFileSync(
+			join(folder.path, "first.svelte"),
+			`<script>
+	import Notice from "./_Notice.svelte";
+	import Text from "../../../src/svelte/Text.svelte";
+</script>
+<svelte:head><title>First</title></svelte:head>
+<Notice />
+<Text class="bad">Unknown token below.</Text>
+<style>.bad { color: var(--does-not-exist); }</style>`,
+		);
+		writeFileSync(
+			join(folder.path, "second.svelte"),
+			`<script>import Text from "../../../src/svelte/Text.svelte";</script>
+<svelte:head><title>Second</title></svelte:head>
+<Text class="global">Global</Text>
+<p class="local">Local</p>
+<style>:global(.global), .local { font-weight: bold; }</style>`,
+		);
+
+		const { code, output } = await runCheck(folder.path);
+		expect(code).toBe(0);
+		expect(output).toContain("warning  css-unused-selector  first.svelte:8");
+		expect(output).toContain('".bad"');
+		expect(output).toContain("_Notice.svelte:3");
+		expect(output).toContain('".notice"');
+		expect(output).toContain(":global(.bad)");
+		expect(output.match(/css-unused-selector/g)).toHaveLength(2);
+	});
+
 	it("exits with 1 when a template has an error diagnostic", async () => {
 		const result = await runCheck("tests/fixtures/emails");
 		expect(result.code).toBe(1);

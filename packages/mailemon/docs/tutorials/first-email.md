@@ -131,7 +131,7 @@ yarn mailemon check
 bunx mailemon check
 ```
 
-`mailemon check` renders each template and inspects Gmail size and CSS limits, accessibility, WCAG AA contrast, and Can I Email support. If a template triggers an `error` diagnostic or fails to render, the command exits with code `1`. Warnings report client support trade-offs and exit with code `0`.
+`mailemon check` renders each template and inspects Gmail size and CSS limits, accessibility, WCAG AA contrast, and Can I Email support. If a template triggers an `error` diagnostic or fails to render, the command exits with code `1`. If the checker reports only warnings, it exits with code `0`.
 
 ### Export HTML and plain text
 

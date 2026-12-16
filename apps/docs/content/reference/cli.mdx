@@ -88,6 +88,8 @@ bunx mailemon export --dir emails --out out --plain-text --minify
 
 Renders every template in `--dir`, merges render-time diagnostics with `check(html)` diagnostics, and prints a summary. Exits with code `1` if any template fails to render or emits an `error` diagnostic. Exits with code `0` when all templates pass or emit warnings only.
 
+`mailemon export` and `mailemon check` report `css-unused-selector` when Svelte removes a scoped selector. The warning names the file, line, and selector. See [scoped styles on Text](/components/text#scoped-styles).
+
 ```bash tab="npm" tab-group="mailemon-pm"
 npx mailemon check --dir emails
 ```

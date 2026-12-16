@@ -4,11 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Component, ComponentProps } from "svelte";
-import { createServer } from "vite";
+import type { CompileOptions } from "svelte/compiler";
+import { createServer, normalizePath } from "vite";
 import type { ViteDevServer } from "vite";
 
 import { compileTemplates } from "../compiler/annotate.js";
-import type { RenderOptions, RenderResult } from "../core/types.js";
+import type { Diagnostic, RenderOptions, RenderResult } from "../core/types.js";
 import type { render } from "../svelte/render.js";
 import { folderPattern, injectCss } from "../vite/inject.js";
 
@@ -121,11 +122,49 @@ export const templateFolderOn = (
 	};
 };
 
+const selectorWarnings = (
+	warnings: Map<string, Diagnostic[]>,
+	dir: string,
+	filename: string,
+	code: string,
+): Pick<CompileOptions, "warningFilter"> => {
+	warnings.delete(filename);
+	const diagnostics: Diagnostic[] = [];
+	return {
+		warningFilter(warning) {
+			if (
+				warning.code !== "css_unused_selector" ||
+				!warning.start ||
+				!warning.position
+			)
+				return true;
+			const file = normalizePath(relative(dir, filename));
+			const line = warning.start.line;
+			const selector = code.slice(...warning.position);
+			const hint = /^\.[\w-]+$/.test(selector)
+				? ` For a class on a component, use :global(${selector}) or the style prop.`
+				: "";
+			diagnostics.push({
+				rule: "css-unused-selector",
+				severity: "warning",
+				message: `${file}:${line} Svelte removed the unused selector "${selector}".${hint}`,
+				source: { file, line },
+				clients: [],
+				testedAt: null,
+			});
+			warnings.set(filename, diagnostics);
+			return false;
+		},
+	};
+};
+
 export const openTemplateFolder = async (
 	folder: string,
 	options: FolderOptions = {},
 ): Promise<TemplateFolder> => {
 	const dir = resolve(folder);
+	const include = folderPattern(dir);
+	const warnings = new Map<string, Diagnostic[]>();
 	const server = await createServer({
 		configFile: false,
 		root: dir,
@@ -138,17 +177,36 @@ export const openTemplateFolder = async (
 		},
 		ssr: { external: ["svelte"], optimizeDeps: { noDiscovery: true } },
 		plugins: [
-			injectCss(() => folderPattern(dir)),
+			injectCss(() => include),
 			compileTemplates(),
 			svelte({
 				configFile: false,
 				compilerOptions: { dev: false, experimental: { async: true } },
+				dynamicCompileOptions({ filename, code }) {
+					if (include.test(filename))
+						return selectorWarnings(warnings, dir, filename, code);
+				},
 			}),
 		],
 	});
 	const templates = templateFolderOn(server, dir, true);
 	return {
 		...templates,
+		async render(template, options) {
+			const result = await templates.render(template, options);
+			if (warnings.size === 0) return result;
+			const graph = server.environments.ssr.moduleGraph;
+			const modules = new Set(
+				graph.getModulesByFile(normalizePath(join(dir, template))),
+			);
+			const diagnostics = [...result.diagnostics];
+			for (const mod of modules) {
+				if (!mod.file || !include.test(mod.file)) continue;
+				diagnostics.push(...(warnings.get(mod.file) ?? []));
+				for (const dependency of mod.importedModules) modules.add(dependency);
+			}
+			return { ...result, diagnostics };
+		},
 		close: async () => {
 			await templates.close();
 			await server.close();
