@@ -1,0 +1,20 @@
+name: Email component request
+description: Propose a new Svelte component for Mailemon email templates.
+labels:
+  - enhancement
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component name
+      placeholder: Avatar
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What does the email need to display? Where do the existing components fall short?
+      placeholder: A team invitation needs a round profile photo with initials when no photo is available.
+    validations:
+      required: true
