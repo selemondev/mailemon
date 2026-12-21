@@ -13,18 +13,18 @@
   "dependencies": {
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
     "@mailemon/preview": "workspace:*",
     "@mailemon/theme": "workspace:*",
     "@replit/codemirror-lang-svelte": "^6.0.0",
-    "astro": "^7.4.14"
+    "astro": "^7.5.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@jridgewell/trace-mapping": "^0.3.31",
-    "svelte": "^5.60.2",
-    "svelte2tsx": "^0.7.64",
+    "svelte": "^5.61.0",
+    "svelte2tsx": "^0.7.65",
     "typescript": "^6.0.3"
   }
 }

@@ -21,18 +21,18 @@
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/view": "^6.44.3",
     "@lezer/common": "^1.5.7",
     "@lezer/highlight": "^1.2.5",
-    "@lezer/javascript": "^1.5.7",
-    "@lezer/lr": "^1.4.13",
-    "@lucide/svelte": "^1.89.0",
+    "@lezer/javascript": "^1.5.8",
+    "@lezer/lr": "^1.4.14",
+    "@lucide/svelte": "^1.91.0",
     "@mailemon/theme": "workspace:*",
     "@replit/codemirror-lang-svelte": "^6.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.3"
   }
 }
